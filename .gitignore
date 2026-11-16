@@ -1,0 +1,3 @@
+node_modules/
+# single screenshots that make_evidence.py combines; the finished PNGs live in sprint-evidence/
+sprint-evidence/tools/raw/

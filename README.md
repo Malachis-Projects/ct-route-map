@@ -13,12 +13,22 @@ It is a single web page with no build step, no server and no API keys.
 
 ### Addresses and stops
 - **Address lookup with type-ahead.** Suggestions appear as you type and are limited to Connecticut. Arrow keys and Enter work.
-- **Paste a list.** One address per line; every match is added as a stop, and anything not found is left in the box to fix.
+- **Customer name.** An optional "Customer name" box sits above the address box. Whatever is in it goes with the next stop you add (typed, picked from the suggestions, or dropped on the map), then the box clears.
+- **Paste a list.** One stop per line. A line can be just an address, or `Customer name | address`. Every match is added as a stop, and anything not found is left in the box to fix.
 - **Drop a stop on the map** by switching the click mode.
 - Each stop is tagged with the town it falls in.
-- Each stop has a checkbox, so it can be left out of a route without deleting it.
-- Stops are remembered in the browser between visits.
-- **Share link.** "Copy share link" puts the whole route (stops, order, leaving time, minutes per stop) into a link. Opening it loads the route in the order given. The route travels in the link itself and is never sent to a server.
+- **Edit a customer name** right in the stop's row.
+- **Reorder by hand** with the ▲ ▼ buttons on each row. Pins renumber straight away.
+- **Cancel or skip a stop** by unticking its box. The row is struck through and marked "Canceled · skipped", and its pin turns grey with no number. Tick it again to put it back.
+- Stops and customer names are remembered in the browser between visits.
+- **Share link.** "Copy share link" puts the whole route (stops, customer names, order, leaving time, minutes per stop) into a link. Opening it loads the route in the order given. Links made before customer names existed still open. The route travels in the link itself and is never sent to a server.
+
+### Map and list together
+- **Numbered pins.** Every stop is a pin numbered in list order. Town names are drawn beneath the pins so they never cover one.
+- **Tap a pin** to see the stop number, customer name, address and arrival time from the trip plan. Stop 1 shows when you leave (and when you are back, on a round trip). Before a route is drawn the popup says "Optimize the route to see arrival time"; a canceled stop says "Canceled / not in route". An open popup stays open and updates when the plan, weather or settings change.
+- **Select a stop in the list** to mark its row, make its pin bigger with an amber ring on top of the others, centre the map on it and open its popup. Tapping a pin does the same in reverse: its row is marked and scrolled into view.
+- **Route keeps up with changes.** Once a route is drawn, adding, removing, canceling or reordering a stop redraws it in list order about half a second later (without moving the map), so arrival times stay current. "Optimize route" still re-optimizes the order.
+- **Map / List switch.** A switch floats at the bottom centre of the screen. On a computer it offers Both / Map / List (Both to start). On a phone (720 px wide or less) it offers Map / List (Map to start), and the map layer list folds into the layers button. In List view, tapping a stop jumps to the map with its pin highlighted. The choice is remembered.
 
 ### Route optimization
 - Stop 1 is the starting point. The remaining stops are reordered to minimise either **drive time** or **distance (least gas)**.
@@ -55,7 +65,7 @@ Fuel is `miles / MPG`, scaled up for stop-and-go driving, plus the energy to lif
 - **The stop order is solved on clear-road times.** Traffic and weather change the arrival times and totals, not the order.
 - **"Best time to leave" only minimises driving time**, so it can suggest a late-evening departure.
 - **Weather covers about 10 days ahead.** Beyond that it is not counted.
-- The free routing and lookup services are meant for light use and have no uptime guarantee.
+- The free routing, lookup and weather services are meant for light use and have no uptime guarantee. The weather service also has a daily request limit. When it says no, the app shows "Weather could not be loaded" (and "terrain could not be loaded") and plans without them.
 
 ## Run it
 
@@ -73,6 +83,8 @@ Then go to `http://localhost:8765`.
 | --- | --- |
 | `index.html` | The whole app: layout, styles and logic |
 | `data/ct-towns.js` | Boundaries of the 169 Connecticut towns |
+| `sprint-evidence/` | Screenshots, test results and the PDF for the "stops on a map" sprint story |
+| `sprint-evidence/tools/` | The scripts that test the page and rebuild the evidence (not part of the app) |
 
 ## Data and services
 
@@ -86,3 +98,38 @@ Then go to `http://localhost:8765`.
 | Main-roads routing | Valhalla (FOSSGIS public server) |
 | Address lookup | Photon (Komoot), on OpenStreetMap data |
 | Weather forecast and elevation | Open-Meteo |
+
+## Sprint evidence
+
+Story: *As a field technician, I want to see my stops on a map connected to my route list so that I can easily see where each job is located and keep track of route changes.*
+
+`sprint-evidence/` holds one screenshot per acceptance criterion (AC1 to AC5, plus a phone screenshot for AC5), `test-results.json` with every automated check, and `route-map-sprint-evidence.pdf` (the story, then a page per criterion with Pass/Fail, the screenshot and how it is met).
+
+To run the checks and rebuild the evidence (needs Node with Playwright, and Python with Pillow and ReportLab):
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+```bash
+node sprint-evidence/tools/capture.js
+```
+
+```bash
+python3 sprint-evidence/tools/make_evidence.py
+```
+
+The first command keeps running, so start it in its own terminal. The checks use the live map tiles, OSRM routing and Photon lookup with six Hartford-area demo stops (public buildings, made-up customer names).
+
+## Sprint log
+
+Story: stops on a map connected to the route list.
+
+1. **Gaps found.** Stops had no customer name. The pin popup showed only the address and town. Clicking a row zoomed and opened the popup but did not mark the row or change the pin. Optimize was the only way to reorder. There was no map/list switch.
+2. **Customer names.** Added the "Customer name" box (goes with the next stop added), the `Customer name | address` paste format, and an editable name on each row. Names are saved in the browser and in share links; old links still load.
+3. **Pin popup.** Shows the stop number, customer name, address and arrival time ("Leaves at" for stop 1, a prompt to optimize before a route exists, "Canceled / not in route" for unticked stops). Pins are now kept between redraws, so an open popup stays open and refreshes.
+4. **Two-way selection.** A selected row is marked, and its pin grows, gets an amber ring and moves above the others. Picking a row centres the map and opens the popup; tapping a pin marks and scrolls to its row.
+5. **Route changes.** Added ▲ ▼ reorder buttons, labelled the checkbox as cancel/skip, and made a drawn route redraw itself in list order 600 ms after any add, remove, cancel or reorder, without re-zooming. Out-of-date route answers are ignored.
+6. **Map / List switch.** A floating switch at the bottom (Both / Map / List on a computer, Map / List on a phone) that remembers the choice, resizes the map correctly, and jumps from a tapped list stop to its pin.
+7. **Fixes found while testing.** Town names now draw under the pins. Zoom-to-route leaves room for the switch. Phones fold the layer list into its button. Weather and terrain failures are reported instead of showing "checking" forever. A stray town label no longer appears after switching views by tapping.
+8. **Evidence.** Playwright drove headless Chromium against the live services and passed 66 of 66 checks (51 for the criteria, 15 regression). Screenshots and the PDF are in `sprint-evidence/`. Open-Meteo turned away part of the weather and elevation requests from the test environment (HTTP 429 daily limit), and the evidence notes which screenshots have a forecast.

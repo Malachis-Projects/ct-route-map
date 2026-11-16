@@ -1,0 +1,624 @@
+{
+  "runAt": "2026-11-16T07:09:16.843Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "criteria": {
+    "AC5": {
+      "checks": [
+        {
+          "name": "Desktop starts in \"Both\" view",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Desktop switch offers Both / Map / List",
+          "pass": true,
+          "detail": "Both / Map / List"
+        },
+        {
+          "name": "Switch floats at the bottom centre of the screen",
+          "pass": true,
+          "detail": "centre 720 of 1440, 30px from bottom"
+        },
+        {
+          "name": "Map view hides the list and the map fills the whole window",
+          "pass": true,
+          "detail": "1440×900, Leaflet 1440×900, tiles cover 25/25"
+        },
+        {
+          "name": "List view hides the map and shows the full list",
+          "pass": true,
+          "detail": "6 stops"
+        },
+        {
+          "name": "In List view, tapping a stop switches to Map view and highlights its pin",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The map is sized correctly after coming back from List view",
+          "pass": true,
+          "detail": "1440×900, tiles cover 25/25"
+        },
+        {
+          "name": "Back to Both: map and list side by side, map resized to fit",
+          "pass": true,
+          "detail": "1080×900"
+        },
+        {
+          "name": "The chosen view is remembered after a reload (desktop)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Phone starts in Map view",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Phone switch offers Map / List only",
+          "pass": true,
+          "detail": "Map / List"
+        },
+        {
+          "name": "Phone Map view: map fills the screen",
+          "pass": true,
+          "detail": "390×664"
+        },
+        {
+          "name": "Phone List view: list fills the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Phone: tapping a stop in List view switches to Map and highlights its pin",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Phone: map sized correctly after switching back",
+          "pass": true,
+          "detail": "390×664, tiles cover 25/25"
+        },
+        {
+          "name": "Phone remembers the chosen view after a reload",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        "AC5-map-list-switch-desktop.png",
+        "AC5-map-list-switch-phone.png"
+      ],
+      "panels": {
+        "desktop": [
+          "AC5-desktop-list.png",
+          "AC5-desktop-map.png"
+        ],
+        "phone": [
+          "AC5-phone-map.png",
+          "AC5-phone-list.png",
+          "AC5-phone-tap.png"
+        ]
+      },
+      "pass": true
+    },
+    "AC2": {
+      "checks": [
+        {
+          "name": "Before a route exists, the popup says \"Optimize the route to see arrival time\"",
+          "pass": true,
+          "detail": "3 Stop 3 Customer Priya Natarajan Address Wethersfield Town Hall, 505 Silas Deane Highway, Wethersfield Arrival Optimize the route to see arrival time"
+        },
+        {
+          "name": "Tapping a pin opens its popup",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Popup shows the stop number",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Popup shows the customer name",
+          "pass": true,
+          "detail": "Priya Natarajan"
+        },
+        {
+          "name": "Popup shows the address",
+          "pass": true,
+          "detail": "Wethersfield Town Hall, 505 Silas Deane Highway, Wethersfield"
+        },
+        {
+          "name": "Popup shows the arrival time from the trip plan (same as the list)",
+          "pass": true,
+          "detail": "9:03 AM"
+        },
+        {
+          "name": "Popup stays open and updates when a setting changes (30 → 45 min per stop)",
+          "pass": true,
+          "detail": "9:03 AM → 9:17 AM"
+        },
+        {
+          "name": "Popup returns to the original time when the setting is put back",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Popup stays open through a full re-render (the call used when plan or weather arrive)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Stop 1 popup says \"Leaves at\" (and when you are back)",
+          "pass": true,
+          "detail": "8:00 AM · back by 11:45 AM · ☀️ 36°F"
+        },
+        {
+          "name": "A canceled stop's popup says \"Canceled / not in route\"",
+          "pass": true,
+          "detail": "Daniel Kowalski"
+        }
+      ],
+      "shots": [
+        "AC2-pin-popup.png"
+      ],
+      "pass": true
+    },
+    "AC1": {
+      "checks": [
+        {
+          "name": "Every stop has a pin on the map",
+          "pass": true,
+          "detail": "6 pins for 6 stops"
+        },
+        {
+          "name": "Pins are numbered 1..n in list order and match the list numbers",
+          "pass": true,
+          "detail": "1:Maria Alvarez, 2:Kevin O'Brien, 3:Priya Natarajan, 4:Thomas Whitfield, 5:Grace Nguyen, 6:Daniel Kowalski"
+        },
+        {
+          "name": "Each pin sits at its stop's address",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "All pins are inside the visible map",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No pin is covered by a town name or anything else",
+          "pass": true,
+          "detail": "all pins on top"
+        }
+      ],
+      "shots": [
+        "AC1-numbered-pins.png"
+      ],
+      "pass": true
+    },
+    "AC3": {
+      "checks": [
+        {
+          "name": "Selecting a row marks that row (and only that row)",
+          "pass": true,
+          "detail": "Grace Nguyen"
+        },
+        {
+          "name": "Its pin gets bigger",
+          "pass": true,
+          "detail": "38px vs 26px"
+        },
+        {
+          "name": "Its pin gets a different colour ring",
+          "pass": true,
+          "detail": "amber ring"
+        },
+        {
+          "name": "Its pin is raised above the other pins",
+          "pass": true,
+          "detail": "z-index 10450 vs 763"
+        },
+        {
+          "name": "The map centres on the stop",
+          "pass": true,
+          "detail": "0.0px from centre"
+        },
+        {
+          "name": "The stop popup opens",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Tapping a pin selects its row and scrolls the row into view (two-way)",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        "AC3-list-selects-pin.png"
+      ],
+      "pass": true
+    },
+    "AC4": {
+      "checks": [
+        {
+          "name": "Up/down buttons reorder by hand; pins renumber right away (before the route comes back)",
+          "pass": true,
+          "detail": "Thomas Whitfield is now 3, Priya Natarajan is now 4"
+        },
+        {
+          "name": "Open popup stays open and says it is updating",
+          "pass": true,
+          "detail": "Updating the route…"
+        },
+        {
+          "name": "Redraw waits ~600 ms after the last change (debounce)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Route is redrawn automatically in list order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The automatic redraw does not re-zoom or move the map",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Arrival times are current for the new order",
+          "pass": true,
+          "detail": "1 Leaves at 8:00 AM; 2 Arrives at 8:12 AM; 3 Arrives at 9:10 AM; 4 Arrives at 9:51 AM; 5 Arrives at 10:34 AM; 6 Arrives at 11:15 AM"
+        },
+        {
+          "name": "Unticking cancels a stop: its pin turns grey with no number, the row reads \"Canceled · skipped\"",
+          "pass": true,
+          "detail": "Daniel Kowalski"
+        },
+        {
+          "name": "Route is redrawn without the canceled stop",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Adding a job adds a numbered pin right away",
+          "pass": true,
+          "detail": "Luis Ortega → pin 6"
+        },
+        {
+          "name": "Route is redrawn to include the new job",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Removing a stop removes its pin right away",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Optimize route still re-optimizes the order",
+          "pass": true,
+          "detail": "reordered; saves 5 min"
+        }
+      ],
+      "shots": [
+        "AC4-pins-update.png"
+      ],
+      "panels": {
+        "before": "AC4-before.png",
+        "after": "AC4-after.png",
+        "moved": "Thomas Whitfield",
+        "displaced": "Priya Natarajan",
+        "canceled": "Daniel Kowalski",
+        "added": "Luis Ortega"
+      },
+      "pass": true
+    }
+  },
+  "regressions": {
+    "checks": [
+      {
+        "name": "Live OpenStreetMap tiles load and fill the map",
+        "pass": true,
+        "detail": "25/25 sample points covered"
+      },
+      {
+        "name": "Clicking a town still selects it (and clicking again clears it)",
+        "pass": true,
+        "detail": "Meriden"
+      },
+      {
+        "name": "Customer name box attaches to a stop dropped on the map, then clears",
+        "pass": true,
+        "detail": "Drop Test Customer"
+      },
+      {
+        "name": "Paste a list accepts \"Customer name | address\" lines",
+        "pass": true,
+        "detail": "Added 6."
+      },
+      {
+        "name": "Optimize route builds a real route",
+        "pass": true,
+        "detail": "6 legs, 29.7 mi"
+      },
+      {
+        "name": "Each stop row has an editable customer name; the open popup updates as you type",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "Customer name box attaches to the next typed/picked stop, then clears",
+        "pass": true,
+        "detail": "Luis Ortega"
+      },
+      {
+        "name": "Share link includes customer names",
+        "pass": true,
+        "detail": "Maria Alvarez, Kevin O'Brien, Luis Ortega, Grace Nguyen, Thomas Whitfield, Priya Natarajan"
+      },
+      {
+        "name": "Customer names are saved in the browser (still there after a reload)",
+        "pass": true,
+        "detail": "Maria Alvarez, Kevin O'Brien, Luis Ortega, Grace Nguyen, Thomas Whitfield, Priya Natarajan"
+      },
+      {
+        "name": "Old share links (without customer names) still load and route",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "New share links load with customer names",
+        "pass": true,
+        "detail": "Maria Alvarez, Kevin O'Brien, Luis Ortega, Grace Nguyen, Thomas Whitfield, Priya Natarajan"
+      },
+      {
+        "name": "Phone: map layers still available from the folded layers button",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "Zoom-to-route keeps every pin clear of the floating switch",
+        "pass": true,
+        "detail": "0 pins under the switch"
+      },
+      {
+        "name": "No stray town label is left on the map after switching views by tapping",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "No script errors and no failed requests (apart from the weather service limit and tiles the map cancels on purpose)",
+        "pass": true,
+        "detail": "Open-Meteo 429 × 20, cancelled tiles × 11, nothing else"
+      }
+    ],
+    "pass": true
+  },
+  "network": [
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2440/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2445/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2441/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2445/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2444/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2442/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2442/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2443/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2444/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2442/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2443/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "phone",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "phone",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "phone",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    }
+  ],
+  "notes": [
+    "Route from the live OSRM server: 6 legs, 29.7 mi round trip."
+  ],
+  "shotState": {
+    "AC1-numbered-pins.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC2-pin-popup.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC3-list-selects-pin.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC4-before.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC4-after.png": {
+      "route": true,
+      "weather": "refused by Open-Meteo (HTTP 429)",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC5-desktop-list.png": {
+      "route": true,
+      "weather": "refused by Open-Meteo (HTTP 429)",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC5-desktop-map.png": {
+      "route": true,
+      "weather": "refused by Open-Meteo (HTTP 429)",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC5-phone-map.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC5-phone-list.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    },
+    "AC5-phone-tap.png": {
+      "route": true,
+      "weather": "forecast shown",
+      "terrain": "refused by Open-Meteo (HTTP 429)"
+    }
+  },
+  "served": {
+    "tiles": 346,
+    "osrm": 10,
+    "photon": 7,
+    "openMeteo": 12
+  },
+  "networkSummary": {
+    "weather429": 20,
+    "tileCancels": 11,
+    "other": 0
+  }
+}

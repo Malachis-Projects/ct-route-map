@@ -10,6 +10,7 @@
     --bg: #f6f7f9; --panel: #ffffff; --ink: #16202c; --muted: #66727f;
     --line: #dfe3e8; --accent: #0b6e4f; --accent-soft: #e3f3ec; --pin: #d9480f;
     --route: #1c64f2; --warn: #9a5b00; --warn-soft: #fff4dc;
+    --sel: #f59f00; --sel-soft: #fff5d6;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -58,14 +59,28 @@
   .list li:hover { background: var(--bg); }
   .list li.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .list small { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .pt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font-size: 13px; }
-  .pt input { margin: 4px 0 0; accent-color: var(--accent); }
-  .pt b { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pin); color: #fff; font-size: 11px; display: grid; place-items: center; margin-top: 1px; }
-  .pt.off { opacity: .5; } .pt.off b { background: #9aa3ad; }
+  .pt { display: flex; gap: 8px; align-items: flex-start; padding: 7px 6px; margin: 0 -6px; font-size: 13px; border-radius: 8px; }
+  .pt + .pt { margin-top: 2px; }
+  .pt .keep { margin: 4px 0 0; width: 16px; height: 16px; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .pt b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pin); color: #fff; font-size: 11px; display: grid; place-items: center; margin-top: 1px; }
+  .pt.off b { background: #9aa3ad; }
+  .pt.off .cust, .pt.off .addr, .pt.off .town { opacity: .55; }
+  .pt.off .addr { text-decoration: line-through; }
   .pt .body { flex: 1; min-width: 0; cursor: pointer; }
+  .pt .cust { display: block; width: 100%; margin: -2px 0 1px -5px; padding: 1px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; font-weight: 600; }
+  .pt .cust:hover { border-color: var(--line); background: #fff; }
+  .pt .cust:focus { background: #fff; }
+  .pt .cust::placeholder { color: #9aa3ad; font-weight: 400; font-style: italic; }
+  .pt .addr { display: block; }
   .pt small { display: block; color: var(--muted); }
   .pt .eta { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .pt button { border: 0; padding: 0 4px; color: var(--muted); background: none; font-size: 16px; line-height: 1; }
+  .pt .tag { display: inline-block; margin-top: 3px; background: #e9ecf0; color: #3f4a56; border-radius: 99px; padding: 1px 9px; font-size: 11.5px; font-weight: 600; }
+  .pt.sel { background: var(--sel-soft); box-shadow: inset 3px 0 0 var(--sel); }
+  .pt .move { display: flex; flex-direction: column; gap: 2px; flex: none; }
+  .pt .move button, .pt .rm { border: 0; background: none; color: var(--muted); padding: 0; width: 26px; height: 21px; line-height: 1; border-radius: 5px; font-size: 11px; }
+  .pt .rm { height: 26px; font-size: 18px; }
+  .pt .move button:hover:not(:disabled), .pt .rm:hover { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+  .pt .move button:disabled { opacity: .25; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .stats div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
   .stats strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -90,11 +105,34 @@
   .hide-labels .town-label { display: none; }
   .pin { background: var(--pin); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 600 12px system-ui; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
   .pin.off { background: #9aa3ad; }
+  .pin.sel { width: 38px; height: 38px; font-size: 16px; border-width: 3px; box-shadow: 0 0 0 4px var(--sel), 0 0 0 6px rgba(22,32,44,.35), 0 4px 12px rgba(0,0,0,.45); }
+  .stop-pop .leaflet-popup-content { margin: 12px 14px; min-width: 210px; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  .pp-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .pp-head b { width: 24px; height: 24px; border-radius: 50%; background: var(--pin); color: #fff; display: grid; place-items: center; font-size: 12px; }
+  .pp-head b.off { background: #9aa3ad; }
+  .pp dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 9px 0 0; }
+  .pp dt { color: var(--muted); font-size: 12px; padding-top: 1px; }
+  .pp dd { margin: 0; }
+  .pp .wait { color: var(--muted); font-style: italic; }
+  .pp .gone { font-weight: 700; color: #3f4a56; }
   #hover { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(22,32,44,.88); color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+  /* Map / List switch: always visible, floating at the bottom centre */
+  #viewBar { position: fixed; z-index: 1200; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; background: rgba(255,255,255,.97); border: 1px solid var(--line); border-radius: 99px; box-shadow: 0 6px 20px rgba(22,32,44,.25); }
+  #viewBar button { border: 0; border-radius: 99px; background: none; padding: 8px 20px; min-height: 38px; font-weight: 600; }
+  #viewBar button:hover { background: var(--bg); }
+  #viewBar button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  body.narrow #viewBar [data-view=both] { display: none; }
+  aside { padding-bottom: 90px; }
+  body.view-map aside { display: none; }
+  body.view-list #wrap { display: none; }
+  body.view-list aside { width: 100%; border-right: 0; }
+  body.view-list aside > * { max-width: 760px; margin-inline: auto; }
   @media (max-width: 720px) {
-    body { flex-direction: column-reverse; }
-    aside { width: 100%; height: 50%; border-right: 0; border-top: 1px solid var(--line); }
-    #wrap { height: 50%; flex: none; }
+    aside { width: 100%; border-right: 0; }
+    body:not([class*="view-"]) aside { display: none; }   /* before the script runs: map first */
+    #viewBar button { min-height: 46px; padding: 10px 28px; font-size: 15px; }
+    .pt .move button { width: 34px; height: 28px; font-size: 13px; }
+    .pt .rm { width: 34px; height: 34px; }
   }
 </style>
 </head>
@@ -107,12 +145,16 @@
 
   <section>
     <h2>Add an address <button class="link" id="bulkToggle">Paste a list</button></h2>
+    <label class="f" id="custWrap">Customer name (optional)
+      <input type="text" id="custName" placeholder="e.g. Maria Alvarez" autocomplete="off">
+    </label>
+    <p class="hint" id="custHint" style="margin:4px 0 8px">Goes with the next stop you add: typed, picked, or dropped on the map.</p>
     <div class="ac" id="single">
-      <input type="text" id="addr" placeholder="Start typing, e.g. 165 Capitol Ave, Hartford" autocomplete="off">
+      <input type="text" id="addr" placeholder="Start typing, e.g. 165 Capitol Ave, Hartford" autocomplete="off" aria-label="Address">
       <ul class="results" id="addrResults"></ul>
     </div>
     <div id="bulk" hidden>
-      <textarea id="bulkText" placeholder="One address per line&#10;165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
+      <textarea id="bulkText" placeholder="One stop per line. Add a customer name before a | bar:&#10;Maria Alvarez | 165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
       <div class="row" style="margin-top:6px"><span class="hint" id="bulkMsg" style="margin:0;align-self:center"></span><button class="primary" id="bulkGo">Add all</button></div>
     </div>
     <div class="seg" style="margin-top:10px">
@@ -124,6 +166,7 @@
   <section>
     <h2>Stops <button class="link" id="clearPts">Clear</button></h2>
     <div id="pts"></div>
+    <p class="hint">Tap a stop to find it on the map. Use ▲ ▼ to change the order. Untick a stop to cancel or skip it.</p>
   </section>
 
   <section>
@@ -167,6 +210,12 @@
   <div id="hover"></div>
 </div>
 
+<nav id="viewBar" aria-label="Show the map, the list, or both">
+  <button data-view="both" aria-pressed="false" title="Show the map and the list">Both</button>
+  <button data-view="map" aria-pressed="false" title="Show only the map">Map</button>
+  <button data-view="list" aria-pressed="false" title="Show only the list">List</button>
+</nav>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/ct-towns.js"></script>
 <script>
@@ -179,6 +228,8 @@ const store = {
 let userMoved = false;
 let plan = null;      // last built route: { legs:[{dur,dist}], latlngs, climbM, order saved, ... }
 let weather = null;   // hourly forecast per active stop
+let view = null;      // 'both' | 'map' | 'list' (the Map / List switch)
+let pendingFit = null; // a zoom-to-fit asked for while the map was hidden; done when it shows again
 
 // ---------- Map + base layers ----------
 const map = L.map('map', { zoomSnap: 0.25, minZoom: 8, maxBounds: CT_BOUNDS.pad(0.6) }).fitBounds(CT_BOUNDS);
@@ -198,12 +249,15 @@ const styleFor = name => selected.has(name)
   ? { color: '#0b6e4f', weight: 3, fillColor: '#0b6e4f', fillOpacity: 0.28 }
   : { color: '#0b6e4f', weight: 1.2, fillColor: '#0b6e4f', fillOpacity: 0.04 };
 
+// Town names sit in their own layer below the stop pins, so a name never covers a numbered pin.
+map.createPane('townLabels').style.zIndex = 550;
+map.getPane('townLabels').style.pointerEvents = 'none';
 const towns = L.geoJSON(window.CT_TOWNS, {
   style: f => styleFor(f.properties.name),
   onEachFeature(f, layer) {
     const name = f.properties.name;
     layersByName[name] = layer;
-    layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'town-label', interactive: false });
+    layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'town-label', interactive: false, pane: 'townLabels' });
     layer.on({
       mouseover() { if (!selected.has(name)) layer.setStyle({ weight: 2.5, fillOpacity: 0.14 }); showHover(`${name} · ${f.properties.sqmi} sq mi`); },
       mouseout() { layer.setStyle(styleFor(name)); showHover(''); },
@@ -213,10 +267,12 @@ const towns = L.geoJSON(window.CT_TOWNS, {
 }).addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
 const pinLayer = L.layerGroup().addTo(map);
-L.control.layers(base, { 'Town outlines': towns }, { collapsed: false }).addTo(map);
+// On phones the layer list folds into the standard layers button so it does not cover the map and stop popups.
+L.control.layers(base, { 'Town outlines': towns }, { collapsed: matchMedia('(max-width: 720px)').matches }).addTo(map);
 
-let hoverTimer;
+let hoverTimer, hoverMuteUntil = 0;
 function showHover(text, ms) {
+  if (text && !ms && Date.now() < hoverMuteUntil) return;   // just switched views: ignore a stray town hover from the tap
   const h = $('hover'); h.textContent = text; h.style.opacity = text ? 1 : 0;
   clearTimeout(hoverTimer); if (ms) hoverTimer = setTimeout(() => showHover(''), ms);
 }
@@ -272,50 +328,163 @@ function townAt(lat, lng) {
 }
 
 // ---------- Stops ----------
-let points = store.get('ct-stops', []).map(p => ({ on: true, ...p }));
+let points = store.get('ct-stops', []).map(p => ({ on: true, name: '', ...p }));
 const active = () => points.filter(p => p.on);
 const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function addPoint(lat, lng, label) {
+let sel = null;              // the selected stop: its row is marked and its pin is highlighted
+let routeOn = false;         // a route has been drawn, so keep it current as stops change
+let redrawTimer = null, buildSeq = 0, building = 0, holdRedraw = false, redrawHeld = false;
+const markers = new Map();   // stop -> its pin (kept between renders so an open popup stays open)
+const rows = new Map();      // stop -> its row in the list
+const pinPopup = L.popup({ className: 'stop-pop', offset: [0, -14], maxWidth: 290, autoPanPadding: [30, 30] });
+let popupStop = null;        // the stop the popup is showing
+map.on('popupclose', e => { if (e.popup === pinPopup) popupStop = null; });
+
+function addPoint(lat, lng, label, name) {
   const town = townAt(lat, lng);
   if (!town) { showHover('That spot is outside Connecticut', 1800); return false; }
-  points.push({ lat, lng, town, on: true, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}` });
+  if (name === undefined) { name = $('custName').value.trim(); $('custName').value = ''; }   // the name box goes with the next stop added
+  points.push({ lat, lng, town, on: true, name, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}` });
   stopsChanged();
   return true;
 }
-function stopsChanged() { plan = null; weather = null; routeLayer.clearLayers(); renderPoints(); renderPlan(); }
+
+// Any change to the stop list (add, remove, cancel, reorder): pins renumber at once.
+// If a route is already drawn, it is redrawn in list order shortly after, so arrival times stay current.
+function stopsChanged() {
+  plan = null; weather = null; buildSeq++;                 // drop any route still being worked out for the old list
+  clearTimeout(redrawTimer); redrawTimer = null;
+  if (routeOn && active().length >= 2) {
+    routeLayer.eachLayer(l => l.setStyle({ opacity: 0.3 }));   // the old line stays, faded, until the new one is in
+    if (holdRedraw) redrawHeld = true;
+    else redrawTimer = setTimeout(() => { redrawTimer = null; buildRoute(false, { auto: true }); }, 600);
+  } else routeLayer.clearLayers();
+  if (sel && !points.includes(sel)) sel = null;
+  renderPoints(); renderPlan();
+}
+const updating = () => !plan && routeOn && active().length >= 2 && (redrawTimer !== null || building > 0 || redrawHeld);
+function moveStop(i, d) {
+  const j = i + d, p = points[i];
+  if (j < 0 || j >= points.length) return;
+  [points[i], points[j]] = [points[j], points[i]];
+  stopsChanged();
+  rows.get(p)?.querySelector(d < 0 ? '.up' : '.down')?.focus();
+}
+
+// Stop numbers and (when a route is drawn) the simulated trip, shared by rows, pins and the popup.
+function tripNow() {
+  const num = new Map(); let n = 0;
+  points.forEach(p => num.set(p, p.on ? n++ : -1));
+  const dep = departMs();
+  return { num, sim: plan && !isNaN(dep) ? simulate(dep) : null };
+}
+const wxText = w => w ? `${wxIcon(w)} ${Math.round(w.temp)}°F` + (w.pp >= 30 ? `, ${w.pp}% precip` : '') : '';
 
 function renderPoints() {
   store.set('ct-stops', points);
-  pinLayer.clearLayers();
+  const { num, sim } = tripNow();
+  // If this re-render lands while someone is typing a customer name, keep them in the box.
+  const ae = document.activeElement, typing = ae && ae.classList.contains('cust') ? { p: ae._stop, a: ae.selectionStart, b: ae.selectionEnd } : null;
   const box = $('pts');
   box.innerHTML = points.length ? '' : '<div class="empty">No stops yet. Type an address above, paste a list, or drop one on the map.</div>';
-  const sim = plan ? simulate(departMs()) : null;
-  let n = 0;
+  rows.clear();
   points.forEach((p, i) => {
-    const k = p.on ? n++ : -1;
-    const m = L.marker([p.lat, p.lng], {
-      icon: L.divIcon({ className: '', html: `<div class="pin ${p.on ? '' : 'off'}">${p.on ? k + 1 : ''}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
-    }).addTo(pinLayer);
-    m.bindPopup(document.createTextNode(`${p.label} — ${p.town}`));
+    const k = num.get(p);
     const row = document.createElement('div');
-    row.className = 'pt' + (p.on ? '' : ' off');
-    row.innerHTML = `<input type="checkbox" title="Include in route" ${p.on ? 'checked' : ''}><b>${p.on ? k + 1 : '–'}</b>
-      <div class="body"><span></span><small></small><small class="eta"></small></div><button title="Remove">×</button>`;
-    row.querySelector('span').textContent = p.label;
-    row.querySelector('small').textContent = p.town;
-    if (sim && p.on) {
+    row.className = 'pt' + (p.on ? '' : ' off') + (p === sel ? ' sel' : '');
+    if (p === sel) row.setAttribute('aria-current', 'true');
+    row.innerHTML = `<input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"><b>${p.on ? k + 1 : '–'}</b>
+      <div class="body"><input type="text" class="cust" placeholder="Add customer name" aria-label="Customer name" autocomplete="off"><span class="addr"></span><small class="town"></small><small class="eta"></small></div>
+      <div class="move"><button class="up" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 ? 'disabled' : ''}>▼</button></div>
+      <button class="rm" title="Remove stop" aria-label="Remove stop">×</button>`;
+    const cust = row.querySelector('.cust');
+    cust.value = p.name || ''; cust._stop = p;
+    cust.oninput = () => { p.name = cust.value; store.set('ct-stops', points); refreshPopup(); };
+    cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; store.set('ct-stops', points); refreshPopup(); };
+    cust.onkeydown = e => { if (e.key === 'Enter') cust.blur(); };
+    row.querySelector('.addr').textContent = p.label;
+    row.querySelector('.town').textContent = p.town;
+    const eta = row.querySelector('.eta');
+    if (!p.on) eta.innerHTML = '<span class="tag">Canceled · skipped</span>';
+    else if (sim) {
       const t = sim.arrive[k], w = wxAt(k, t);
-      row.querySelector('.eta').textContent = (k === 0 ? `Leave ${fmtClock(t)}` : `Arrive ${fmtClock(t)}`) + (w ? `  ·  ${wxIcon(w)} ${Math.round(w.temp)}°F` + (w.pp >= 30 ? `, ${w.pp}% precip` : '') : '');
-    }
-    row.querySelector('input').onchange = e => { p.on = e.target.checked; stopsChanged(); };
-    row.querySelector('.body').onclick = () => { map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15)); m.openPopup(); };
-    row.querySelector('button').onclick = () => { points.splice(i, 1); stopsChanged(); };
+      eta.textContent = (k === 0 ? `Leaves at ${fmtClock(t)}` : `Arrives at ${fmtClock(t)}`) + (w ? `  ·  ${wxText(w)}` : '');
+    } else if (updating()) eta.textContent = 'Updating arrival time…';
+    row.querySelector('.keep').onchange = e => { p.on = e.target.checked; stopsChanged(); };
+    row.querySelector('.body').onclick = e => { if (!e.target.closest('input')) selectStop(p); };
+    row.querySelector('.up').onclick = () => moveStop(i, -1);
+    row.querySelector('.down').onclick = () => moveStop(i, 1);
+    row.querySelector('.rm').onclick = () => { points.splice(i, 1); stopsChanged(); };
+    rows.set(p, row);
     box.append(row);
   });
+  if (typing && rows.has(typing.p)) { const c = rows.get(typing.p).querySelector('.cust'); c.focus(); c.setSelectionRange(typing.a, typing.b); }
+  renderPins(num);
+  refreshPopup();
 }
-$('clearPts').onclick = () => { points = []; stopsChanged(); };
+
+// Pins are kept and updated in place: numbers follow the list order; the selected one is bigger, ringed and on top.
+function renderPins(num) {
+  for (const [p, m] of markers) if (!points.includes(p)) { pinLayer.removeLayer(m); markers.delete(p); }
+  points.forEach(p => {
+    const k = num.get(p), isSel = p === sel, size = isSel ? 38 : 26;
+    let m = markers.get(p);
+    if (!m) {
+      m = L.marker([p.lat, p.lng]).addTo(pinLayer);
+      m.on('click', () => selectStop(p, { fromPin: true }));
+      markers.set(p, m);
+    }
+    m.options.title = (p.on ? `Stop ${k + 1}` : 'Canceled stop') + (p.name ? ` · ${p.name}` : '');
+    m.setIcon(L.divIcon({ className: '', html: `<div class="pin${p.on ? '' : ' off'}${isSel ? ' sel' : ''}">${p.on ? k + 1 : '–'}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }));
+    m.setZIndexOffset(isSel ? 10000 : 0);
+  });
+}
+
+// Pin popup: stop number, customer name, address, and arrival time from the trip plan.
+function popupHtml(p, num, sim) {
+  const k = num.get(p), addr = p.label + (p.town && !p.label.includes(p.town) ? `, ${p.town}` : '');
+  let when;
+  if (!p.on) when = ['Status', '<span class="gone">Canceled / not in route</span>'];
+  else if (sim) {
+    const t = sim.arrive[k], w = wxAt(k, t), wx = w ? ` · ${wxText(w)}` : '';
+    when = k === 0
+      ? ['Leaves at', `<b>${fmtClock(t)}</b>` + (plan.legs.length === active().length ? ` · back by ${fmtClock(sim.end)}` : '') + wx]
+      : ['Arrives at', `<b>${fmtClock(t)}</b>${wx}`];
+  } else if (updating()) when = ['Arrival', '<span class="wait">Updating the route…</span>'];
+  else when = ['Arrival', '<span class="wait">Optimize the route to see arrival time</span>'];
+  return `<div class="pp"><div class="pp-head"><b class="${p.on ? '' : 'off'}">${p.on ? k + 1 : '–'}</b>${p.on ? `Stop ${k + 1}` : 'Canceled stop'}</div>
+    <dl><dt>Customer</dt><dd>${p.name ? esc(p.name) : '<span class="wait">No customer name</span>'}</dd>
+    <dt>Address</dt><dd>${esc(addr)}</dd>
+    <dt>${when[0]}</dt><dd>${when[1]}</dd></dl></div>`;
+}
+// Called on every re-render (plan, weather, settings, stop changes) so an open popup stays current.
+function refreshPopup() {
+  if (!popupStop || !map.hasLayer(pinPopup)) return;
+  if (!points.includes(popupStop)) { map.closePopup(pinPopup); return; }
+  const { num, sim } = tripNow();
+  pinPopup.setLatLng([popupStop.lat, popupStop.lng]).setContent(popupHtml(popupStop, num, sim));
+}
+function openPopupFor(p, autoPan) {
+  const { num, sim } = tripNow();
+  pinPopup.options.autoPan = autoPan;
+  pinPopup.setLatLng([p.lat, p.lng]).setContent(popupHtml(p, num, sim)).openOn(map);
+  pinPopup.options.autoPan = false;      // later refreshes update the text without moving the map
+  popupStop = p;
+}
+
+// Select a stop from the list (centre the map on it) or from its pin (scroll its row into view).
+function selectStop(p, { fromPin = false } = {}) {
+  sel = p;
+  if (!fromPin && view === 'list') setView('map');       // in List view, tapping a stop goes to the map
+  renderPoints();
+  if (!fromPin) { userMoved = true; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 13)); }
+  openPopupFor(p, fromPin);
+  if (fromPin) rows.get(p)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('clearPts').onclick = () => { points = []; routeOn = false; sel = null; map.closePopup(pinPopup); stopsChanged(); };
 
 // ---------- Click mode ----------
 let mode = 'town';
@@ -355,12 +524,14 @@ function showHits(hits, msg) {
     out.append(li);
   });
 }
+const hitLabel = h => h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}` : '');
 function pickHit(i) {
   const h = acHits[i]; if (!h) return;
-  addPoint(h.lat, h.lng, h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}` : ''));
+  addPoint(h.lat, h.lng, hitLabel(h));
   map.setView([h.lat, h.lng], 15); userMoved = true;
   $('addr').value = ''; showHits([]);
 }
+$('custName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('addr').focus(); } };
 async function lookup() {
   const q = $('addr').value.trim(), seq = ++acSeq;
   if (q.length < 3) { showHits([]); return; }
@@ -386,23 +557,32 @@ $('bulkToggle').onclick = () => {
   $('bulk').hidden = !open; $('single').hidden = open;
   $('bulkToggle').textContent = open ? 'Type one' : 'Paste a list';
 };
+// Each line is an address, or "Customer name | address".
 $('bulkGo').onclick = async () => {
   const lines = $('bulkText').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!lines.length) return;
   $('bulkGo').disabled = true;
+  holdRedraw = true;                 // one route redraw at the end, not one per line
   const missed = [];
-  for (let i = 0; i < lines.length; i++) {
-    $('bulkMsg').textContent = `Looking up ${i + 1} of ${lines.length}…`;
-    try {
-      const [h] = await geocode(lines[i], 1);
-      if (h) addPoint(h.lat, h.lng, h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}` : '')); else missed.push(lines[i]);
-    } catch { missed.push(lines[i]); }
-    await new Promise(r => setTimeout(r, 350));
+  try {
+    for (let i = 0; i < lines.length; i++) {
+      $('bulkMsg').textContent = `Looking up ${i + 1} of ${lines.length}…`;
+      const line = lines[i], bar = line.indexOf('|');
+      const name = bar >= 0 ? line.slice(0, bar).trim() : '', q = bar >= 0 ? line.slice(bar + 1).trim() : line;
+      try {
+        const [h] = q ? await geocode(q, 1) : [];
+        if (h) addPoint(h.lat, h.lng, hitLabel(h), name); else missed.push(line);
+      } catch { missed.push(line); }
+      await new Promise(r => setTimeout(r, 350));
+    }
+  } finally {
+    holdRedraw = false;
+    if (redrawHeld) { redrawHeld = false; stopsChanged(); }
   }
   $('bulkText').value = missed.join('\n');
   $('bulkMsg').textContent = missed.length ? `${missed.length} not found in Connecticut (left in the box).` : `Added ${lines.length}.`;
   $('bulkGo').disabled = false;
-  if (active().length) { userMoved = true; map.fitBounds(L.latLngBounds(active().map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 14 }); }
+  if (active().length) { userMoved = true; fitMap(L.latLngBounds(active().map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 14 }); }
 };
 
 // ---------- Traffic model ----------
@@ -422,7 +602,8 @@ async function loadWeather(stops) {
     latitude: stops.map(p => p.lat.toFixed(4)).join(','), longitude: stops.map(p => p.lng.toFixed(4)).join(','),
     hourly: 'temperature_2m,precipitation_probability,precipitation,snowfall,weather_code,wind_gusts_10m',
     temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', precipitation_unit: 'inch', timeformat: 'unixtime', forecast_days: 10 });
-  const data = await (await fetch(url)).json();
+  const res = await fetch(url), data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.reason || `weather service answered ${res.status}`);
   return (Array.isArray(data) ? data : [data]).map(d => d.hourly);
 }
 function wxAt(k, ms) {
@@ -458,7 +639,9 @@ async function loadClimb(latlngs) {
   const chunks = []; for (let i = 0; i < pick.length; i += 100) chunks.push(pick.slice(i, i + 100));
   const parts = await Promise.all(chunks.map(async c => {
     const url = 'https://api.open-meteo.com/v1/elevation?' + new URLSearchParams({ latitude: c.map(p => p[0].toFixed(4)).join(','), longitude: c.map(p => p[1].toFixed(4)).join(',') });
-    return (await (await fetch(url)).json()).elevation;
+    const r = await (await fetch(url)).json();
+    if (!Array.isArray(r.elevation)) throw new Error(r.reason || 'elevation unavailable');
+    return r.elevation;
   }));
   const el = parts.flat(); let gain = 0, ref = el[0];
   for (const e of el) { if (e - ref > 3) { gain += e - ref; ref = e; } else if (e < ref) ref = e; }
@@ -546,17 +729,20 @@ async function fetchMainRoadRoute(path) {
   return { latlngs: r.trip.legs.flatMap(l => decodePolyline6(l.shape)), legs, dist: legs.reduce((a, l) => a + l.dist, 0) };
 }
 
-async function buildRoute(optimize) {
+// optimize: reorder stops 2..n first. auto: a redraw after the stop list changed (keeps the order, does not re-zoom).
+async function buildRoute(optimize, { auto = false } = {}) {
   const out = $('routeOut');
+  clearTimeout(redrawTimer); redrawTimer = null;
   if (active().length < 2) { renderPlan(); return; }
-  const loop = $('roundTrip').checked, goal = $('goal').value;
-  $('optBtn').disabled = $('drawBtn').disabled = true;
-  out.className = 'hint'; out.textContent = 'Working out the route…';
+  const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq;
+  building++; $('optBtn').disabled = $('drawBtn').disabled = true;
+  out.className = 'hint'; out.textContent = auto ? 'Updating the route for the new stop list…' : 'Working out the route…';
   try {
     let saved = null;
     if (optimize && active().length > 2) {
       const act = active();
       const t = await (await fetch(`${OSRM}/table/v1/driving/${coordStr(act)}?annotations=duration,distance`)).json();
+      if (seq !== buildSeq) return;              // the stop list changed meanwhile
       if (t.code !== 'Ok') throw new Error(t.message || t.code);
       const M = goal === 'dist' ? t.distances : t.durations;
       if (M.some(r => r.some(v => v === null))) throw new Error('a stop cannot be reached by road');
@@ -568,21 +754,26 @@ async function buildRoute(optimize) {
     let route, fellBack = false;
     if ($('mainRoads').checked) { try { route = await fetchMainRoadRoute(path); } catch { fellBack = true; } }
     if (!route) route = await fetchOsrmRoute(path);
+    if (seq !== buildSeq) return;
     plan = { ...route, saved, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
-    weather = null;
+    weather = null; routeOn = true;
     routeLayer.clearLayers();
     L.polyline(plan.latlngs, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(routeLayer);
     const line = L.polyline(plan.latlngs, { color: '#1c64f2', weight: 4.5, interactive: false }).addTo(routeLayer);
-    userMoved = true; map.fitBounds(line.getBounds(), { padding: [40, 40] });
+    if (!auto) { userMoved = true; fitMap(line.getBounds(), { padding: [40, 40] }); }
     renderPoints(); renderPlan();
     // Weather and terrain load after the line is up; the plan refreshes as each arrives.
     const mine = plan;
     loadWeather(act).then(w => { if (plan === mine) { weather = w; renderPoints(); renderPlan(); } }).catch(() => { if (plan === mine) { plan.wxFailed = true; renderPlan(); } });
-    loadClimb(plan.latlngs).then(c => { if (plan === mine) { plan.climb = c; renderPlan(); } }).catch(() => {});
+    loadClimb(plan.latlngs).then(c => { if (plan === mine) { plan.climb = c; renderPlan(); } }).catch(() => { if (plan === mine) { plan.climbFailed = true; renderPlan(); } });
   } catch (err) {
+    if (seq !== buildSeq) return;
+    routeLayer.clearLayers();
     out.className = 'hint'; out.textContent = `Could not build the route: ${err.message}`;
   } finally {
-    $('optBtn').disabled = $('drawBtn').disabled = false;
+    building--;
+    $('optBtn').disabled = $('drawBtn').disabled = building > 0;
+    if (seq === buildSeq && !plan) renderPoints();   // clear "Updating…" from rows and popup after a failure
   }
 }
 
@@ -595,7 +786,8 @@ function renderPlan() {
   const out = $('routeOut');
   if (!plan) {
     out.className = 'hint';
-    out.textContent = active().length < 2 ? 'Stop 1 is the starting point. Add at least two stops, then optimize.' : 'Press Optimize route to plan this trip.';
+    out.textContent = active().length < 2 ? 'Stop 1 is the starting point. Add at least two stops, then optimize.'
+      : updating() ? 'Updating the route for the new stop list…' : 'Press Optimize route to plan this trip.';
     return;
   }
   const dep = departMs();
@@ -611,7 +803,7 @@ function renderPlan() {
     <div><strong>${fmtDur(sim.drive)}</strong><span>driving${delay > 90 ? `, incl. ${fmtDur(delay)} of delay` : ', clear roads'}</span></div>
     <div><strong>${f.miles.toFixed(1)} mi</strong><span>${plan.mainRoads ? 'on main roads' : 'total distance'}</span></div>
     <div><strong>$${f.cost.toFixed(2)}</strong><span>${f.gal.toFixed(1)} gal of gas</span></div>
-    <div><strong>${plan.climb ? Math.round(plan.climb.gain * 3.281).toLocaleString() + ' ft' : '…'}</strong><span>${plan.climb ? `climbing, peak ${Math.round(plan.climb.high * 3.281).toLocaleString()} ft` : 'checking terrain'}</span></div>
+    <div><strong>${plan.climb ? Math.round(plan.climb.gain * 3.281).toLocaleString() + ' ft' : plan.climbFailed ? '–' : '…'}</strong><span>${plan.climb ? `climbing, peak ${Math.round(plan.climb.high * 3.281).toLocaleString()} ft` : plan.climbFailed ? 'terrain could not be loaded' : 'checking terrain'}</span></div>
   </div>
   <div class="note">Leave <b>${fmtClock(dep)}</b>, ${loop ? 'back at stop 1 by' : 'done at the last stop by'} <b>${fmtClock(sim.end)}</b>${new Date(sim.end).getDate() !== new Date(dep).getDate() ? ' the next day' : ''}.</div>`;
 
@@ -625,7 +817,7 @@ function renderPlan() {
 
   // Weather warnings along the way
   const probs = [];
-  active().forEach((p, k) => { const pr = wxProblem(wxAt(k, sim.arrive[k])); if (pr) probs.push(`${pr} at ${p.label.split(',')[0]} around ${fmtClock(sim.arrive[k])}`); });
+  active().forEach((p, k) => { const pr = wxProblem(wxAt(k, sim.arrive[k])); if (pr) probs.push(`${pr} at ${esc(p.name || p.label.split(',')[0])} around ${fmtClock(sim.arrive[k])}`); });
   if (probs.length) h += `<div class="note warn">Weather: ${probs.join('; ')}. Drive time already allows for it.</div>`;
   else if (weather && !wxAt(0, dep)) h += `<div class="note">No forecast that far out, so weather is not counted.</div>`;
   else if (plan.wxFailed) h += `<div class="note">Weather could not be loaded, so it is not counted.</div>`;
@@ -668,8 +860,9 @@ setDepart(Math.ceil((Date.now() + 10 * 60000) / (30 * 60000)) * 30 * 60000);   /
 // The whole route rides in the URL hash (never sent to a server): stops, leaving time, minutes per stop, options.
 const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+// Each stop is [lat, lng, label] or, with a customer name, [lat, lng, label, name]; older 3-item links still load.
 function routeLink() {
-  const data = { s: active().map(p => [+p.lat.toFixed(6), +p.lng.toFixed(6), p.label]),
+  const data = { s: active().map(p => { const s = [+p.lat.toFixed(6), +p.lng.toFixed(6), p.label]; if (p.name) s.push(p.name); return s; }),
     rt: $('roundTrip').checked ? 1 : 0, mr: $('mainRoads').checked ? 1 : 0, d: $('depart').value, dw: +$('dwell').value };
   return location.origin + location.pathname + '#r=' + b64url(JSON.stringify(data));
 }
@@ -678,7 +871,7 @@ function loadLink() {
   if (!m) return false;
   try {
     const data = JSON.parse(unb64url(m[1]));
-    points = data.s.map(([lat, lng, label]) => ({ lat, lng, label, on: true, town: townAt(lat, lng) || '' }));
+    points = data.s.map(([lat, lng, label, name]) => ({ lat, lng, label, name: name || '', on: true, town: townAt(lat, lng) || '' }));
     $('roundTrip').checked = !!data.rt; $('mainRoads').checked = !!data.mr;
     if (data.dw != null) $('dwell').value = data.dw;
     if (data.d) $('depart').value = data.d;
@@ -693,11 +886,46 @@ $('shareBtn').onclick = () => {
 };
 const fromLink = loadLink();
 
+// ---------- Map / List switch ----------
+// Desktop: Both / Map / List (default Both). Phones (720px or less): Map / List (default Map). Each choice is remembered.
+const phoneMQ = matchMedia('(max-width: 720px)');
+const viewKey = () => phoneMQ.matches ? 'ct-view-phone' : 'ct-view-desktop';
+const mapShown = () => $('map').offsetWidth > 0;
+let savedMapView = null;      // centre and zoom when the map was last hidden
+// Zoom to fit, leaving room at the bottom so no stop hides under the floating Map / List switch.
+function fitMap(bounds, opts = {}) {
+  const pad = opts.padding || [0, 0], bar = $('viewBar').offsetHeight + 30;
+  opts = { ...opts, paddingTopLeft: pad, paddingBottomRight: [pad[0], pad[1] + bar] };
+  if (mapShown()) map.fitBounds(bounds, opts); else pendingFit = [bounds, opts];
+}
+function setView(v, remember = true) {
+  const phone = phoneMQ.matches;
+  if (!['both', 'map', 'list'].includes(v) || (phone && v === 'both')) v = phone ? 'map' : 'both';
+  if (mapShown() && v === 'list') savedMapView = { c: map.getCenter(), z: map.getZoom() };
+  view = v;
+  showHover(''); hoverMuteUntil = Date.now() + 800;
+  document.body.classList.toggle('narrow', phone);
+  ['both', 'map', 'list'].forEach(x => document.body.classList.toggle('view-' + x, x === v));
+  document.querySelectorAll('#viewBar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  if (remember) store.set(viewKey(), v);
+  if (v !== 'list') {
+    map.invalidateSize();     // the map's box changed size (or just reappeared): redraw tiles to fill it
+    if (pendingFit) { map.fitBounds(...pendingFit); pendingFit = null; }
+    else if (savedMapView) map.setView(savedMapView.c, savedMapView.z, { animate: false });
+    savedMapView = null;
+  } else if (sel && rows.get(sel)) rows.get(sel).scrollIntoView({ block: 'nearest' });
+}
+document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => setView(b.dataset.view));
+phoneMQ.addEventListener('change', () => setView(store.get(viewKey(), null), false));
+setView(store.get(viewKey(), null), false);
+
 // Keep the map sized to its container; frame the whole state until the user moves it.
 map.on('mousedown wheel touchstart', () => { userMoved = true; });
 new ResizeObserver(() => {
   map.invalidateSize();
-  if (!userMoved && !selected.size) map.fitBounds(CT_BOUNDS, { animate: false });
+  if (!mapShown()) return;
+  if (pendingFit) { map.fitBounds(...pendingFit); pendingFit = null; }
+  else if (!userMoved && !selected.size) map.fitBounds(CT_BOUNDS, { animate: false });
 }).observe($('map'));
 
 renderTowns();
