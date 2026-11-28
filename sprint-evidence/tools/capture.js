@@ -51,8 +51,9 @@ function watch(page, tag) {
 
 // Page-side helpers (run inside the app).
 const S = {
-  pins: () => points.map(p => ({ name: p.name, on: p.on, pin: markers.get(p)?.getElement()?.textContent ?? null,
-    row: rows.get(p)?.querySelector('b').textContent, eta: rows.get(p)?.querySelector('.eta').textContent,
+  // pin and row hold the number shown: '' for the start (a house) and for a canceled stop (gray, no number)
+  pins: () => points.map(p => ({ name: p.name, on: p.on, pin: markers.get(p)?.getElement()?.querySelector('.pin').textContent ?? null,
+    row: rows.get(p)?.querySelector('b').textContent, eta: rows.get(p)?.querySelector('.eta').textContent, tags: rows.get(p)?.querySelector('.tags').textContent,
     sel: !!markers.get(p)?.getElement()?.querySelector('.pin.sel'),
     at: markers.get(p) && [markers.get(p).getLatLng().lat, markers.get(p).getLatLng().lng], ll: [p.lat, p.lng] })),
   routeReady: () => !!plan && building === 0 && redrawTimer === null,
@@ -87,7 +88,7 @@ async function ready(page, { mouse = true } = {}) {
     const b = await sc.isVisible() ? await sc.boundingBox() : null;
     await page.mouse.move(b ? b.x + b.width / 2 : 4, b ? b.y + b.height / 2 : 4);
   }
-  await page.waitForFunction(() => !map._animatingZoom && !(map._panAnim && map._panAnim._inProgress) && !base['Streets'].isLoading(), null, { timeout: 30000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => !map._animatingZoom && !(map._panAnim && map._panAnim._inProgress) && !Object.values(base).some(l => map.hasLayer(l) && l.isLoading()), null, { timeout: 30000, polling: 100 }).catch(() => {});
   await tilesFill(page);
   await page.waitForTimeout(450);
 }
@@ -99,6 +100,11 @@ async function shot(page, file, opts) {
     terrain: plan && plan.climb ? 'loaded' : plan && plan.climbFailed ? 'refused by Open-Meteo (HTTP 429)' : 'not loaded' }));
 }
 const pinLoc = (page, n) => page.locator('.leaflet-marker-icon').filter({ has: page.locator('.pin', { hasText: new RegExp(`^${n}$`) }) });
+const startPin = page => page.locator('.leaflet-marker-icon').filter({ has: page.locator('.pin.start') });
+const offPin = page => page.locator('.leaflet-marker-icon').filter({ has: page.locator('.pin.off') });
+// The move / skip / remove controls on each card show while the list's Edit switch is on.
+async function edit(page, on) { if (await page.evaluate(() => editing) !== on) await page.click('#editBtn'); }
+const numbered = list => list.filter(s => s.on).every((s, i) => s.pin === (i ? String(i) : '') && s.row === s.pin);   // start, then 1..n
 const popupText = page => page.locator('.stop-pop .leaflet-popup-content').innerText();
 const popupOpen = page => page.evaluate(() => map.hasLayer(pinPopup));
 const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T08:00`; };
@@ -132,7 +138,9 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await page.mouse.click(900, 450);
   const dropped = await page.evaluate(() => points.map(p => p.name));
   check('REG', 'Customer name box attaches to a stop dropped on the map, then clears', dropped.length === 1 && dropped[0] === 'Drop Test Customer' && await page.inputValue('#custName') === '', dropped[0]);
+  await edit(page, true);
   await page.locator('#pts .pt .rm').first().click();
+  await edit(page, false);
   await page.click('#modeTown');
 
   // (1) Paste a list with "Customer name | address" lines (real Photon lookups)
@@ -148,7 +156,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   // AC2 before any route: popup asks to optimize
   await pinLoc(page, 3).click();
   const preTxt = await popupText(page);
-  check('AC2', 'Before a route exists, the popup says "Optimize the route to see arrival time"', preTxt.includes('Optimize the route to see arrival time'), preTxt.replace(/\s+/g, ' '));
+  check('AC2', 'Before a route exists, the popup says "Build the route to see the arrival time"', preTxt.includes('Build the route to see the arrival time'), preTxt.replace(/\s+/g, ' '));
 
   // Plan the trip: leave tomorrow 8:00 AM, optimize (real OSRM table + route)
   await page.fill('#depart', tomorrow8());
@@ -166,7 +174,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const a1 = await page.evaluate(S.pins);
   const pinCount = await page.locator('.leaflet-marker-icon .pin').count();
   check('AC1', 'Every stop has a pin on the map', pinCount === a1.length && a1.every(s => s.pin !== null), `${pinCount} pins for ${a1.length} stops`);
-  check('AC1', 'Pins are numbered 1..n in list order and match the list numbers', a1.every((s, i) => s.pin === String(i + 1) && s.row === s.pin), a1.map(s => `${s.pin}:${s.name}`).join(', '));
+  check('AC1', 'The start is a house pin; the stops after it are numbered 1..n in list order and match the list numbers', numbered(a1) && await startPin(page).count() === 1, a1.map(s => `${s.pin || 'start'}:${s.name}`).join(', '));
   check('AC1', 'Each pin sits at its stop\'s address', a1.every(s => Math.abs(s.at[0] - s.ll[0]) < 1e-9 && Math.abs(s.at[1] - s.ll[1]) < 1e-9));
   check('AC1', 'All pins are inside the visible map', await page.evaluate(() => points.every(p => map.getBounds().contains([p.lat, p.lng]))));
   const covered = await page.evaluate(() => points.filter(p => { const r = markers.get(p).getElement().getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !markers.get(p).getElement().contains(t); }).map(p => p.name));
@@ -179,15 +187,15 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const k2 = 3;
   await pinLoc(page, k2).click();
   await page.waitForTimeout(400);
-  const s2 = (await page.evaluate(S.pins))[k2 - 1];
+  const s2 = (await page.evaluate(S.pins))[k2];        // pin 3 is the fourth row: the start comes first
   const t2 = await popupText(page);
   const rowTime = s2.eta.match(/\d{1,2}:\d\d [AP]M/)[0];
   check('AC2', 'Tapping a pin opens its popup', await popupOpen(page));
-  check('AC2', 'Popup shows the stop number', t2.includes(`Stop ${k2}`));
+  check('AC2', 'Popup shows the stop number', t2.includes(`STOP ${k2}`));
   check('AC2', 'Popup shows the customer name', t2.includes(s2.name), s2.name);
-  const addr = await page.evaluate(k => active()[k - 1].label, k2);
+  const addr = await page.evaluate(k => active()[k].label, k2);
   check('AC2', 'Popup shows the address', t2.includes(addr), addr);
-  check('AC2', 'Popup shows the arrival time from the trip plan (same as the list)', t2.includes('Arrives at') && t2.includes(rowTime), rowTime);
+  check('AC2', 'Popup shows the arrival time from the trip plan (same as the list)', t2.includes('Arrive') && t2.includes(rowTime), rowTime);
   await shot(page, path.join(OUT, 'AC2-pin-popup.png'));
   ac('AC2').shots.push('AC2-pin-popup.png');
 
@@ -203,15 +211,15 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await page.evaluate(() => renderPoints());   // the same re-render the weather and plan loaders call
   check('AC2', 'Popup stays open through a full re-render (the call used when plan or weather arrive)', await popupOpen(page));
 
-  // stop 1 says "Leaves at"
-  await pinLoc(page, 1).click();
+  // the start says "Leave"
+  await startPin(page).click();
   await page.waitForTimeout(300);
   const t1 = await popupText(page);
-  check('AC2', 'Stop 1 popup says "Leaves at" (and when you are back)', /Leaves at\s+8:00 AM/.test(t1), t1.split('\n').slice(-1)[0]);
+  check('AC2', 'The start popup says "Leave" (and when you are back)', /START/.test(t1) && /Leave\s+8:00 AM/.test(t1) && /back by/.test(t1), t1.split('\n').slice(-1)[0]);
 
   // edit a customer name in the row: popup updates live, focus stays in the box
   await pinLoc(page, 2).click();
-  const row2 = page.locator('#pts .pt').nth(1).locator('.cust');
+  const row2 = page.locator('#pts .pt').nth(2).locator('.cust');
   const old2 = await row2.inputValue();
   await row2.fill(old2 + ' Jr.');
   check('REG', 'Each stop row has an editable customer name; the open popup updates as you type', (await popupText(page)).includes(old2 + ' Jr.') && await row2.evaluate(e => e === document.activeElement));
@@ -233,7 +241,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   }, k3);
   check('AC3', 'Selecting a row marks that row (and only that row)', a3.rowSel && a3.aria === 'true' && a3.otherSel === 1, a3.name);
   check('AC3', 'Its pin gets bigger', a3.pinSel && a3.size > a3.normal, `${a3.size}px vs ${a3.normal}px`);
-  check('AC3', 'Its pin gets a different colour ring', /rgb\(245, 159, 0\)/.test(a3.ring), 'amber ring');
+  check('AC3', 'Its pin gets a ring around it', /rgb\(17, 17, 17\) 0px 0px 0px 2/.test(a3.ring), 'black ring');
   check('AC3', 'Its pin is raised above the other pins', a3.z > a3.zMax, `z-index ${a3.z} vs ${a3.zMax}`);
   check('AC3', 'The map centres on the stop', a3.off < 8, `${a3.off.toFixed(1)}px from centre`);
   check('AC3', 'The stop popup opens', a3.popup);
@@ -248,7 +256,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await pinLoc(page, 2).click();
   await page.waitForTimeout(900);
   const tw = await page.evaluate(() => {
-    const p = points[1], r = rows.get(p).getBoundingClientRect(), a = document.querySelector('aside').getBoundingClientRect();
+    const p = points[2], r = rows.get(p).getBoundingClientRect(), a = document.querySelector('aside').getBoundingClientRect();
     return { sel: rows.get(p).classList.contains('sel'), pin: !!markers.get(p).getElement().querySelector('.pin.sel'), inView: r.top >= a.top - 1 && r.bottom <= a.bottom + 1 };
   });
   check('AC3', 'Tapping a pin selects its row and scrolls the row into view (two-way)', tw.sel && tw.pin && tw.inView);
@@ -261,9 +269,10 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await shot(page, path.join(WORK, 'AC4-before.png'));
   const before = await page.evaluate(S.pins);
 
-  // reorder: move stop 4 up, with stop 4's popup open
+  // reorder: move stop 3 up, with stop 3's popup open
+  await edit(page, true);
   const moved = before[3].name, displaced = before[2].name;
-  await pinLoc(page, 4).click();
+  await pinLoc(page, 3).click();
   await page.waitForTimeout(500);                 // let the popup's own auto-pan finish
   const view0 = await page.evaluate(() => ({ z: map.getZoom(), c: map.getCenter() }));
   await page.locator('#pts .pt').nth(3).locator('.up').click();
@@ -271,7 +280,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const pending = await page.evaluate(() => ({ plan: plan === null, timer: redrawTimer !== null, building }));
   const popupDuring = await popupText(page);
   check('AC4', 'Up/down buttons reorder by hand; pins renumber right away (before the route comes back)',
-    now[2].name === moved && now[2].pin === '3' && now[3].name === displaced && now[3].pin === '4' && pending.plan && pending.timer, `${moved} is now 3, ${displaced} is now 4`);
+    now[2].name === moved && now[2].pin === '2' && now[3].name === displaced && now[3].pin === '3' && pending.plan && pending.timer, `${moved} is now 2, ${displaced} is now 3`);
   check('AC4', 'Open popup stays open and says it is updating', await popupOpen(page) && popupDuring.includes('Updating'), popupDuring.split('\n').slice(-1)[0]);
   await page.waitForTimeout(300);
   check('AC4', 'Redraw waits ~600 ms after the last change (debounce)', await page.evaluate(() => building === 0 && redrawTimer !== null));
@@ -280,18 +289,18 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const etas = await page.evaluate(S.pins);
   check('AC4', 'Route is redrawn automatically in list order', !afterMove.optimized && afterMove.legs === DEMO.length);
   check('AC4', 'The automatic redraw does not re-zoom or move the map', afterMove.z === view0.z && Math.abs(afterMove.c.lat - view0.c.lat) < 1e-9 && Math.abs(afterMove.c.lng - view0.c.lng) < 1e-9);
-  check('AC4', 'Arrival times are current for the new order', etas.filter(s => s.on).every((s, i) => i === 0 ? /^Leaves at/.test(s.eta) : /^Arrives at/.test(s.eta)) && (await popupText(page)).includes('Arrives at'), etas.map(s => `${s.pin} ${s.eta}`).join('; '));
+  check('AC4', 'Arrival times are current for the new order', etas.filter(s => s.on).every((s, i) => i === 0 ? /^LEAVE\d/.test(s.eta) : /^ARRIVE\d/.test(s.eta)) && (await popupText(page)).includes('Arrive'), etas.map(s => `${s.pin} ${s.eta}`).join('; '));
 
   // cancel: untick the last stop
   const lastName = etas[5].name;
   await page.locator('#pts .pt').nth(5).locator('.keep').uncheck();
   const c1 = await page.evaluate(S.pins);
   check('AC4', 'Unticking cancels a stop: its pin turns grey with no number, the row reads "Canceled · skipped"',
-    c1[5].pin === '–' && c1[5].eta.includes('Canceled') && await page.locator('#pts .pt').nth(5).evaluate(e => e.classList.contains('off')), lastName);
+    c1[5].pin === '' && c1[5].tags.includes('Canceled · skipped') && await page.locator('#pts .pt').nth(5).evaluate(e => e.classList.contains('off')), lastName);
   await waitRoute(page);
   check('AC4', 'Route is redrawn without the canceled stop', await page.evaluate(() => plan.legs.length === active().length && active().length === 5));
   await page.evaluate(() => map.closePopup());
-  await pinLoc(page, '–').click();
+  await offPin(page).click();
   const tc = await popupText(page);
   check('AC2', 'A canceled stop\'s popup says "Canceled / not in route"', tc.includes('Canceled / not in route'), lastName);
   await page.evaluate(() => { sel = null; map.closePopup(); renderPoints(); });
@@ -304,9 +313,10 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const c2 = await page.evaluate(S.pins);
   const added = c2[c2.length - 1];
   check('REG', 'Customer name box attaches to the next typed/picked stop, then clears', added.name === ADD.name && await page.inputValue('#custName') === '', added.name);
-  check('AC4', 'Adding a job adds a numbered pin right away', added.pin === '6' && c2.filter(s => s.on).every((s, i) => s.pin === String(i + 1)), `${ADD.name} → pin ${added.pin}`);
+  check('AC4', 'Adding a job adds a numbered pin right away', added.pin === '5' && numbered(c2), `${ADD.name} → pin ${added.pin}`);
   await waitRoute(page);
   check('AC4', 'Route is redrawn to include the new job', await page.evaluate(() => plan.legs.length === active().length && active().length === 6 && !plan.optimized));
+  await edit(page, false);
   await page.evaluate(fitRoute);
   await tilesFill(page);
   await page.evaluate(() => { document.querySelector('aside').scrollTop = 0; $('pts').scrollIntoView({ block: 'start' }); });
@@ -315,7 +325,9 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   results.criteria.AC4.panels = { before: 'AC4-before.png', after: 'AC4-after.png', moved, displaced, canceled: lastName, added: ADD.name };
 
   // remove: delete the canceled stop
+  await edit(page, true);
   await page.locator('#pts .pt').nth(5).locator('.rm').click();
+  await edit(page, false);
   const c3 = await page.evaluate(S.pins);
   check('AC4', 'Removing a stop removes its pin right away', c3.length === 6 && !c3.some(s => s.name === lastName) && await page.locator('.leaflet-marker-icon .pin').count() === 6);
   await waitRoute(page);
@@ -354,7 +366,8 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await shot(page, path.join(WORK, 'AC5-desktop-map.png'));
   await page.click('#viewBar [data-view=both]');
   fill = await tilesFill(page);
-  check('AC5', 'Back to Both: map and list side by side, map resized to fit', fill.w === 1440 - 360 && fill.sw === fill.w && fill.miss === 0, `${fill.w}×${fill.h}`);
+  const panelW = await page.evaluate(() => document.querySelector('aside').offsetWidth);
+  check('AC5', 'Back to Both: map and list side by side, map resized to fit', panelW === 400 && fill.w === 1440 - panelW && fill.sw === fill.w && fill.miss === 0, `list ${panelW}px, map ${fill.w}×${fill.h}`);
   ac('AC5').shots.push('AC5-map-list-switch-desktop.png');
 
   // remembered choice + saved stops survive a reload
@@ -376,11 +389,11 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const ol = await op.evaluate(S.pins);
   await pinLoc(op, 2).click();
   const olt = await popupText(op);
-  check('REG', 'Old share links (without customer names) still load and route', ol.length === 3 && ol.every((s, i) => s.pin === String(i + 1) && s.name === '') && olt.includes('No customer name') && olt.includes('Arrives at'));
+  check('REG', 'Old share links (without customer names) still load and route', ol.length === 3 && numbered(ol) && ol.every(s => s.name === '') && olt.includes('No customer name') && olt.includes('Arrive'));
   await old.close();
 
   // ================= Phone =================
-  const phone = await browser.newContext({ ...devices['iPhone 13'], timezoneId: 'America/New_York', locale: 'en-US' });
+  const phone = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York', locale: 'en-US' });
   const pp = await phone.newPage(); watch(pp, 'phone');
   await pp.goto(link);
   await pp.waitForFunction(S.routeReady, null, { timeout: 60000 });
@@ -390,11 +403,25 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   check('AC5', 'Phone starts in Map view', ph.view === 'map');
   const pbtns = await pp.locator('#viewBar button:visible').allInnerTexts();
   check('AC5', 'Phone switch offers Map / List only', pbtns.join('/') === 'Map/List', pbtns.join(' / '));
-  check('REG', 'Phone: map layers still available from the folded layers button', await pp.evaluate(() => !!document.querySelector('.leaflet-control-layers:not(.leaflet-control-layers-expanded) .leaflet-control-layers-toggle')));
-  const hidden = await pp.evaluate(() => { const bar = $('viewBar').getBoundingClientRect(); return points.filter(p => { const r = markers.get(p).getElement().getBoundingClientRect(); return r.bottom > bar.top - 2; }).length; });
-  check('REG', 'Zoom-to-route keeps every pin clear of the floating switch', hidden === 0, `${hidden} pins under the switch`);
+  // On a phone the layer list is off the map (clean, like the mockups) and lives in Settings.
+  await pp.locator('#settingsBtn').tap();
+  const layerOpts = await pp.locator('#layerSel option').allInnerTexts();
+  await pp.selectOption('#layerSel', 'Streets');
+  const onStreets = await pp.evaluate(() => map.hasLayer(base['Streets']) && !map.hasLayer(base['Light']));
+  await pp.selectOption('#layerSel', 'Light');
+  const backLight = await pp.evaluate(() => map.hasLayer(base['Light']) && !map.hasLayer(base['Streets']));
+  await pp.locator('#settingsSheet .done').tap();
+  check('REG', 'Phone: map layers still available, from Settings', layerOpts.join('/') === 'Light/Streets/Terrain/Satellite' && onStreets && backLight && await pp.evaluate(() => !document.querySelector('.sheet.open')), layerOpts.join(' / '));
+  const hidden = await pp.evaluate(() => { const m = $('map').getBoundingClientRect(); return points.filter(p => { const r = markers.get(p).getElement().getBoundingClientRect(); return r.top < m.top + 2 || r.bottom > m.bottom - 2 || r.left < m.left + 2 || r.right > m.right - 2; }).length; });
+  check('REG', 'Zoom-to-route keeps every pin inside the map, clear of the switch above and the action bar below', hidden === 0, `${hidden} pins cut off`);
   fill = await tilesFill(pp);
-  check('AC5', 'Phone Map view: map fills the screen', fill.w === 390 && fill.sw === fill.w && fill.sh === fill.h && fill.miss === 0, `${fill.w}×${fill.h}`);
+  // The map is a card between the Map / List switch and the action bar, with the same side margin as the list cards.
+  const box = await pp.evaluate(() => { const m = $('map').getBoundingClientRect(), b = $('viewBar').getBoundingClientRect(), a = $('actionBar').getBoundingClientRect();
+    return { left: m.left, right: innerWidth - m.right, above: m.top - b.bottom, below: a.top - m.bottom }; });
+  const phoneMapW = fill.w;
+  check('AC5', 'Phone Map view: map fills the screen between the switch and the action bar',
+    fill.w === 360 && Math.abs(box.left - 15) < 1 && Math.abs(box.right - 15) < 1 && box.above > 0 && box.above < 16 && box.below > 0 && box.below < 18 && fill.sw === fill.w && fill.sh === fill.h && fill.miss === 0,
+    `${fill.w}×${fill.h}, ${box.left}px side margin`);
   await shot(pp, path.join(WORK, 'AC5-phone-map.png'));
   await pp.locator('#viewBar [data-view=list]').tap();
   await pp.evaluate(() => { $('pts').scrollIntoView({ block: 'start' }); });
@@ -409,7 +436,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   check('AC5', 'Phone: tapping a stop in List view switches to Map and highlights its pin', pm.view === 'map' && pm.pin && pm.popup);
   await pp.waitForTimeout(500);
   check('REG', 'No stray town label is left on the map after switching views by tapping', await pp.evaluate(() => getComputedStyle($('hover')).opacity === '0'));
-  check('AC5', 'Phone: map sized correctly after switching back', fill.w === 390 && fill.sw === fill.w && fill.sh === fill.h && fill.miss === 0, `${fill.w}×${fill.h}, tiles cover ${fill.n - fill.miss}/${fill.n}`);
+  check('AC5', 'Phone: map sized correctly after switching back', fill.w === phoneMapW && fill.sw === fill.w && fill.sh === fill.h && fill.miss === 0, `${fill.w}×${fill.h}, tiles cover ${fill.n - fill.miss}/${fill.n}`);
   await shot(pp, path.join(WORK, 'AC5-phone-tap.png'));
   await pp.locator('#viewBar [data-view=list]').tap();
   await pp.reload(); await pp.waitForTimeout(800);

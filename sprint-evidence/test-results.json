@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-11-16T07:09:16.843Z",
+  "runAt": "2026-11-28T20:27:55.795Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "criteria": {
     "AC5": {
@@ -42,7 +42,7 @@
         {
           "name": "Back to Both: map and list side by side, map resized to fit",
           "pass": true,
-          "detail": "1080×900"
+          "detail": "list 400px, map 1040×900"
         },
         {
           "name": "The chosen view is remembered after a reload (desktop)",
@@ -60,9 +60,9 @@
           "detail": "Map / List"
         },
         {
-          "name": "Phone Map view: map fills the screen",
+          "name": "Phone Map view: map fills the screen between the switch and the action bar",
           "pass": true,
-          "detail": "390×664"
+          "detail": "360×603, 15px side margin"
         },
         {
           "name": "Phone List view: list fills the screen",
@@ -77,7 +77,7 @@
         {
           "name": "Phone: map sized correctly after switching back",
           "pass": true,
-          "detail": "390×664, tiles cover 25/25"
+          "detail": "360×603, tiles cover 25/25"
         },
         {
           "name": "Phone remembers the chosen view after a reload",
@@ -105,9 +105,9 @@
     "AC2": {
       "checks": [
         {
-          "name": "Before a route exists, the popup says \"Optimize the route to see arrival time\"",
+          "name": "Before a route exists, the popup says \"Build the route to see the arrival time\"",
           "pass": true,
-          "detail": "3 Stop 3 Customer Priya Natarajan Address Wethersfield Town Hall, 505 Silas Deane Highway, Wethersfield Arrival Optimize the route to see arrival time"
+          "detail": "STOP 3 Thomas Whitfield Rocky Hill Town Hall, 761 Old Main Street, Rocky Hill Build the route to see the arrival time"
         },
         {
           "name": "Tapping a pin opens its popup",
@@ -122,22 +122,22 @@
         {
           "name": "Popup shows the customer name",
           "pass": true,
-          "detail": "Priya Natarajan"
+          "detail": "Thomas Whitfield"
         },
         {
           "name": "Popup shows the address",
           "pass": true,
-          "detail": "Wethersfield Town Hall, 505 Silas Deane Highway, Wethersfield"
+          "detail": "Rocky Hill Town Hall, 761 Old Main Street, Rocky Hill"
         },
         {
           "name": "Popup shows the arrival time from the trip plan (same as the list)",
           "pass": true,
-          "detail": "9:03 AM"
+          "detail": "9:34 AM"
         },
         {
           "name": "Popup stays open and updates when a setting changes (30 → 45 min per stop)",
           "pass": true,
-          "detail": "9:03 AM → 9:17 AM"
+          "detail": "9:34 AM → 10:04 AM"
         },
         {
           "name": "Popup returns to the original time when the setting is put back",
@@ -150,9 +150,9 @@
           "detail": ""
         },
         {
-          "name": "Stop 1 popup says \"Leaves at\" (and when you are back)",
+          "name": "The start popup says \"Leave\" (and when you are back)",
           "pass": true,
-          "detail": "8:00 AM · back by 11:45 AM · ☀️ 36°F"
+          "detail": "Leave 8:00 AM · back by 11:35 AM"
         },
         {
           "name": "A canceled stop's popup says \"Canceled / not in route\"",
@@ -173,9 +173,9 @@
           "detail": "6 pins for 6 stops"
         },
         {
-          "name": "Pins are numbered 1..n in list order and match the list numbers",
+          "name": "The start is a house pin; the stops after it are numbered 1..n in list order and match the list numbers",
           "pass": true,
-          "detail": "1:Maria Alvarez, 2:Kevin O'Brien, 3:Priya Natarajan, 4:Thomas Whitfield, 5:Grace Nguyen, 6:Daniel Kowalski"
+          "detail": "start:Maria Alvarez, 1:Kevin O'Brien, 2:Priya Natarajan, 3:Thomas Whitfield, 4:Grace Nguyen, 5:Daniel Kowalski"
         },
         {
           "name": "Each pin sits at its stop's address",
@@ -211,9 +211,9 @@
           "detail": "38px vs 26px"
         },
         {
-          "name": "Its pin gets a different colour ring",
+          "name": "Its pin gets a ring around it",
           "pass": true,
-          "detail": "amber ring"
+          "detail": "black ring"
         },
         {
           "name": "Its pin is raised above the other pins",
@@ -246,7 +246,7 @@
         {
           "name": "Up/down buttons reorder by hand; pins renumber right away (before the route comes back)",
           "pass": true,
-          "detail": "Thomas Whitfield is now 3, Priya Natarajan is now 4"
+          "detail": "Thomas Whitfield is now 2, Priya Natarajan is now 3"
         },
         {
           "name": "Open popup stays open and says it is updating",
@@ -271,7 +271,7 @@
         {
           "name": "Arrival times are current for the new order",
           "pass": true,
-          "detail": "1 Leaves at 8:00 AM; 2 Arrives at 8:12 AM; 3 Arrives at 9:10 AM; 4 Arrives at 9:51 AM; 5 Arrives at 10:34 AM; 6 Arrives at 11:15 AM"
+          "detail": " LEAVE8:00 AM; 1 ARRIVE8:09 AM; 2 ARRIVE9:01 AM9:34 AM; 3 ARRIVE9:41 AM8:55 AM; 4 ARRIVE10:23 AM10:18 AM; 5 ARRIVE11:04 AM10:59 AM"
         },
         {
           "name": "Unticking cancels a stop: its pin turns grey with no number, the row reads \"Canceled · skipped\"",
@@ -286,7 +286,7 @@
         {
           "name": "Adding a job adds a numbered pin right away",
           "pass": true,
-          "detail": "Luis Ortega → pin 6"
+          "detail": "Luis Ortega → pin 5"
         },
         {
           "name": "Route is redrawn to include the new job",
@@ -376,14 +376,14 @@
         "detail": "Maria Alvarez, Kevin O'Brien, Luis Ortega, Grace Nguyen, Thomas Whitfield, Priya Natarajan"
       },
       {
-        "name": "Phone: map layers still available from the folded layers button",
+        "name": "Phone: map layers still available, from Settings",
         "pass": true,
-        "detail": ""
+        "detail": "Light / Streets / Terrain / Satellite"
       },
       {
-        "name": "Zoom-to-route keeps every pin clear of the floating switch",
+        "name": "Zoom-to-route keeps every pin inside the map, clear of the switch above and the action bar below",
         "pass": true,
-        "detail": "0 pins under the switch"
+        "detail": "0 pins cut off"
       },
       {
         "name": "No stray town label is left on the map after switching views by tapping",
@@ -393,7 +393,7 @@
       {
         "name": "No script errors and no failed requests (apart from the weather service limit and tiles the map cancels on purpose)",
         "pass": true,
-        "detail": "Open-Meteo 429 × 20, cancelled tiles × 11, nothing else"
+        "detail": "Open-Meteo 429 × 32, cancelled tiles × 19, nothing else"
       }
     ],
     "pass": true
@@ -412,6 +412,16 @@
     {
       "tag": "desktop",
       "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
       "detail": "https://api.open-meteo.com/v1/forecast"
     },
     {
@@ -447,6 +457,36 @@
     {
       "tag": "desktop",
       "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
       "detail": "https://api.open-meteo.com/v1/forecast"
     },
     {
@@ -476,23 +516,28 @@
     },
     {
       "tag": "desktop",
-      "kind": "failed",
-      "detail": "https://b.tile.openstreetmap.org/13/2440/3048.png net::ERR_ABORTED"
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/13/2445/3051.png net::ERR_ABORTED"
+      "detail": "https://b.tile.openstreetmap.org/13/2440/3051.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/13/2441/3048.png net::ERR_ABORTED"
+      "detail": "https://b.tile.openstreetmap.org/13/2441/3050.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/13/2445/3050.png net::ERR_ABORTED"
+      "detail": "https://b.tile.openstreetmap.org/13/2445/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2441/3049.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
@@ -507,7 +552,7 @@
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/13/2442/3048.png net::ERR_ABORTED"
+      "detail": "https://c.tile.openstreetmap.org/13/2444/3048.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
@@ -527,12 +572,47 @@
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/13/2443/3050.png net::ERR_ABORTED"
+      "detail": "https://a.tile.openstreetmap.org/13/2444/3049.png net::ERR_ABORTED"
     },
     {
-      "tag": "old-link",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2440/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2440/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2445/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2441/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2445/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2443/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2442/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2443/3050.png net::ERR_ABORTED"
     },
     {
       "tag": "old-link",
@@ -540,7 +620,17 @@
       "detail": "https://api.open-meteo.com/v1/forecast"
     },
     {
-      "tag": "phone",
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "old-link",
       "kind": "http 429",
       "detail": "https://api.open-meteo.com/v1/elevation"
     },
@@ -553,6 +643,16 @@
       "tag": "phone",
       "kind": "http 429",
       "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "phone",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "phone",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
     }
   ],
   "notes": [
@@ -561,22 +661,22 @@
   "shotState": {
     "AC1-numbered-pins.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC2-pin-popup.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC3-list-selects-pin.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC4-before.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC4-after.png": {
@@ -596,29 +696,29 @@
     },
     "AC5-phone-map.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC5-phone-list.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC5-phone-tap.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     }
   },
   "served": {
-    "tiles": 346,
+    "tiles": 359,
     "osrm": 10,
     "photon": 7,
-    "openMeteo": 12
+    "openMeteo": 0
   },
   "networkSummary": {
-    "weather429": 20,
-    "tileCancels": 11,
+    "weather429": 32,
+    "tileCancels": 19,
     "other": 0
   }
 }

@@ -3,218 +3,384 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connecticut Route Map</title>
+<meta name="theme-color" content="#ffffff">
+<title>StreetDay · Connecticut Route Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
+  /* The StreetDay look: black and white, one card style, times in mono. Colours live here. */
   :root {
-    --bg: #f6f7f9; --panel: #ffffff; --ink: #16202c; --muted: #66727f;
-    --line: #dfe3e8; --accent: #0b6e4f; --accent-soft: #e3f3ec; --pin: #d9480f;
-    --route: #1c64f2; --warn: #9a5b00; --warn-soft: #fff4dc;
-    --sel: #f59f00; --sel-soft: #fff5d6;
+    --ink: #111; --m1: #555; --m2: #666; --m3: #777;
+    --page: #f4f4f2; --card: #fff; --line: #e0e0dc; --edge: #cfcfca; --done: #ebebe8; --conn: #d4d4cf;
+    --warn-bg: #FCECC0; --warn-line: #EFC860; --warn-ink: #3d2e00; --warn-tag: #FBE3A4; --warn-tag-ink: #5a4300;
+    --heavy: #3a3a38; --err: #c0392b; --err-bg: #FDECEA; --err-line: #F1B8B1; --err-ink: #7d1a1a; --steep: #E2A31B;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { display: flex; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-  aside { width: 360px; flex: none; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); }
-  header { padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
-  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--muted); font-size: 12.5px; }
-  section { padding: 12px 16px; border-bottom: 1px solid var(--line); }
-  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
-  h2 button { font-size: 11px; text-transform: none; letter-spacing: 0; }
+  body { font: 14px/1.4 var(--sans); color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased;
+    display: grid; height: 100dvh; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Header ---------- */
+  #hdr { grid-column: 1; grid-row: 1; background: var(--card); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 13px 16px 12px; }
+  .hd-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--m1); }
+  .hd-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-right: 6px; }
+  .dot.hollow { background: none; border: 1.5px solid var(--m1); }
+  .hd-title { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin: 0; flex: 1; min-width: 0; }
+  #hdCount { font-size: 13.5px; color: var(--m1); white-space: nowrap; }
+  #settingsBtn { display: none; width: 34px; height: 34px; padding: 0; place-items: center; border-radius: 8px; color: var(--ink); }
+
+  /* ---------- Panel ---------- */
+  aside { grid-column: 1; grid-row: 2; overflow-y: auto; padding: 14px; border-right: 1px solid var(--line); }
+  section.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 14px; }
+  h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--m2); margin: 0 0 9px; display: flex; justify-content: space-between; align-items: center; }
+  h2 button { font-size: 12px; text-transform: none; letter-spacing: 0; }
   input[type=text], input[type=number], input[type=datetime-local], select, textarea {
-    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; color: var(--ink); }
+    width: 100%; padding: 9px 11px; border: 1px solid var(--edge); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
   textarea { resize: vertical; min-height: 84px; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 7px; padding: 7px 10px; }
-  button:hover { background: var(--bg); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button.primary:hover { background: #095c42; }
-  button:disabled { opacity: .55; cursor: default; }
-  button.link { border: 0; background: none; padding: 0; color: var(--accent); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+  input[type=checkbox] { accent-color: var(--ink); width: 16px; height: 16px; margin: 0; }
+  button { font: inherit; font-weight: 500; cursor: pointer; border: 1px solid var(--edge); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 11px; }
+  button:hover { background: var(--page); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary, button.cta { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+  button.primary:hover, button.cta:hover { background: #2b2b29; }
+  button.primary:disabled, button.cta:disabled { opacity: 1; background: #dcdcd8; border-color: #dcdcd8; color: #8c8c87; }
+  button.link { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
   .row { display: flex; gap: 6px; }
   .row > * { flex: 1; min-width: 0; }
   .row > button { flex: none; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  label.f { display: block; font-size: 11.5px; color: var(--muted); }
-  label.f > * { margin-top: 3px; }
-  .check { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 13px; cursor: pointer; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { border: 0; border-radius: 0; padding: 8px; }
-  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
-  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  label.f { display: block; font-size: 12px; color: var(--m1); font-weight: 500; }
+  label.f > * { margin-top: 4px; font-weight: 400; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; cursor: pointer; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #e9e9e6; border-radius: 10px; }
+  .seg button { border: 0; border-radius: 8px; padding: 8px; background: none; color: var(--m1); }
+  .seg button[aria-pressed=true] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  .hint { color: var(--m2); font-size: 12.5px; margin: 8px 0 0; }
   .ac { position: relative; }
-  .results { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .results { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
   .results:empty { display: none; }
-  .results li { padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  .results li:hover, .results li.hi { background: var(--accent-soft); }
-  .results li small { display: block; color: var(--muted); }
+  .results li { padding: 8px 9px; border-radius: 7px; cursor: pointer; font-size: 13.5px; }
+  .results li:hover, .results li.hi { background: var(--page); }
+  .results li small { display: block; color: var(--m2); }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: 3px 9px; font-size: 12.5px; cursor: pointer; border: 0; }
-  .chip:hover { background: #cfe9dd; }
-  .empty { color: var(--muted); font-size: 12.5px; }
+  .chip { background: var(--done); color: var(--ink); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; border: 0; }
+  .chip:hover { background: var(--conn); }
+  .empty { color: var(--m2); font-size: 13px; }
   .list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 260px; overflow: auto; }
-  .list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
-  .list li:hover { background: var(--bg); }
-  .list li.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .list small { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .pt { display: flex; gap: 8px; align-items: flex-start; padding: 7px 6px; margin: 0 -6px; font-size: 13px; border-radius: 8px; }
-  .pt + .pt { margin-top: 2px; }
-  .pt .keep { margin: 4px 0 0; width: 16px; height: 16px; flex: none; accent-color: var(--accent); cursor: pointer; }
-  .pt b { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pin); color: #fff; font-size: 11px; display: grid; place-items: center; margin-top: 1px; }
-  .pt.off b { background: #9aa3ad; }
-  .pt.off .cust, .pt.off .addr, .pt.off .town { opacity: .55; }
-  .pt.off .addr { text-decoration: line-through; }
-  .pt .body { flex: 1; min-width: 0; cursor: pointer; }
-  .pt .cust { display: block; width: 100%; margin: -2px 0 1px -5px; padding: 1px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; font-weight: 600; }
+  .list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+  .list li:hover { background: var(--page); }
+  .list li.on { background: var(--done); font-weight: 600; }
+  .list small { margin-left: auto; color: var(--m2); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Banners ---------- */
+  .banner { border: 1px solid; border-radius: 10px; padding: 11px 13px; font-size: 13px; margin-bottom: 12px; }
+  .banner b { display: block; font-size: 14px; font-weight: 700; margin-bottom: 1px; }
+  .banner.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+  .banner.err { background: var(--err-bg); border-color: var(--err-line); color: var(--err-ink); }
+  .banner.err b { color: var(--err); }
+  .banner.ok { background: #fff; border: 1.5px solid var(--ink); color: var(--ink); }
+  .banner.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .banner .acts { display: flex; gap: 16px; margin-top: 7px; }
+
+  /* ---------- Summary card ---------- */
+  #summary.stale { opacity: .5; }
+  .sumcard { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px; }
+  .sumcard .k { font-size: 12.5px; color: #cfcfca; }
+  .sumcard .big { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-top: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles div { background: #2a2a28; border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  .tiles span { display: block; font-size: 11.5px; color: #bdbdb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tiles strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .tiles s { color: #a8a8a3; }
+  .lead { margin: 0; font-size: 13.5px; }
+
+  /* ---------- Stop list ---------- */
+  .listbar { display: flex; align-items: center; gap: 8px; margin: 14px 0 9px; }
+  #listCount { font-weight: 600; font-size: 13.5px; flex: 1; }
+  .listbar button { padding: 5px 12px; font-size: 13px; }
+  .pt, .endcard { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 11px; align-items: start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; }
+  .pt { cursor: pointer; }
+  .pt.sel { border: 2px solid var(--ink); padding: 11px 12px; }
+  .pt.off { background: var(--done); }
+  .num { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .num.start { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
+  .pt.off .num { background: #b5b5b0; }
+  .pt .body, .endcard .body { min-width: 0; }
+  .nm { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .nm .pre { font-weight: 600; font-size: 15px; flex: none; }
+  .pt .cust { flex: 0 1 auto; field-sizing: content; min-width: 40px; max-width: 100%; margin: -2px 0 0 -5px; padding: 1px 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; font-weight: 600; font-size: 15px; letter-spacing: -0.005em; text-overflow: ellipsis; }
+  .nm .pre + .cust { margin-left: -7px; }
   .pt .cust:hover { border-color: var(--line); background: #fff; }
   .pt .cust:focus { background: #fff; }
-  .pt .cust::placeholder { color: #9aa3ad; font-weight: 400; font-style: italic; }
-  .pt .addr { display: block; }
-  .pt small { display: block; color: var(--muted); }
-  .pt .eta { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .pt .tag { display: inline-block; margin-top: 3px; background: #e9ecf0; color: #3f4a56; border-radius: 99px; padding: 1px 9px; font-size: 11.5px; font-weight: 600; }
-  .pt.sel { background: var(--sel-soft); box-shadow: inset 3px 0 0 var(--sel); }
-  .pt .move { display: flex; flex-direction: column; gap: 2px; flex: none; }
-  .pt .move button, .pt .rm { border: 0; background: none; color: var(--muted); padding: 0; width: 26px; height: 21px; line-height: 1; border-radius: 5px; font-size: 11px; }
-  .pt .rm { height: 26px; font-size: 18px; }
-  .pt .move button:hover:not(:disabled), .pt .rm:hover { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  .pt .move button:disabled { opacity: .25; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .stats div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
-  .stats strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-  .stats span { font-size: 11.5px; color: var(--muted); }
-  .note { margin-top: 8px; font-size: 12.5px; }
-  .note.good { color: var(--accent); font-weight: 600; }
-  .note.warn { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 7px 10px; }
+  .pt .cust::placeholder { color: #9a9a95; font-weight: 500; }
+  .num.start + .body .cust::placeholder { color: var(--ink); font-weight: 600; }
+  .pt .addr, .endcard .addr { display: block; font-size: 13px; color: var(--m1); }
+  .pt .meta { display: block; font-size: 12.5px; color: var(--m3); margin-top: 1px; }
+  .pt.off .cust, .pt.off .addr { color: var(--m3); }
+  .pt.off .addr { text-decoration: line-through; }
+  .pt .tags:empty { display: none; }
+  .pt .tags { margin-top: 5px; display: flex; gap: 5px; flex-wrap: wrap; }
+  .eta { text-align: right; white-space: nowrap; }
+  .eta .lbl { display: block; font-size: 10px; font-weight: 600; letter-spacing: .09em; color: var(--m2); }
+  .eta .time { display: block; font: 600 14.5px/1.35 var(--mono); }
+  .eta .was { display: block; font: 600 11.5px/1.3 var(--mono); color: var(--m3); text-decoration: line-through; }
+  .eta .soft { font: 500 12px var(--sans); color: var(--m3); }
+  .tag { display: inline-block; border-radius: 5px; padding: 1px 7px; font-size: 11.5px; font-weight: 600; white-space: nowrap; background: var(--done); color: #333; }
+  .tag.new { background: var(--ink); color: #fff; border-radius: 99px; font-size: 10px; letter-spacing: .06em; padding: 2px 7px; flex: none; }
+  .tag.mod, .tag.wx { background: var(--warn-tag); color: var(--warn-tag-ink); }
+  .tag.heavy { background: var(--heavy); color: #fff; }
+  .tag.locked, .tag.gone { background: #dededa; color: #444; }
+  .tag.err { background: var(--err-bg); color: var(--err-ink); box-shadow: inset 0 0 0 1px var(--err-line); }
+  .leg { margin-left: 26px; border-left: 2px solid var(--conn); padding: 7px 0 7px 14px; min-height: 12px; font-size: 12.5px; color: var(--m2); display: flex; align-items: center; gap: 8px; }
+  .endcard .nm { font-weight: 600; font-size: 15px; }
+  /* Move / skip / remove controls: shown while editing */
+  .pt .tools { display: none; grid-column: 1 / -1; align-items: center; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--done); }
+  body.editing .pt .tools { display: flex; }
+  .pt.off .tools { border-top-color: #dadad6; }
+  .tools .keepl { display: flex; align-items: center; gap: 7px; font-size: 13px; flex: 1; cursor: pointer; }
+  .tools button { padding: 0; min-width: 34px; height: 30px; font-size: 11px; line-height: 1; }
+  .tools .rm { padding: 0 10px; font-size: 12.5px; }
+  .tools button:disabled { opacity: .3; }
+  #editHint, #clearPts { display: none; }
+  body.editing #editHint, body.editing #clearPts { display: block; }
+
+  /* ---------- Trip details ---------- */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats div { background: var(--page); border-radius: 8px; padding: 8px 10px; }
+  .stats strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 11.5px; color: var(--m2); }
+  .note { margin-top: 9px; font-size: 13px; }
+  .note.good { font-weight: 600; }
+  .note.soft { color: var(--m2); }
   .chart { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-top: 10px; }
-  .chart i { flex: 1; background: #c9d1da; border-radius: 2px 2px 0 0; cursor: pointer; min-height: 3px; }
-  .chart i:hover { background: #8d99a6; }
-  .chart i.best { background: var(--accent); }
-  .chart i.sel { background: var(--route); }
-  .chart i.past { opacity: .3; cursor: default; }
-  .axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
-  .legend { font-size: 11.5px; color: var(--muted); margin-top: 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .chart i { flex: 1; background: var(--conn); border-radius: 2px 2px 0 0; cursor: pointer; min-height: 3px; }
+  .chart i:hover { background: #a3a39e; }
+  .chart i.best { background: var(--warn-line); }
+  .chart i.sel { background: var(--ink); }
+  .chart i.past { opacity: .35; cursor: default; }
+  .axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--m2); margin-top: 3px; }
+  .legend { font-size: 11.5px; color: var(--m2); margin-top: 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
-  #wrap { position: relative; flex: 1; display: flex; min-width: 0; }
-  #map { flex: 1; min-width: 0; background: #dfe7ea; }
+
+  /* ---------- Sheets (Add a stop, Settings): part of the panel on a computer, full screen on a phone ---------- */
+  .sheet-head { display: none; }
+
+  /* ---------- Map ---------- */
+  #wrap { grid-column: 2; grid-row: 1 / -1; position: relative; display: flex; min-width: 0; min-height: 0; }
+  #map { flex: 1; min-width: 0; background: #e9e9e6; font-family: var(--sans); }
   #map.dropping { cursor: crosshair; }
-  .town-label { background: none; border: 0; box-shadow: none; color: #0b3d2e; font-weight: 600; font-size: 11px; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; padding: 0; }
+  .tiles-gray { filter: grayscale(1) brightness(1.1) contrast(.86); }
+  .town-label { background: none; border: 0; box-shadow: none; color: #6f6f6a; font: 500 11px var(--sans); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; padding: 0; }
   .town-label::before { display: none; }
   .hide-labels .town-label { display: none; }
-  .pin { background: var(--pin); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 600 12px system-ui; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-  .pin.off { background: #9aa3ad; }
-  .pin.sel { width: 38px; height: 38px; font-size: 16px; border-width: 3px; box-shadow: 0 0 0 4px var(--sel), 0 0 0 6px rgba(22,32,44,.35), 0 4px 12px rgba(0,0,0,.45); }
-  .stop-pop .leaflet-popup-content { margin: 12px 14px; min-width: 210px; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
-  .pp-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
-  .pp-head b { width: 24px; height: 24px; border-radius: 50%; background: var(--pin); color: #fff; display: grid; place-items: center; font-size: 12px; }
-  .pp-head b.off { background: #9aa3ad; }
-  .pp dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 9px 0 0; }
-  .pp dt { color: var(--muted); font-size: 12px; padding-top: 1px; }
-  .pp dd { margin: 0; }
-  .pp .wait { color: var(--muted); font-style: italic; }
-  .pp .gone { font-weight: 700; color: #3f4a56; }
-  #hover { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(22,32,44,.88); color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .12s; white-space: nowrap; }
-  /* Map / List switch: always visible, floating at the bottom centre */
-  #viewBar { position: fixed; z-index: 1200; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; background: rgba(255,255,255,.97); border: 1px solid var(--line); border-radius: 99px; box-shadow: 0 6px 20px rgba(22,32,44,.25); }
-  #viewBar button { border: 0; border-radius: 99px; background: none; padding: 8px 20px; min-height: 38px; font-weight: 600; }
-  #viewBar button:hover { background: var(--bg); }
+  .pinwrap { position: relative; width: 100%; height: 100%; }
+  .pin { background: var(--ink); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font: 700 12px var(--sans); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .pin.start { background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; }
+  .pin.off { background: #b5b5b0; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .pin.sel { width: 38px; height: 38px; font-size: 15px; border-width: 3px; box-shadow: 0 0 0 2.5px var(--ink), 0 4px 12px rgba(0,0,0,.4); }
+  .pin.start.sel { border-width: 2px; box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--ink), 0 4px 12px rgba(0,0,0,.4); }
+  .pin-new { position: absolute; left: calc(100% - 4px); bottom: calc(100% - 6px); background: var(--ink); color: #fff; border: 1.5px solid #fff; border-radius: 5px; padding: 0 4px; font: 700 9px/14px var(--sans); letter-spacing: .06em; pointer-events: none; }
+  .pin-lbl { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); font: 600 10.5px var(--sans); color: var(--m1); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; pointer-events: none; }
+  .stop-pop .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,.2); }
+  .stop-pop .leaflet-popup-content { margin: 12px 14px 13px; min-width: 190px; font: 13px/1.4 var(--sans); color: var(--ink); }
+  .pp-k { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; color: var(--m2); }
+  .pp-name { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .pp-addr { color: var(--m1); }
+  .pp-when { margin-top: 7px; }
+  .pp-when b { font: 600 13.5px var(--mono); }
+  .pp-wx { color: var(--m3); font-size: 12px; margin-top: 2px; }
+  .pp .wait { color: var(--m2); }
+  .pp .gone { font-weight: 600; color: #444; }
+  #hover { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(17,17,17,.9); color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+  #toast { position: absolute; z-index: 600; left: 50%; transform: translateX(-50%); bottom: 88px; width: min(430px, calc(100% - 24px)); margin: 0; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #toast b { display: inline; font-size: inherit; }
+
+  /* ---------- Bottom action bar ---------- */
+  #actionBar { grid-column: 1; grid-row: 3; background: var(--card); border-top: 1px solid var(--line); border-right: 1px solid var(--line); padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  #abNote { margin: 0 0 9px; text-align: center; font-size: 13px; color: var(--m2); }
+  .ab-row { display: flex; gap: 10px; }
+  .ab-row button { height: 50px; border-radius: 10px; font-size: 15.5px; font-weight: 600; }
+  #mainBtn { flex: 1; }
+  #sideBtn { padding: 0 18px; border-color: var(--edge); }
+
+  /* ---------- Map / List switch ---------- */
+  #viewBar { position: fixed; z-index: 1200; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; background: rgba(255,255,255,.97); border: 1px solid var(--line); border-radius: 99px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  #viewBar button { border: 0; border-radius: 99px; background: none; padding: 8px 20px; min-height: 38px; font-weight: 600; color: var(--m1); }
+  #viewBar button:hover { background: var(--page); }
   #viewBar button[aria-pressed=true] { background: var(--ink); color: #fff; }
   body.narrow #viewBar [data-view=both] { display: none; }
-  aside { padding-bottom: 90px; }
-  body.view-map aside { display: none; }
-  body.view-list #wrap { display: none; }
-  body.view-list aside { width: 100%; border-right: 0; }
-  body.view-list aside > * { max-width: 760px; margin-inline: auto; }
+
+  /* ---------- Computer: Both / Map / List ---------- */
+  @media (min-width: 721px) {
+    body.view-map, body.view-list { grid-template-columns: minmax(0, 1fr); }
+    body.view-map #hdr, body.view-map aside, body.view-map #actionBar { display: none; }
+    body.view-map #wrap { grid-column: 1; }
+    body.view-list #wrap { display: none; }
+    body.view-list #hdr, body.view-list aside, body.view-list #actionBar { border-right: 0; }
+    body.view-list aside > *, body.view-list .hd-in, body.view-list .ab-in { max-width: 760px; margin-inline: auto; }
+    body.view-list #actionBar { padding-bottom: 88px; }       /* room for the floating switch */
+    .sheet > section.box:first-of-type { margin-top: 14px; }
+  }
+
+  /* ---------- Phone: header, Map / List switch, one view at a time, action bar ---------- */
   @media (max-width: 720px) {
-    aside { width: 100%; border-right: 0; }
-    body:not([class*="view-"]) aside { display: none; }   /* before the script runs: map first */
-    #viewBar button { min-height: 46px; padding: 10px 28px; font-size: 15px; }
-    .pt .move button { width: 34px; height: 28px; font-size: 13px; }
-    .pt .rm { width: 34px; height: 34px; }
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+    #hdr { grid-row: 1; border-right: 0; }
+    #settingsBtn { display: grid; }
+    #viewBar { position: static; transform: none; grid-column: 1; grid-row: 2; margin: 12px 14px; padding: 3px; border: 0; border-radius: 10px; background: #e9e9e6; box-shadow: none; }
+    #viewBar button { flex: 1; border-radius: 8px; min-height: 40px; font-size: 15px; }
+    #viewBar button:hover { background: none; }
+    #viewBar button[aria-pressed=true] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+    aside { grid-row: 3; border-right: 0; padding: 0 14px 14px; }
+    #wrap { grid-column: 1; grid-row: 3; margin: 0 14px 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    #actionBar { grid-row: 4; border-right: 0; }
+    body.view-list #wrap { display: none; }
+    body:not([class*="view-"]) aside { display: none; }      /* before the script runs: map first */
+    /* Map view: the list is hidden, but an open sheet still shows */
+    body.view-map aside { display: contents; }
+    body.view-map aside > :not(.sheet) { display: none; }
+    .listbar { margin-top: 12px; }
+    .sheet { display: none; }
+    .sheet.open { display: block; position: fixed; inset: 0; z-index: 2000; background: var(--page); overflow-y: auto; padding: 0 14px 24px; }
+    .sheet-head { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); margin: 0 -14px; padding: 12px 14px; }
+    .sheet-head button.back { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 6px 3px 0; }
+    .sheet-head b { flex: 1; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .sheet-head button.done { padding: 7px 14px; }
+    #toast { bottom: 10px; }
+    .tools button { min-width: 40px; height: 36px; font-size: 13px; }
+    /* The map stays clean like the mockups: layers move to Settings, pinch to zoom */
+    .leaflet-control-zoom, .leaflet-control-layers, .leaflet-control-scale { display: none; }
+    .leaflet-control-attribution { font-size: 9px; }
   }
 </style>
 </head>
 <body>
-<aside>
-  <header>
-    <h1>Connecticut Route Map</h1>
-    <p>169 towns · addresses · traffic, weather and gas planning</p>
-  </header>
-
-  <section>
-    <h2>Add an address <button class="link" id="bulkToggle">Paste a list</button></h2>
-    <label class="f" id="custWrap">Customer name (optional)
-      <input type="text" id="custName" placeholder="e.g. Maria Alvarez" autocomplete="off">
-    </label>
-    <p class="hint" id="custHint" style="margin:4px 0 8px">Goes with the next stop you add: typed, picked, or dropped on the map.</p>
-    <div class="ac" id="single">
-      <input type="text" id="addr" placeholder="Start typing, e.g. 165 Capitol Ave, Hartford" autocomplete="off" aria-label="Address">
-      <ul class="results" id="addrResults"></ul>
+<header id="hdr">
+  <div class="hd-in">
+    <div class="hd-meta"><span id="hdWho"></span><span id="hdTraffic" title="Drive times use a usual-traffic pattern for the day and hour. There is no live traffic feed yet."><i class="dot hollow"></i>Usual traffic · not live</span></div>
+    <div class="hd-title">
+      <h1 id="hdTitle">Today's route</h1>
+      <span id="hdCount"></span>
+      <button id="settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
-    <div id="bulk" hidden>
-      <textarea id="bulkText" placeholder="One stop per line. Add a customer name before a | bar:&#10;Maria Alvarez | 165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
-      <div class="row" style="margin-top:6px"><span class="hint" id="bulkMsg" style="margin:0;align-self:center"></span><button class="primary" id="bulkGo">Add all</button></div>
-    </div>
-    <div class="seg" style="margin-top:10px">
-      <button id="modeTown" aria-pressed="true">Click selects towns</button>
-      <button id="modePoint" aria-pressed="false">Click drops a stop</button>
-    </div>
-  </section>
-
-  <section>
-    <h2>Stops <button class="link" id="clearPts">Clear</button></h2>
-    <div id="pts"></div>
-    <p class="hint">Tap a stop to find it on the map. Use ▲ ▼ to change the order. Untick a stop to cancel or skip it.</p>
-  </section>
-
-  <section>
-    <h2>Trip settings</h2>
-    <label class="f">Leaving at <input type="datetime-local" id="depart" step="900"></label>
-    <div class="grid3" style="margin-top:8px">
-      <label class="f">Min per stop <input type="number" id="dwell" min="0" max="480" step="5" value="30"></label>
-      <label class="f">Car MPG <input type="number" id="mpg" min="5" max="150" step="1" value="25"></label>
-      <label class="f">Gas $/gal <input type="number" id="gas" min="0" step="0.05" value="3.20"></label>
-    </div>
-    <label class="f" style="margin-top:8px">Optimize for
-      <select id="goal"><option value="time">Shortest drive time</option><option value="dist">Least gas (shortest distance)</option></select>
-    </label>
-    <label class="check"><input type="checkbox" id="mainRoads"> Stick to main roads (avoid back roads)</label>
-    <label class="check"><input type="checkbox" id="roundTrip" checked> Return to stop 1 at the end</label>
-    <div class="row" style="margin-top:10px">
-      <button id="optBtn" class="primary" style="flex:1">Optimize route</button>
-      <button id="drawBtn" title="Route in the order listed, without reordering">As listed</button>
-    </div>
-  </section>
-
-  <section>
-    <h2>Trip plan <button class="link" id="shareBtn">Copy share link</button></h2>
-    <div id="routeOut" class="hint" style="margin:0"></div>
-  </section>
-
-  <section>
-    <h2>Selected towns <button class="link" id="clearSel">Clear</button></h2>
-    <div class="chips" id="chips"></div>
-  </section>
-
-  <section>
-    <h2>All towns</h2>
-    <input type="text" id="townFilter" placeholder="Filter towns…" autocomplete="off">
-    <ul class="list" id="townList"></ul>
-  </section>
-</aside>
-
-<div id="wrap">
-  <div id="map"></div>
-  <div id="hover"></div>
-</div>
+  </div>
+</header>
 
 <nav id="viewBar" aria-label="Show the map, the list, or both">
   <button data-view="both" aria-pressed="false" title="Show the map and the list">Both</button>
   <button data-view="map" aria-pressed="false" title="Show only the map">Map</button>
   <button data-view="list" aria-pressed="false" title="Show only the list">List</button>
 </nav>
+
+<aside>
+  <div id="banners"></div>
+  <div id="summary"></div>
+
+  <div id="stopsSec">
+    <div class="listbar"><span id="listCount"></span><button id="clearPts" title="Remove every stop">Clear all</button><button id="editBtn" aria-pressed="false" title="Move, skip or remove stops">Edit</button></div>
+    <div id="pts"></div>
+    <p class="hint" id="editHint">Use ▲ ▼ to change the order. Untick a stop to cancel or skip it.</p>
+  </div>
+
+  <div class="sheet" id="addSheet">
+    <div class="sheet-head"><button class="back" data-close aria-label="Back">‹</button><b>Add a stop</b><button class="done" data-close>Done</button></div>
+    <section class="box">
+      <h2>Add a stop <button class="link" id="bulkToggle">Paste a list</button></h2>
+      <label class="f" id="custWrap">Customer
+        <input type="text" id="custName" placeholder="e.g. Alvarez residence" autocomplete="off">
+      </label>
+      <p class="hint" id="custHint" style="margin:4px 0 10px">Goes with the next stop you add: typed, picked, or dropped on the map.</p>
+      <div class="ac" id="single">
+        <label class="f" for="addr">Address</label>
+        <input type="text" id="addr" placeholder="Start typing, e.g. 165 Capitol Ave, Hartford" autocomplete="off" aria-label="Address" style="margin-top:4px">
+        <ul class="results" id="addrResults"></ul>
+      </div>
+      <div id="bulk" hidden>
+        <textarea id="bulkText" placeholder="One stop per line. Add a customer name before a | bar:&#10;Alvarez residence | 165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
+        <div class="row" style="margin-top:6px"><span class="hint" id="bulkMsg" style="margin:0;align-self:center"></span><button class="primary" id="bulkGo">Add all</button></div>
+      </div>
+      <div class="seg" style="margin-top:12px">
+        <button id="modeTown" aria-pressed="true">Click selects towns</button>
+        <button id="modePoint" aria-pressed="false">Click drops a stop</button>
+      </div>
+      <p class="hint">The first stop in the list is the start. Routes begin there.</p>
+    </section>
+  </div>
+
+  <section class="box" id="detailsSec">
+    <h2>Trip details <button class="link" id="shareBtn">Copy share link</button></h2>
+    <div id="routeOut" class="hint" style="margin:0"></div>
+  </section>
+
+  <div class="sheet" id="settingsSheet">
+    <div class="sheet-head"><button class="back" data-close aria-label="Back">‹</button><b>Settings</b><button class="done" data-close>Done</button></div>
+    <section class="box">
+      <h2>Trip settings</h2>
+      <label class="f">Driver name <input type="text" id="driver" placeholder="Sam O." autocomplete="off" maxlength="40"></label>
+      <label class="f" style="margin-top:8px">Leaving at <input type="datetime-local" id="depart" step="900"></label>
+      <div class="grid3" style="margin-top:8px">
+        <label class="f">Min per stop <input type="number" id="dwell" min="0" max="480" step="5" value="30"></label>
+        <label class="f">Car MPG <input type="number" id="mpg" min="5" max="150" step="1" value="25"></label>
+        <label class="f">Gas $/gal <input type="number" id="gas" min="0" step="0.05" value="3.20"></label>
+      </div>
+      <label class="f" style="margin-top:8px">Optimize for
+        <select id="goal"><option value="time">Shortest drive time</option><option value="dist">Least gas (shortest distance)</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="mainRoads"> Stick to main roads (avoid back roads)</label>
+      <label class="check"><input type="checkbox" id="roundTrip" checked> Return to the start at the end</label>
+      <div class="row" style="margin-top:12px">
+        <button id="optBtn" class="primary" style="flex:1">Optimize route</button>
+        <button id="drawBtn" title="Route in the order listed, without reordering">As listed</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2>Map</h2>
+      <label class="f">Map layer
+        <select id="layerSel"><option>Light</option><option>Streets</option><option>Terrain</option><option>Satellite</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="outlines" checked> Show town outlines</label>
+    </section>
+
+    <section class="box">
+      <h2>Selected towns <button class="link" id="clearSel">Clear</button></h2>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="box">
+      <h2>All towns</h2>
+      <input type="text" id="townFilter" placeholder="Filter towns…" autocomplete="off">
+      <ul class="list" id="townList"></ul>
+    </section>
+  </div>
+</aside>
+
+<div id="wrap">
+  <div id="map"></div>
+  <div id="hover"></div>
+  <div id="toast" class="banner dark" role="status" hidden></div>
+</div>
+
+<footer id="actionBar">
+  <div class="ab-in">
+    <p id="abNote" hidden></p>
+    <div class="ab-row">
+      <button id="sideBtn">Add stop</button>
+      <button id="mainBtn" class="cta">Build route</button>
+    </div>
+  </div>
+</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/ct-towns.js"></script>
@@ -225,6 +391,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+const phoneMQ = matchMedia('(max-width: 720px)');
+const HOUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/></svg>';
 let userMoved = false;
 let plan = null;      // last built route: { legs:[{dur,dist}], latlngs, climbM, order saved, ... }
 let weather = null;   // hourly forecast per active stop
@@ -233,21 +401,24 @@ let pendingFit = null; // a zoom-to-fit asked for while the map was hidden; done
 
 // ---------- Map + base layers ----------
 const map = L.map('map', { zoomSnap: 0.25, minZoom: 8, maxBounds: CT_BOUNDS.pad(0.6) }).fitBounds(CT_BOUNDS);
+// "Light" is the gray map from the mockups. It is the OpenStreetMap street map shown in gray (see .tiles-gray),
+// because CARTO's Light tiles now need an API key and this app uses no required keys.
+const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const base = {
-  'Streets': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }),
-  'Light': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }),
+  'Light': L.tileLayer(OSM_TILES, { maxZoom: 19, className: 'tiles-gray', attribution: '&copy; OpenStreetMap contributors' }),
+  'Streets': L.tileLayer(OSM_TILES, { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }),
   'Terrain': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap' }),
   'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri' }),
 };
-base['Streets'].addTo(map);
+base['Light'].addTo(map);            // the gray map from the mockups; the other layers are still on offer
 L.control.scale({ metric: false }).addTo(map);
 
 // ---------- Town outlines ----------
 const selected = new Set();
 const layersByName = {};
 const styleFor = name => selected.has(name)
-  ? { color: '#0b6e4f', weight: 3, fillColor: '#0b6e4f', fillOpacity: 0.28 }
-  : { color: '#0b6e4f', weight: 1.2, fillColor: '#0b6e4f', fillOpacity: 0.04 };
+  ? { color: '#111', weight: 2.5, fillColor: '#111', fillOpacity: 0.12 }
+  : { color: '#8f8f8a', weight: 1, fillColor: '#111', fillOpacity: 0 };
 
 // Town names sit in their own layer below the stop pins, so a name never covers a numbered pin.
 map.createPane('townLabels').style.zIndex = 550;
@@ -259,7 +430,10 @@ const towns = L.geoJSON(window.CT_TOWNS, {
     layersByName[name] = layer;
     layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'town-label', interactive: false, pane: 'townLabels' });
     layer.on({
-      mouseover() { if (!selected.has(name)) layer.setStyle({ weight: 2.5, fillOpacity: 0.14 }); showHover(`${name} · ${f.properties.sqmi} sq mi`); },
+      mouseover() {
+        if (Date.now() < hoverMuteUntil) return;            // just switched views: ignore a stray hover from the tap
+        if (!selected.has(name)) layer.setStyle({ weight: 2, fillOpacity: 0.06 }); showHover(`${name} · ${f.properties.sqmi} sq mi`);
+      },
       mouseout() { layer.setStyle(styleFor(name)); showHover(''); },
       click(e) { if (mode === 'point') return; L.DomEvent.stopPropagation(e); toggleTown(name); },
     });
@@ -267,8 +441,12 @@ const towns = L.geoJSON(window.CT_TOWNS, {
 }).addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
 const pinLayer = L.layerGroup().addTo(map);
-// On phones the layer list folds into the standard layers button so it does not cover the map and stop popups.
-L.control.layers(base, { 'Town outlines': towns }, { collapsed: matchMedia('(max-width: 720px)').matches }).addTo(map);
+// On a computer the layer list sits on the map. On phones it is hidden and the same choices are in Settings.
+L.control.layers(base, { 'Town outlines': towns }, { collapsed: phoneMQ.matches }).addTo(map);
+$('layerSel').onchange = () => { Object.values(base).forEach(l => map.removeLayer(l)); base[$('layerSel').value].addTo(map); };
+$('outlines').onchange = () => { $('outlines').checked ? towns.addTo(map) : map.removeLayer(towns); };
+map.on('baselayerchange', e => { $('layerSel').value = e.name; });
+map.on('overlayadd overlayremove', () => { $('outlines').checked = map.hasLayer(towns); });
 
 let hoverTimer, hoverMuteUntil = 0;
 function showHover(text, ms) {
@@ -276,13 +454,17 @@ function showHover(text, ms) {
   const h = $('hover'); h.textContent = text; h.style.opacity = text ? 1 : 0;
   clearTimeout(hoverTimer); if (ms) hoverTimer = setTimeout(() => showHover(''), ms);
 }
-function syncLabels() { $('map').classList.toggle('hide-labels', map.getZoom() < 10.5); }
-map.on('zoomend', syncLabels); syncLabels();
+// The app's own town names show only on Satellite. The other layers already print place names, and two sets clutter the map.
+function syncLabels() { $('map').classList.toggle('hide-labels', map.getZoom() < 10.5 || !map.hasLayer(base['Satellite'])); }
+map.on('zoomend baselayerchange', syncLabels); syncLabels();
 
 function toggleTown(name, zoom) {
   selected.has(name) ? selected.delete(name) : selected.add(name);
   layersByName[name].setStyle(styleFor(name));
-  if (zoom && selected.has(name)) map.fitBounds(layersByName[name].getBounds(), { padding: [40, 40] });
+  if (zoom && selected.has(name)) {
+    if (phoneMQ.matches) { closeSheets(); setView('map'); }      // on a phone, go and look at it
+    fitMap(layersByName[name].getBounds(), { padding: [40, 40] });
+  }
   renderTowns();
 }
 function renderTowns() {
@@ -328,26 +510,52 @@ function townAt(lat, lng) {
 }
 
 // ---------- Stops ----------
+// The first stop in the list is the start (the shop): a house on the map, not a numbered stop.
 let points = store.get('ct-stops', []).map(p => ({ on: true, name: '', ...p }));
 const active = () => points.filter(p => p.on);
 const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const fmtHM = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };   // 2h 05m
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stopName = p => p.name || p.label.split(',')[0];
+const fullAddr = p => p.label + (p.town && !p.label.includes(p.town) ? `, ${p.town}` : '');
+const dwellMin = () => Math.max(0, +$('dwell').value || 0);
 
 let sel = null;              // the selected stop: its row is marked and its pin is highlighted
 let routeOn = false;         // a route has been drawn, so keep it current as stops change
+let editing = false;         // the list's Edit switch: shows move / skip / remove on each card
+let buildErr = '';           // why the last route could not be built (shown as a red banner)
 let redrawTimer = null, buildSeq = 0, building = 0, holdRedraw = false, redrawHeld = false;
 const markers = new Map();   // stop -> its pin (kept between renders so an open popup stays open)
 const rows = new Map();      // stop -> its row in the list
+const shown = new Map();     // stop -> the arrival time now on screen
+let wasAt = new Map();       // stop -> its arrival time before the last change to the stop list (shown struck through)
 const pinPopup = L.popup({ className: 'stop-pop', offset: [0, -14], maxWidth: 290, autoPanPadding: [30, 30] });
 let popupStop = null;        // the stop the popup is showing
 map.on('popupclose', e => { if (e.popup === pinPopup) popupStop = null; });
+
+// What changed since the route was last built by hand. Shown as the dark "Pins updated" note on the map
+// and the "Route updated" card above the list.
+let changes = [], toastTimer;
+function noteChange(text) {
+  if (!routeOn) return;
+  changes.push(text); if (changes.length > 3) changes.shift();
+  const t = $('toast');
+  t.innerHTML = `<b>Pins updated:</b> ${changes.map(esc).join(', ')}, stops renumbered.`;
+  t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 8000);
+}
+function clearChanges() { changes = []; clearTimeout(toastTimer); $('toast').hidden = true; }
+$('toast').onclick = () => { $('toast').hidden = true; };
 
 function addPoint(lat, lng, label, name) {
   const town = townAt(lat, lng);
   if (!town) { showHover('That spot is outside Connecticut', 1800); return false; }
   if (name === undefined) { name = $('custName').value.trim(); $('custName').value = ''; }   // the name box goes with the next stop added
-  points.push({ lat, lng, town, on: true, name, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}` });
+  const p = { lat, lng, town, on: true, name, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}` };
+  if (routeOn) p.isNew = true;                             // added after the route was built: carries the NEW tag
+  points.push(p);
+  if (!holdRedraw) { const k = active().indexOf(p); noteChange(`${stopName(p)} added as ${k ? `stop ${k} (NEW)` : 'the start'}`); }
   stopsChanged();
   return true;
 }
@@ -355,7 +563,8 @@ function addPoint(lat, lng, label, name) {
 // Any change to the stop list (add, remove, cancel, reorder): pins renumber at once.
 // If a route is already drawn, it is redrawn in list order shortly after, so arrival times stay current.
 function stopsChanged() {
-  plan = null; weather = null; buildSeq++;                 // drop any route still being worked out for the old list
+  if (plan) wasAt = new Map(shown);                        // remember the times on screen, to show what moved
+  plan = null; weather = null; buildSeq++; buildErr = '';  // drop any route still being worked out for the old list
   clearTimeout(redrawTimer); redrawTimer = null;
   if (routeOn && active().length >= 2) {
     routeLayer.eachLayer(l => l.setStyle({ opacity: 0.3 }));   // the old line stays, faded, until the new one is in
@@ -370,95 +579,143 @@ function moveStop(i, d) {
   const j = i + d, p = points[i];
   if (j < 0 || j >= points.length) return;
   [points[i], points[j]] = [points[j], points[i]];
+  if (p.on) { const k = active().indexOf(p); noteChange(k ? `${stopName(p)} moved to stop ${k}` : `${stopName(p)} is now the start`); }
   stopsChanged();
   rows.get(p)?.querySelector(d < 0 ? '.up' : '.down')?.focus();
 }
 
 // Stop numbers and (when a route is drawn) the simulated trip, shared by rows, pins and the popup.
+// Number 0 is the start; the stops after it are 1, 2, 3… A canceled stop has no number (-1).
 function tripNow() {
   const num = new Map(); let n = 0;
   points.forEach(p => num.set(p, p.on ? n++ : -1));
   const dep = departMs();
   return { num, sim: plan && !isNaN(dep) ? simulate(dep) : null };
 }
-const wxText = w => w ? `${wxIcon(w)} ${Math.round(w.temp)}°F` + (w.pp >= 30 ? `, ${w.pp}% precip` : '') : '';
+const wxText = w => w ? `${Math.round(w.temp)}°F · ${wxWord(w)}` + (w.pp >= 30 ? ` · ${w.pp}% precip` : '') : '';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Traffic on one drive: Light under 10% delay, Moderate 10–35%, Heavy over 35%.
+function trafficTag(leg) {
+  const pct = leg.free > 0 ? leg.traf / leg.free : 0, add = Math.max(1, Math.round(leg.traf / 60));
+  return pct < 0.10 ? '<span class="tag">Light</span>'
+    : pct <= 0.35 ? `<span class="tag mod">Moderate · +${add} min</span>` : `<span class="tag heavy">Heavy · +${add} min</span>`;
+}
+// The line between two cards: "14 min drive" and a traffic tag once a route is drawn.
+function legEl(leg) {
+  const d = document.createElement('div'); d.className = 'leg';
+  if (leg) d.innerHTML = `<span>${Math.max(1, Math.round(leg.drive / 60))} min drive</span>${trafficTag(leg)}`;
+  return d;
+}
 
 function renderPoints() {
   store.set('ct-stops', points);
   const { num, sim } = tripNow();
   // If this re-render lands while someone is typing a customer name, keep them in the box.
   const ae = document.activeElement, typing = ae && ae.classList.contains('cust') ? { p: ae._stop, a: ae.selectionStart, b: ae.selectionEnd } : null;
-  const box = $('pts');
-  box.innerHTML = points.length ? '' : '<div class="empty">No stops yet. Type an address above, paste a list, or drop one on the map.</div>';
+  const box = $('pts'), act = active(), stops = Math.max(0, act.length - 1), off = points.length - act.length;
+  $('listCount').textContent = `${stops} stop${stops === 1 ? '' : 's'}` + (off ? ` · ${off} canceled` : '');
+  if (!points.length && editing) setEditing(false);       // nothing left to edit
+  $('editBtn').hidden = !points.length;
+  box.innerHTML = points.length ? '' : '<div class="empty">No stops yet. Add the start first (your shop), then the day\'s stops.</div>';
   rows.clear();
   points.forEach((p, i) => {
-    const k = num.get(p);
+    const k = num.get(p), isStart = k === 0;
+    if (p.on && k > 0) box.append(legEl(sim && sim.legs[k - 1]));
     const row = document.createElement('div');
     row.className = 'pt' + (p.on ? '' : ' off') + (p === sel ? ' sel' : '');
     if (p === sel) row.setAttribute('aria-current', 'true');
-    row.innerHTML = `<input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"><b>${p.on ? k + 1 : '–'}</b>
-      <div class="body"><input type="text" class="cust" placeholder="Add customer name" aria-label="Customer name" autocomplete="off"><span class="addr"></span><small class="town"></small><small class="eta"></small></div>
-      <div class="move"><button class="up" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 ? 'disabled' : ''}>▼</button></div>
-      <button class="rm" title="Remove stop" aria-label="Remove stop">×</button>`;
+    row.innerHTML = `<b class="num${isStart ? ' start' : ''}">${isStart ? HOUSE : p.on ? k : ''}</b>
+      <div class="body"><div class="nm">${isStart ? '<span class="pre">Start:</span>' : ''}<input type="text" class="cust" placeholder="${isStart ? 'Shop' : 'Add customer name'}" aria-label="Customer name" autocomplete="off">${p.on && p.isNew ? '<span class="tag new">NEW</span>' : ''}</div>
+        <span class="addr"></span><small class="meta"></small><div class="tags"></div></div>
+      <div class="eta"></div>
+      <div class="tools"><label class="keepl"><input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"> In today's route</label>
+        <button class="up" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 ? 'disabled' : ''}>▼</button>
+        <button class="rm" title="Remove stop" aria-label="Remove stop">Remove</button></div>`;
     const cust = row.querySelector('.cust');
     cust.value = p.name || ''; cust._stop = p;
     cust.oninput = () => { p.name = cust.value; store.set('ct-stops', points); refreshPopup(); };
     cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; store.set('ct-stops', points); refreshPopup(); };
     cust.onkeydown = e => { if (e.key === 'Enter') cust.blur(); };
-    row.querySelector('.addr').textContent = p.label;
-    row.querySelector('.town').textContent = p.town;
-    const eta = row.querySelector('.eta');
-    if (!p.on) eta.innerHTML = '<span class="tag">Canceled · skipped</span>';
+    row.querySelector('.addr').textContent = fullAddr(p);
+    const eta = row.querySelector('.eta'), meta = [], tags = [];
+    if (p.on && !isStart) meta.push(`${dwellMin()} min on site`);
+    if (!p.on) { tags.push('<span class="tag gone">Canceled · skipped</span>'); shown.delete(p); }
     else if (sim) {
-      const t = sim.arrive[k], w = wxAt(k, t);
-      eta.textContent = (k === 0 ? `Leaves at ${fmtClock(t)}` : `Arrives at ${fmtClock(t)}`) + (w ? `  ·  ${wxText(w)}` : '');
-    } else if (updating()) eta.textContent = 'Updating arrival time…';
-    row.querySelector('.keep').onchange = e => { p.on = e.target.checked; stopsChanged(); };
-    row.querySelector('.body').onclick = e => { if (!e.target.closest('input')) selectStop(p); };
+      const t = sim.arrive[k], w = wxAt(k, t), was = wasAt.get(p), pr = wxProblem(w);
+      eta.innerHTML = `<span class="lbl">${isStart ? 'LEAVE' : 'ARRIVE'}</span><span class="time">${fmtClock(t)}</span>`
+        + (!isStart && was && fmtClock(was) !== fmtClock(t) ? `<s class="was" title="Before the last change">${fmtClock(was)}</s>` : '');
+      shown.set(p, t);
+      if (w) meta.push(wxText(w));
+      if (pr) tags.push(`<span class="tag wx">${esc(cap(pr))}</span>`);
+    } else if (updating()) eta.innerHTML = '<span class="soft">Updating…</span>';
+    if (p === sel) meta.push('<button class="link showmap">Show on map</button>');
+    row.querySelector('.meta').innerHTML = meta.join(' · ');
+    row.querySelector('.tags').innerHTML = tags.join('');
+    row.querySelector('.keep').onchange = e => { p.on = e.target.checked; noteChange(`${stopName(p)} ${p.on ? 'back in the route' : 'canceled'}`); stopsChanged(); };
+    row.onclick = e => { if (!e.target.closest('input, label, .tools') ) selectStop(p); };
     row.querySelector('.up').onclick = () => moveStop(i, -1);
     row.querySelector('.down').onclick = () => moveStop(i, 1);
-    row.querySelector('.rm').onclick = () => { points.splice(i, 1); stopsChanged(); };
+    row.querySelector('.rm').onclick = () => { points.splice(i, 1); noteChange(`${stopName(p)} removed`); stopsChanged(); };
     rows.set(p, row);
     box.append(row);
   });
+  // Round trip: one more drive, back to the start.
+  if (sim && act.length > 1 && plan.legs.length === act.length) {
+    box.append(legEl(sim.legs[act.length - 1]));
+    const end = document.createElement('div');
+    end.className = 'endcard';                // styled like a card, but not one of the stops
+    end.innerHTML = `<b class="num start">${HOUSE}</b><div class="body"><div class="nm">Back at ${esc(act[0].name || 'the shop')}</div><span class="addr">${esc(fullAddr(act[0]))}</span></div>
+      <div class="eta"><span class="lbl">ARRIVE</span><span class="time">${fmtClock(sim.end)}</span></div>`;
+    box.append(end);
+  }
   if (typing && rows.has(typing.p)) { const c = rows.get(typing.p).querySelector('.cust'); c.focus(); c.setSelectionRange(typing.a, typing.b); }
   renderPins(num);
   refreshPopup();
 }
+function setEditing(on) {
+  editing = on;
+  document.body.classList.toggle('editing', on);
+  $('editBtn').textContent = on ? 'Done' : 'Edit';
+  $('editBtn').setAttribute('aria-pressed', on);
+}
+$('editBtn').onclick = () => setEditing(!editing);
 
 // Pins are kept and updated in place: numbers follow the list order; the selected one is bigger, ringed and on top.
+// The start is a white square with a house. A canceled stop is gray with no number. A new stop carries a NEW flag.
 function renderPins(num) {
   for (const [p, m] of markers) if (!points.includes(p)) { pinLayer.removeLayer(m); markers.delete(p); }
   points.forEach(p => {
-    const k = num.get(p), isSel = p === sel, size = isSel ? 38 : 26;
+    const k = num.get(p), isSel = p === sel, isStart = k === 0, size = isSel ? 38 : 26;
     let m = markers.get(p);
     if (!m) {
       m = L.marker([p.lat, p.lng]).addTo(pinLayer);
       m.on('click', () => selectStop(p, { fromPin: true }));
       markers.set(p, m);
     }
-    m.options.title = (p.on ? `Stop ${k + 1}` : 'Canceled stop') + (p.name ? ` · ${p.name}` : '');
-    m.setIcon(L.divIcon({ className: '', html: `<div class="pin${p.on ? '' : ' off'}${isSel ? ' sel' : ''}">${p.on ? k + 1 : '–'}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }));
-    m.setZIndexOffset(isSel ? 10000 : 0);
+    m.options.title = (!p.on ? 'Canceled stop' : isStart ? 'Start' : `Stop ${k}`) + (p.name ? ` · ${p.name}` : '');
+    m.setIcon(L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: `<div class="pinwrap"><div class="pin${p.on ? '' : ' off'}${isStart ? ' start' : ''}${isSel ? ' sel' : ''}">${isStart ? HOUSE : p.on ? k : ''}</div>`
+        + (p.on && p.isNew ? '<span class="pin-new">NEW</span>' : '') + (p.on ? '' : '<span class="pin-lbl">Canceled</span>') + '</div>' }));
+    m.setZIndexOffset(isSel ? 10000 : p.on ? 0 : -500);
   });
 }
 
-// Pin popup: stop number, customer name, address, and arrival time from the trip plan.
+// Pin popup: "STOP 3", the customer name, the address, then the arrival time from the trip plan.
 function popupHtml(p, num, sim) {
-  const k = num.get(p), addr = p.label + (p.town && !p.label.includes(p.town) ? `, ${p.town}` : '');
-  let when;
-  if (!p.on) when = ['Status', '<span class="gone">Canceled / not in route</span>'];
+  const k = num.get(p), isStart = k === 0;
+  let when, wx = '';
+  if (!p.on) when = '<span class="gone">Canceled / not in route</span>';
   else if (sim) {
-    const t = sim.arrive[k], w = wxAt(k, t), wx = w ? ` · ${wxText(w)}` : '';
-    when = k === 0
-      ? ['Leaves at', `<b>${fmtClock(t)}</b>` + (plan.legs.length === active().length ? ` · back by ${fmtClock(sim.end)}` : '') + wx]
-      : ['Arrives at', `<b>${fmtClock(t)}</b>${wx}`];
-  } else if (updating()) when = ['Arrival', '<span class="wait">Updating the route…</span>'];
-  else when = ['Arrival', '<span class="wait">Optimize the route to see arrival time</span>'];
-  return `<div class="pp"><div class="pp-head"><b class="${p.on ? '' : 'off'}">${p.on ? k + 1 : '–'}</b>${p.on ? `Stop ${k + 1}` : 'Canceled stop'}</div>
-    <dl><dt>Customer</dt><dd>${p.name ? esc(p.name) : '<span class="wait">No customer name</span>'}</dd>
-    <dt>Address</dt><dd>${esc(addr)}</dd>
-    <dt>${when[0]}</dt><dd>${when[1]}</dd></dl></div>`;
+    const t = sim.arrive[k], w = wxAt(k, t);
+    when = isStart ? `Leave <b>${fmtClock(t)}</b>` + (plan.legs.length === active().length ? ` · back by <b>${fmtClock(sim.end)}</b>` : '') : `Arrive <b>${fmtClock(t)}</b>`;
+    if (w) wx = `<div class="pp-wx">${wxText(w)}</div>`;
+  } else if (updating()) when = '<span class="wait">Updating the route…</span>';
+  else when = '<span class="wait">Build the route to see the arrival time</span>';
+  return `<div class="pp"><div class="pp-k">${!p.on ? 'CANCELED STOP' : isStart ? 'START' : `STOP ${k}`}</div>
+    <div class="pp-name">${p.name ? esc(p.name) : isStart && p.on ? 'Shop' : '<span class="wait">No customer name</span>'}</div>
+    <div class="pp-addr">${esc(fullAddr(p))}</div>
+    <div class="pp-when">${when}</div>${wx}</div>`;
 }
 // Called on every re-render (plan, weather, settings, stop changes) so an open popup stays current.
 function refreshPopup() {
@@ -478,13 +735,15 @@ function openPopupFor(p, autoPan) {
 // Select a stop from the list (centre the map on it) or from its pin (scroll its row into view).
 function selectStop(p, { fromPin = false } = {}) {
   sel = p;
-  if (!fromPin && view === 'list') setView('map');       // in List view, tapping a stop goes to the map
+  const stay = !fromPin && view === 'list' && editing;   // while editing the list, stay in the list
+  if (!fromPin && view === 'list' && !editing) setView('map');       // in List view, tapping a stop goes to the map
   renderPoints();
+  if (stay) return;
   if (!fromPin) { userMoved = true; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 13)); }
   openPopupFor(p, fromPin);
   if (fromPin) rows.get(p)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-$('clearPts').onclick = () => { points = []; routeOn = false; sel = null; map.closePopup(pinPopup); stopsChanged(); };
+$('clearPts').onclick = () => { points = []; routeOn = false; sel = null; wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup); stopsChanged(); };
 
 // ---------- Click mode ----------
 let mode = 'town';
@@ -493,6 +752,10 @@ function setMode(m) {
   $('modeTown').setAttribute('aria-pressed', m === 'town');
   $('modePoint').setAttribute('aria-pressed', m === 'point');
   $('map').classList.toggle('dropping', m === 'point');
+  if (phoneMQ.matches && document.body.classList.contains('sheet-open')) {      // on a phone, go to the map to use it
+    closeSheets(); setView('map');
+    showHover(m === 'point' ? 'Tap the map to drop a stop' : 'Tap a town to select it', 2500);
+  }
 }
 $('modeTown').onclick = () => setMode('town');
 $('modePoint').onclick = () => setMode('point');
@@ -530,6 +793,7 @@ function pickHit(i) {
   addPoint(h.lat, h.lng, hitLabel(h));
   map.setView([h.lat, h.lng], 15); userMoved = true;
   $('addr').value = ''; showHits([]);
+  if (phoneMQ.matches) { $('addr').blur(); closeSheets(); }
 }
 $('custName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('addr').focus(); } };
 async function lookup() {
@@ -577,6 +841,8 @@ $('bulkGo').onclick = async () => {
     }
   } finally {
     holdRedraw = false;
+    const added = lines.length - missed.length;
+    if (added) noteChange(`${added} stop${added === 1 ? '' : 's'} added from a list`);
     if (redrawHeld) { redrawHeld = false; stopsChanged(); }
   }
   $('bulkText').value = missed.join('\n');
@@ -612,8 +878,8 @@ function wxAt(k, ms) {
   if (i < 0 || i >= h.time.length) return null;
   return { temp: h.temperature_2m[i], pp: h.precipitation_probability[i] ?? 0, rain: h.precipitation[i] || 0, snow: h.snowfall[i] || 0, code: h.weather_code[i], gust: h.wind_gusts_10m[i] || 0 };
 }
-const wxIcon = w => w.snow > 0 || (w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86 ? '❄️' : w.code >= 95 ? '⛈️'
-  : w.code >= 51 ? '🌧️' : w.code === 45 || w.code === 48 ? '🌫️' : w.code >= 2 ? '☁️' : w.code === 1 ? '🌤️' : '☀️';
+const wxWord = w => w.snow > 0 || (w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86 ? 'Snow' : w.code >= 95 ? 'Storms'
+  : w.code >= 51 ? 'Rain' : w.code === 45 || w.code === 48 ? 'Fog' : w.code >= 2 ? 'Cloudy' : w.code === 1 ? 'Mostly clear' : 'Clear';
 function wxMult(w) {
   if (!w) return 1;
   if (w.snow >= 0.4) return 1.5;
@@ -649,21 +915,24 @@ async function loadClimb(latlngs) {
 }
 
 // ---------- Trip simulation: walk the legs from a departure time ----------
+// Returns the arrival time at each stop, the totals, and for each leg its drive time, clear-road time and traffic delay.
 const departMs = () => new Date($('depart').value).getTime();
 function simulate(start) {
-  const dwell = Math.max(0, +$('dwell').value || 0) * 60000, n = active().length;
-  let t = start, drive = 0, free = 0;
-  const arrive = [start];
+  const dwell = dwellMin() * 60000, n = active().length;
+  let t = start, drive = 0, free = 0, traf = 0;
+  const arrive = [start], legs = [];
   plan.legs.forEach((leg, i) => {
-    let left = leg.dur; free += leg.dur;
+    let left = leg.dur, legDrive = 0, legTraf = 0; free += leg.dur;
     while (left > 0) {                         // 10-minute slices so long legs cross rush hour correctly
-      const slice = Math.min(600, left), m = trafficMult(t) * wxMult(wxAt(i % n, t));
-      t += slice * m * 1000; drive += slice * m; left -= slice;
+      const slice = Math.min(600, left), tm = trafficMult(t), m = tm * wxMult(wxAt(i % n, t));
+      t += slice * m * 1000; legDrive += slice * m; legTraf += slice * (tm - 1); left -= slice;
     }
+    drive += legDrive; traf += legTraf;
+    legs.push({ drive: legDrive, free: leg.dur, traf: legTraf });
     arrive.push(t);
     if (i < plan.legs.length - 1) t += dwell;
   });
-  return { arrive, drive, free, end: t };
+  return { arrive, drive, free, traf, legs, end: t };
 }
 function fuel(sim) {
   const miles = plan.dist / 1609.344, mpg = Math.max(1, +$('mpg').value || 25);
@@ -729,14 +998,15 @@ async function fetchMainRoadRoute(path) {
   return { latlngs: r.trip.legs.flatMap(l => decodePolyline6(l.shape)), legs, dist: legs.reduce((a, l) => a + l.dist, 0) };
 }
 
-// optimize: reorder stops 2..n first. auto: a redraw after the stop list changed (keeps the order, does not re-zoom).
+// optimize: reorder the stops after the start first. auto: a redraw after the stop list changed (keeps the order, does not re-zoom).
 async function buildRoute(optimize, { auto = false } = {}) {
-  const out = $('routeOut');
   clearTimeout(redrawTimer); redrawTimer = null;
   if (active().length < 2) { renderPlan(); return; }
   const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq;
   building++; $('optBtn').disabled = $('drawBtn').disabled = true;
-  out.className = 'hint'; out.textContent = auto ? 'Updating the route for the new stop list…' : 'Working out the route…';
+  buildErr = '';
+  if (!auto) { wasAt.clear(); clearChanges(); }             // built by hand: a fresh plan, nothing to compare with
+  renderPlan();
   try {
     let saved = null;
     if (optimize && active().length > 2) {
@@ -747,19 +1017,21 @@ async function buildRoute(optimize, { auto = false } = {}) {
       const M = goal === 'dist' ? t.distances : t.durations;
       if (M.some(r => r.some(v => v === null))) throw new Error('a stop cannot be reached by road');
       const before = act.map((_, i) => i), order = solveOrder(M, loop);
-      saved = { sec: tourCost(before, t.durations, loop) - tourCost(order, t.durations, loop), m: tourCost(before, t.distances, loop) - tourCost(order, t.distances, loop) };
+      const b = { sec: tourCost(before, t.durations, loop), m: tourCost(before, t.distances, loop) }, a = { sec: tourCost(order, t.durations, loop), m: tourCost(order, t.distances, loop) };
+      saved = { sec: b.sec - a.sec, m: b.m - a.m, before: b, after: a };   // clear-road drive time and distance, your order against the best found
       points = order.map(i => act[i]).concat(points.filter(p => !p.on));
     }
+    if (optimize) points.forEach(p => { delete p.isNew; });   // re-optimized: every stop is in its place, nothing is NEW
     const act = active(), path = loop ? act.concat(act[0]) : act;
     let route, fellBack = false;
     if ($('mainRoads').checked) { try { route = await fetchMainRoadRoute(path); } catch { fellBack = true; } }
     if (!route) route = await fetchOsrmRoute(path);
     if (seq !== buildSeq) return;
-    plan = { ...route, saved, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
+    plan = { ...route, saved, goal, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
     weather = null; routeOn = true;
     routeLayer.clearLayers();
-    L.polyline(plan.latlngs, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(routeLayer);
-    const line = L.polyline(plan.latlngs, { color: '#1c64f2', weight: 4.5, interactive: false }).addTo(routeLayer);
+    L.polyline(plan.latlngs, { color: '#fff', weight: 8, opacity: .95, interactive: false }).addTo(routeLayer);     // white casing
+    const line = L.polyline(plan.latlngs, { color: '#111', weight: 4, interactive: false }).addTo(routeLayer);
     if (!auto) { userMoved = true; fitMap(line.getBounds(), { padding: [40, 40] }); }
     renderPoints(); renderPlan();
     // Weather and terrain load after the line is up; the plan refreshes as each arrives.
@@ -769,61 +1041,104 @@ async function buildRoute(optimize, { auto = false } = {}) {
   } catch (err) {
     if (seq !== buildSeq) return;
     routeLayer.clearLayers();
-    out.className = 'hint'; out.textContent = `Could not build the route: ${err.message}`;
+    buildErr = err.message || 'the routing service did not answer';
   } finally {
     building--;
     $('optBtn').disabled = $('drawBtn').disabled = building > 0;
     if (seq === buildSeq && !plan) renderPoints();   // clear "Updating…" from rows and popup after a failure
+    renderPlan();
   }
 }
 
-// ---------- Trip plan panel ----------
+// ---------- Header, summary card, banners, trip details, action bar ----------
 function daySlots() {
   const d = new Date(departMs()); d.setHours(5, 0, 0, 0);
   return Array.from({ length: 33 }, (_, i) => d.getTime() + i * 30 * 60000);   // 5:00 AM to 9:00 PM
 }
+const driverName = () => $('driver').value.trim() || 'Sam O.';
+function renderHeader() {
+  const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep);
+  const day0 = x => new Date(x).setHours(0, 0, 0, 0), ahead = Math.round((day0(d) - day0(Date.now())) / 864e5);
+  $('hdWho').textContent = `${driverName()} · ${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  $('hdTitle').textContent = ahead === 0 ? "Today's route" : ahead === 1 ? "Tomorrow's route" : 'Planned route';
+  const n = Math.max(0, active().length - 1);
+  $('hdCount').textContent = `${n} stop${n === 1 ? '' : 's'}`;
+}
+// The black button: "Build route" until there is a route, then "Start route". The outline button adds a stop.
+function renderAction() {
+  const n = active().length, pending = building > 0 || updating();
+  $('mainBtn').textContent = plan || (pending && routeOn) ? 'Start route' : 'Build route';
+  $('mainBtn').disabled = pending || n < 2;
+  $('abNote').hidden = n >= 2;
+  $('abNote').textContent = n < 2 ? 'Add a start and at least one stop to build the route.' : '';
+}
 function renderPlan() {
-  const out = $('routeOut');
-  if (!plan) {
-    out.className = 'hint';
-    out.textContent = active().length < 2 ? 'Stop 1 is the starting point. Add at least two stops, then optimize.'
-      : updating() ? 'Updating the route for the new stop list…' : 'Press Optimize route to plan this trip.';
-    return;
-  }
+  renderHeader(); renderAction();
+  const out = $('routeOut'), sum = $('summary'), n = active().length;
+  let ban = '';
+  if (buildErr) ban += `<div class="banner err"><b>The route couldn't be built</b>Something went wrong: ${esc(buildErr)}. Check your connection and try again.</div>`;
+  if (changes.length && routeOn) ban += `<div class="banner dark"><b>Route updated</b>${changes.map(esc).join(', ')}. ${plan ? 'The route was redrawn in list order and arrival times were updated.' : 'Redrawing the route…'}
+    <div class="acts"><button class="link" id="reopt">Optimize the order</button><button class="link" id="updClose">Dismiss</button></div></div>`;
+  const wire = () => {
+    $('banners').innerHTML = ban;
+    if ($('reopt')) $('reopt').onclick = () => buildRoute(true);
+    if ($('updClose')) $('updClose').onclick = () => { clearChanges(); renderPlan(); };
+  };
   const dep = departMs();
-  if (isNaN(dep)) { out.className = 'hint'; out.textContent = 'Pick a leaving time.'; return; }
-  const sim = simulate(dep), f = fuel(sim), n = active().length, loop = plan.legs.length === n;
+  if (!plan || isNaN(dep)) {
+    const stale = !plan && updating() && sum.querySelector('.sumcard');      // keep the old card, faded, while the route redraws
+    sum.classList.toggle('stale', !!stale);
+    if (!stale) sum.innerHTML = `<p class="hint lead">${plan ? 'Pick a leaving time in Settings.'
+      : n < 2 ? 'The first stop you add is the start. Add at least one more stop, then build the route.'
+      : building > 0 || updating() ? 'Working out the route…' : 'Press Build route to plan this trip.'}</p>`;
+    out.className = 'hint'; out.textContent = 'Distance, gas, climbing and the best time to leave show here once the route is built.';
+    wire(); return;
+  }
+  const sim = simulate(dep), f = fuel(sim), loop = plan.legs.length === n;
+  const finish = loop ? sim.end : sim.end + dwellMin() * 60000;       // back at the start, or done at the last stop
   const delay = sim.drive - sim.free;
   const slots = daySlots().map(t => ({ t, past: t < Date.now() - 60000, drive: simulate(t).drive }));
   const open = slots.filter(s => !s.past);
   const best = open.reduce((a, s) => (!a || s.drive < a.drive - 30 ? s : a), null);
   const hi = Math.max(...slots.map(s => s.drive)), lo = Math.min(...slots.map(s => s.drive));
+  const mi = m => (m / 1609.344).toFixed(1) + ' mi';
 
+  // Summary card
+  let s = '<div class="sumcard">';
+  if (plan.optimized && plan.saved) {
+    const sv = plan.saved, byDist = plan.goal === 'dist';
+    if (byDist ? sv.m > 300 : sv.sec > 30) s += `<div class="k">Best order saves you</div><div class="big">${byDist ? mi(sv.m) : fmtDur(sv.sec)} of driving</div>
+      <div class="tiles two"><div><span>Optimized order</span><strong>${byDist ? mi(sv.after.m) : fmtHM(sv.after.sec)}</strong></div><div><span>Your original order</span><strong><s>${byDist ? mi(sv.before.m) : fmtHM(sv.before.sec)}</s></strong></div></div>`;
+    else s += '<div class="k">Your order was already the best found</div>';
+  } else s += '<div class="k">Drive times from usual traffic</div>';
+  s += `<div class="tiles"><div><span>Total drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Traffic adds</span><strong>+${Math.round(sim.traf / 60)} min</strong></div><div><span>Finish around</span><strong>${fmtClock(finish)}</strong></div></div></div>`;
+  sum.classList.remove('stale'); sum.innerHTML = s;
+
+  // Banners
+  if (plan.fellBack) ban += `<div class="banner warn"><b>Main roads weren't available</b>This is the standard fastest route instead.</div>`;
+  const probs = [];
+  active().forEach((p, k) => { const pr = wxProblem(wxAt(k, sim.arrive[k])); if (pr) probs.push(`${cap(pr)} at ${esc(stopName(p))} around ${fmtClock(sim.arrive[k])}`); });
+  if (probs.length) ban += `<div class="banner warn"><b>Weather on the way</b>${probs.join('. ')}. Drive times already allow for it.</div>`;
+
+  // Trip details
   let h = `<div class="stats">
-    <div><strong>${fmtDur(sim.drive)}</strong><span>driving${delay > 90 ? `, incl. ${fmtDur(delay)} of delay` : ', clear roads'}</span></div>
     <div><strong>${f.miles.toFixed(1)} mi</strong><span>${plan.mainRoads ? 'on main roads' : 'total distance'}</span></div>
     <div><strong>$${f.cost.toFixed(2)}</strong><span>${f.gal.toFixed(1)} gal of gas</span></div>
+    <div><strong>${fmtDur(sim.drive)}</strong><span>driving${delay > 90 ? `, incl. ${fmtDur(delay)} of delay` : ', clear roads'}</span></div>
     <div><strong>${plan.climb ? Math.round(plan.climb.gain * 3.281).toLocaleString() + ' ft' : plan.climbFailed ? '–' : '…'}</strong><span>${plan.climb ? `climbing, peak ${Math.round(plan.climb.high * 3.281).toLocaleString()} ft` : plan.climbFailed ? 'terrain could not be loaded' : 'checking terrain'}</span></div>
   </div>
-  <div class="note">Leave <b>${fmtClock(dep)}</b>, ${loop ? 'back at stop 1 by' : 'done at the last stop by'} <b>${fmtClock(sim.end)}</b>${new Date(sim.end).getDate() !== new Date(dep).getDate() ? ' the next day' : ''}.</div>`;
+  <div class="note">Leave <b>${fmtClock(dep)}</b>, ${loop ? 'back at the start by' : 'at the last stop by'} <b>${fmtClock(sim.end)}</b>${new Date(sim.end).getDate() !== new Date(dep).getDate() ? ' the next day' : ''}.</div>`;
 
   if (plan.optimized && plan.saved) {
     const gal = plan.saved.m / 1609.344 / Math.max(1, +$('mpg').value || 25), usd = gal * (+$('gas').value || 0);
-    h += plan.saved.sec > 30 || plan.saved.m > 300
-      ? `<div class="note good">Reordering saves about ${fmtDur(Math.max(0, plan.saved.sec))}, ${(plan.saved.m / 1609.344).toFixed(1)} mi and $${Math.max(0, usd).toFixed(2)} in gas.</div>`
-      : `<div class="note good">Your order was already the best found.</div>`;
+    if (plan.saved.sec > 30 || plan.saved.m > 300) h += `<div class="note good">Reordering saves about ${fmtDur(Math.max(0, plan.saved.sec))}, ${(plan.saved.m / 1609.344).toFixed(1)} mi and $${Math.max(0, usd).toFixed(2)} in gas.</div>`;
   }
-  if (plan.fellBack) h += `<div class="note warn">Main-road routing was unavailable, so this is the standard fastest route.</div>`;
-
-  // Weather warnings along the way
-  const probs = [];
-  active().forEach((p, k) => { const pr = wxProblem(wxAt(k, sim.arrive[k])); if (pr) probs.push(`${pr} at ${esc(p.name || p.label.split(',')[0])} around ${fmtClock(sim.arrive[k])}`); });
-  if (probs.length) h += `<div class="note warn">Weather: ${probs.join('; ')}. Drive time already allows for it.</div>`;
-  else if (weather && !wxAt(0, dep)) h += `<div class="note">No forecast that far out, so weather is not counted.</div>`;
-  else if (plan.wxFailed) h += `<div class="note">Weather could not be loaded, so it is not counted.</div>`;
-  else if (!weather) h += `<div class="note">Checking the forecast…</div>`;
-
-  if (best && sim.drive - best.drive > 120) h += `<div class="note good">Leaving at ${fmtClock(best.t)} instead saves ${fmtDur(sim.drive - best.drive)} of driving. <button class="link" id="useBest">Use it</button></div>`;
+  if (!probs.length) {
+    if (weather && !wxAt(0, dep)) h += `<div class="note soft">No forecast that far out, so weather is not counted.</div>`;
+    else if (plan.wxFailed) h += `<div class="note soft">Weather could not be loaded, so it is not counted.</div>`;
+    else if (!weather) h += `<div class="note soft">Checking the forecast…</div>`;
+  }
+  if (best && sim.drive - best.drive > 120) h += `<div class="banner ok" style="margin:10px 0 0"><b>A better time to leave</b>Leaving at ${fmtClock(best.t)} instead saves ${fmtDur(sim.drive - best.drive)} of driving. <button class="link" id="useBest">Use it</button></div>`;
   else if (best) h += `<div class="note good">This is about as good a leaving time as the day offers.</div>`;
 
   h += `<div class="chart">${slots.map((s, i) => {
@@ -832,25 +1147,46 @@ function renderPlan() {
     return `<i data-i="${i}" class="${s.past ? 'past' : ''} ${best && s.t === best.t ? 'best' : ''} ${sel ? 'sel' : ''}" style="height:${pct}%" title="Leave ${fmtClock(s.t)}: ${fmtDur(s.drive)} driving"></i>`;
   }).join('')}</div>
   <div class="axis"><span>5 AM</span><span>9 AM</span><span>1 PM</span><span>5 PM</span><span>9 PM</span></div>
-  <div class="legend"><span><i style="background:var(--route)"></i>your time</span><span><i style="background:var(--accent)"></i>best time</span><span>taller = more driving · click a bar</span></div>
-  <p class="hint">Traffic is a typical weekday/weekend pattern, not a live feed. Weather is the hourly forecast at each stop.</p>`;
+  <div class="legend"><span><i style="background:var(--ink)"></i>your time</span><span><i style="background:var(--warn-line)"></i>best time</span><span>taller = more driving · click a bar</span></div>
+  <p class="hint">Traffic is a usual weekday or weekend pattern, not a live feed. Weather is the hourly forecast at each stop.</p>`;
 
   out.className = ''; out.innerHTML = h;
   out.querySelectorAll('.chart i:not(.past)').forEach(b => b.onclick = () => setDepart(slots[+b.dataset.i].t));
   if ($('useBest')) $('useBest').onclick = () => setDepart(best.t);
+  wire();
 }
 function setDepart(ms) {
   const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
   $('depart').value = d.toISOString().slice(0, 16);
+  wasAt.clear();
   renderPoints(); renderPlan();
 }
+// "Start route" shows the first stop on the map. (Checking stops off through the day comes with a later story.)
+$('mainBtn').onclick = () => { if (!plan) buildRoute(true); else if (active()[1]) selectStop(active()[1]); };
+$('sideBtn').onclick = () => { openSheet('addSheet'); $('addr').focus(); };
+
+// ---------- Sheets: Add a stop and Settings ----------
+// On a computer they are part of the side panel. On a phone they open over the screen, so the route screen stays clean.
+function openSheet(id) {
+  closeSheets();
+  if (phoneMQ.matches) { $(id).classList.add('open'); document.body.classList.add('sheet-open'); $(id).scrollTop = 0; }
+  else { if (view === 'map') setView('both'); $(id).scrollIntoView({ block: 'start' }); }
+}
+function closeSheets() {
+  document.querySelectorAll('.sheet.open').forEach(s => s.classList.remove('open'));
+  document.body.classList.remove('sheet-open');
+}
+$('settingsBtn').onclick = () => openSheet('settingsSheet');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 
 // ---------- Settings ----------
 ['dwell', 'mpg', 'gas'].forEach(id => {
   $(id).value = store.get('ct-' + id, $(id).value);
-  $(id).oninput = () => { store.set('ct-' + id, $(id).value); renderPoints(); renderPlan(); };
+  $(id).oninput = () => { store.set('ct-' + id, $(id).value); wasAt.clear(); renderPoints(); renderPlan(); };
 });
-$('depart').onchange = () => { renderPoints(); renderPlan(); };
+$('driver').value = store.get('ct-driver', 'Sam O.');
+$('driver').oninput = () => { store.set('ct-driver', $('driver').value.trim()); renderHeader(); };
+$('depart').onchange = () => { wasAt.clear(); renderPoints(); renderPlan(); };
 $('optBtn').onclick = () => buildRoute(true);
 $('drawBtn').onclick = () => buildRoute(false);
 ['roundTrip', 'mainRoads', 'goal'].forEach(id => $(id).onchange = () => { if (plan) buildRoute(plan.optimized); });
@@ -887,15 +1223,15 @@ $('shareBtn').onclick = () => {
 const fromLink = loadLink();
 
 // ---------- Map / List switch ----------
-// Desktop: Both / Map / List (default Both). Phones (720px or less): Map / List (default Map). Each choice is remembered.
-const phoneMQ = matchMedia('(max-width: 720px)');
+// Computer: Both / Map / List, floating at the bottom centre (default Both).
+// Phone (720px or less): a Map / List switch under the header (default Map). Each choice is remembered.
 const viewKey = () => phoneMQ.matches ? 'ct-view-phone' : 'ct-view-desktop';
 const mapShown = () => $('map').offsetWidth > 0;
 let savedMapView = null;      // centre and zoom when the map was last hidden
-// Zoom to fit, leaving room at the bottom so no stop hides under the floating Map / List switch.
+// Zoom to fit, leaving room at the bottom so no stop hides under the floating switch or the "Pins updated" note.
 function fitMap(bounds, opts = {}) {
-  const pad = opts.padding || [0, 0], bar = $('viewBar').offsetHeight + 30;
-  opts = { ...opts, paddingTopLeft: pad, paddingBottomRight: [pad[0], pad[1] + bar] };
+  const pad = opts.padding || [0, 0], clear = phoneMQ.matches ? 80 : $('viewBar').offsetHeight + 54;
+  opts = { ...opts, paddingTopLeft: pad, paddingBottomRight: [pad[0], pad[1] + clear] };
   if (mapShown()) map.fitBounds(bounds, opts); else pendingFit = [bounds, opts];
 }
 function setView(v, remember = true) {
@@ -916,7 +1252,7 @@ function setView(v, remember = true) {
   } else if (sel && rows.get(sel)) rows.get(sel).scrollIntoView({ block: 'nearest' });
 }
 document.querySelectorAll('#viewBar button').forEach(b => b.onclick = () => setView(b.dataset.view));
-phoneMQ.addEventListener('change', () => setView(store.get(viewKey(), null), false));
+phoneMQ.addEventListener('change', () => { closeSheets(); setView(store.get(viewKey(), null), false); });
 setView(store.get(viewKey(), null), false);
 
 // Keep the map sized to its container; frame the whole state until the user moves it.

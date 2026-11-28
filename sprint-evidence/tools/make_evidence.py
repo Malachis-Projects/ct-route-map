@@ -29,7 +29,8 @@ OUT = os.path.dirname(HERE)
 RAW = os.path.join(HERE, 'raw')
 R = json.load(open(os.path.join(OUT, 'test-results.json')))
 
-INK, MUTED, LINE, ACCENT, PASS_C, FAIL_C, SEL = '#16202c', '#66727f', '#dfe3e8', '#0b6e4f', '#0b6e4f', '#b42318', '#f59f00'
+# The StreetDay look: black and white, with red only for a failure.
+INK, MUTED, LINE, ACCENT, PASS_C, FAIL_C = '#111111', '#666666', '#e0e0dc', '#111111', '#111111', '#c0392b'
 
 # ---------------------------------------------------------------- composites
 INTER = '/usr/share/fonts/opentype/inter/'
@@ -83,21 +84,21 @@ def composite(panels, out, panel_w, gap=36, pad=36):
 
 a4 = R['criteria']['AC4']['panels']
 composite([
-    (os.path.join(RAW, a4['before']), 'BEFORE', 'Optimized route with 6 jobs, numbered in list order.'),
+    (os.path.join(RAW, a4['before']), 'BEFORE', 'Optimized route: the start (house pin) and 5 jobs, numbered in list order.'),
     (os.path.join(RAW, a4['after']), 'AFTER',
-     f"{a4['moved']} moved up with ▲, {a4['canceled']} canceled (grey pin), {a4['added']} added as stop 6. "
+     f"{a4['moved']} moved up with ▲, {a4['canceled']} canceled (grey pin, no number), {a4['added']} added as stop 5 (NEW flag). "
      "Pins renumbered at once and the route redrew by itself."),
 ], os.path.join(OUT, 'AC4-pins-update.png'), 1440)
 
 d5, p5 = R['criteria']['AC5']['panels']['desktop'], R['criteria']['AC5']['panels']['phone']
 composite([
-    (os.path.join(RAW, d5[0]), 'LIST VIEW', 'Desktop, List chosen on the floating switch: the full stop list, no map.'),
-    (os.path.join(RAW, d5[1]), 'MAP VIEW', 'After tapping stop 4 in the list: Map view opens with that pin highlighted.'),
+    (os.path.join(RAW, d5[0]), 'LIST VIEW', 'Computer, List chosen on the floating switch: the full stop list, no map.'),
+    (os.path.join(RAW, d5[1]), 'MAP VIEW', 'After tapping stop 3 in the list: Map view opens with that pin highlighted.'),
 ], os.path.join(OUT, 'AC5-map-list-switch-desktop.png'), 1440)
 composite([
-    (os.path.join(RAW, p5[0]), 'MAP', 'A phone opens in Map view. The switch offers Map / List.'),
+    (os.path.join(RAW, p5[0]), 'MAP', 'A phone opens in Map view. The switch under the header offers Map / List.'),
     (os.path.join(RAW, p5[1]), 'LIST', 'Tap List for the full stop list.'),
-    (os.path.join(RAW, p5[2]), 'TAP A STOP', 'Tapping stop 3 jumps to Map with its pin highlighted.'),
+    (os.path.join(RAW, p5[2]), 'TAP A STOP', 'Tapping stop 2 jumps to Map with its pin highlighted.'),
 ], os.path.join(OUT, 'AC5-map-list-switch-phone.png'), 900)
 
 # ---------------------------------------------------------------- PDF
@@ -114,19 +115,21 @@ story = ('As a field technician, I want to see my stops on a map connected to my
          'easily see where each job is located and keep track of route changes.')
 CRIT = {
     'AC1': ('Every stop appears as a numbered pin on the map.', ['AC1-numbered-pins.png'],
-            'Each stop shows on the map as an orange pin with the same number it has in the stop list, placed at the stop\'s address.'),
+            'Each stop shows on the map as a black pin with the same number it has in the stop list, placed at the stop\'s address. '
+            'The start (the shop) is a white square with a house.'),
     'AC2': ('Tapping a pin shows the customer name, address, and arrival time.', ['AC2-pin-popup.png'],
             'Tapping a pin opens a popup with the stop number, customer name, address and the arrival time from the trip plan; '
-            'stop 1 shows its leaving time and a canceled stop says it is not in the route.'),
+            'the start shows its leaving time and a canceled stop says it is not in the route.'),
     'AC3': ('Selecting a stop from the list highlights its pin on the map.', ['AC3-list-selects-pin.png'],
-            'Selecting a stop in the list marks its row, makes its pin bigger with an amber ring on top of the other pins, '
+            'Selecting a stop in the list outlines its card in black, makes its pin bigger with a ring on top of the other pins, '
             'centres the map on it and opens its popup; tapping a pin selects its row the same way.'),
     'AC4': ('Pins automatically update when jobs are added, canceled, or reordered.', ['AC4-pins-update.png'],
-            'Adding, canceling, removing or reordering a stop (with the new ▲ ▼ buttons) renumbers the pins at once, and the '
-            'drawn route and arrival times redraw on their own about half a second later without moving the map.'),
+            'Adding, canceling, removing or reordering a stop (Edit, then ▲ ▼) renumbers the pins at once, and the drawn route and '
+            'arrival times redraw on their own about half a second later without moving the map. A stop added after the route was '
+            'built carries a NEW flag, and a dark "Pins updated" note says what changed.'),
     'AC5': ('Technicians can switch between the map and list views.', ['AC5-map-list-switch-desktop.png', 'AC5-map-list-switch-phone.png'],
-            'A floating switch at the bottom of the screen shows Both / Map / List on a computer and Map / List on a phone, '
-            'remembers the choice, and tapping a stop in List view jumps to its highlighted pin on the map.'),
+            'A computer has a floating Both / Map / List switch at the bottom of the screen; a phone has a Map / List switch under '
+            'the header. The choice is remembered, and tapping a stop in List view jumps to its highlighted pin on the map.'),
 }
 SHOT_AC = {'AC1-numbered-pins.png': 'AC1', 'AC2-pin-popup.png': 'AC2', 'AC3-list-selects-pin.png': 'AC3',
            'AC4-before.png': 'AC4 (before)', 'AC4-after.png': 'AC4 (after)', 'AC5-desktop-list.png': 'AC5 desktop',
@@ -166,7 +169,7 @@ def place_image(c, path, x, y_top, max_w, max_h):
 
 def footer(c, n):
     c.setFont('Sans', 7.5); c.setFillColor(HexColor(MUTED))
-    c.drawString(M, 18, 'Connecticut Route Map · Sprint evidence')
+    c.drawString(M, 18, 'StreetDay · Connecticut Route Map · Sprint evidence (SCRUM-53)')
     c.drawRightString(PW - M, 18, f'Page {n}')
 
 run = datetime.fromisoformat(R['runAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('America/New_York'))
@@ -200,7 +203,7 @@ y -= 26
 # user story box
 box_w = PW - 2 * M
 h = Paragraph(f'“{story}”', style(15, INK, lead=1.4)).wrap(box_w - 40, 500)[1]
-c.setFillColor(HexColor('#f3f7f5')); c.setStrokeColor(HexColor('#cfe3da'))
+c.setFillColor(HexColor('#f4f4f2')); c.setStrokeColor(HexColor(LINE))
 c.roundRect(M, y - h - 44, box_w, h + 44, 10, stroke=1, fill=1)
 c.setFillColor(HexColor(ACCENT)); c.setFont('Sans-Bold', 9); c.drawString(M + 20, y - 18, 'USER STORY')
 para(c, f'“{story}”', style(15, INK, lead=1.4), M + 20, y - 26, box_w - 40)
@@ -220,14 +223,14 @@ for k, (title, _, _) in CRIT.items():
     y -= 6
 c.line(M, y, PW - M, y)
 y -= 18
-notes = (f'<b>How it was tested.</b> A script drove the real page the way a technician would: pasted six Hartford-area stops '
-         f'(town halls and other public buildings, with made-up customer names), set a start of 8:00 AM the next day, optimized, '
+notes = (f'<b>How it was tested.</b> A script drove the real page the way a technician would: pasted six Hartford-area addresses '
+         f'(town halls and other public buildings, with made-up customer names; the first is the start), set a start of 8:00 AM the next day, optimized, '
          f'then tapped pins, picked rows, moved, canceled, added and removed stops, and switched views on a computer screen and a '
          f'phone screen. {len(all_checks)} criterion checks and {len(reg)} regression checks ran ('
          f'{sum(x["pass"] for x in all_checks + reg)} passed). The regression checks include old share links, saved customer names, '
          f'town selection and dropping a stop on the map.')
 y -= para(c, notes, style(9.6, INK, lead=1.42), M, y, PW - 2 * M) + 6
-live = (f'<b>Live services.</b> Map tiles from OpenStreetMap ({served.get("tiles", 0)} served), road routes and drive times from the '
+live = (f'<b>Live services.</b> Map tiles from OpenStreetMap, shown in gray ({served.get("tiles", 0)} served), road routes and drive times from the '
         f'public OSRM server ({served.get("osrm", 0)} requests), and address lookup from Photon ({served.get("photon", 0)} requests). '
         f'Nothing about the route was faked. Weather and elevation come from Open-Meteo, which turned away some requests from the test '
         f'environment (HTTP 429, its free daily limit; {ns.get("weather429", 0)} refused, {served.get("openMeteo", 0)} answered). '
@@ -266,7 +269,7 @@ for i, (k, (title, shots, sentence)) in enumerate(CRIT.items(), start=2):
         h1 = place_image(c, os.path.join(OUT, shots[0]), x0, top - lab_h, w, avail_h)
         y2 = top - lab_h - h1 - 10
         c.setFont('Sans-Bold', 8.5); c.setFillColor(HexColor(MUTED))
-        c.drawString(x0, y2 - 9, 'ON A PHONE (iPhone 13 size, 390 × 664)')
+        c.drawString(x0, y2 - 9, 'ON A PHONE (390 × 844)')
         h2 = place_image(c, os.path.join(OUT, shots[1]), x0, y2 - lab_h, w, avail_h)
         text_top = y2 - lab_h - h2 - 16
     para(c, sentence, style(12.5, INK, lead=1.4), M, text_top, PW - 2 * M)
