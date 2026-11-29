@@ -1,0 +1,161 @@
+{
+  "story": "SCRUM-52",
+  "title": "Connect live maps and traffic data",
+  "runAt": "2026-11-29T05:02:01.192Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "tomtom",
+    "weather"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Drive times come from live traffic data, not just distance.",
+      "checks": [
+        {
+          "name": "With a key saved, drive times come from the live traffic service",
+          "pass": true,
+          "detail": "1 request(s); a stub stands in for TomTom"
+        },
+        {
+          "name": "The request asks for traffic and names every stop in order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each drive on screen is the live travel time for that leg",
+          "pass": true,
+          "detail": "11 min driveLight | 1 min driveLight | 22 min driveHeavy · +7 min on Park Street"
+        },
+        {
+          "name": "Live times are longer than the clear-road times for the same legs",
+          "pass": true,
+          "detail": "104 min clear, 117 min in traffic"
+        },
+        {
+          "name": "The header shows \"● Live traffic · updated 7:42 AM\"",
+          "pass": true,
+          "detail": "Live traffic · updated 7:42 AM"
+        },
+        {
+          "name": "The summary card says \"Drive times from live traffic\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each drive has a traffic tag: Light, Moderate +N min, or Heavy +N min on the main road",
+          "pass": true,
+          "detail": "22 min driveHeavy · +7 min on Park Street | 13 min driveModerate · +2 min | 15 min driveModerate · +2 min"
+        },
+        {
+          "name": "Tag levels follow the delay: under 10% Light, 10–35% Moderate, over 35% Heavy",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The key stays in this browser: it is saved locally and is not in a share link",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-live-traffic.png",
+          "caption": "Live traffic on: the header shows when it updated, and each drive shows its traffic level, delay and main road."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "Each stop shows an arrival time based on those drive times.",
+      "checks": [
+        {
+          "name": "Each arrival is the leaving time plus the live drive times and the time on site before it",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every stop shows that time, labelled ARRIVE",
+          "pass": true,
+          "detail": "Patel residence 8:11 AM, Rivera Dental 8:57 AM, Greene residence 10:04 AM"
+        },
+        {
+          "name": "A heavy leg pushes back every stop after it",
+          "pass": true,
+          "detail": "leg 3 is heavy: +7 min"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-arrival-times-from-live-traffic.png",
+          "caption": "Arrival times built from the live drive times, around the heavy leg."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "If traffic data isn't available, the tech sees a clear message.",
+      "checks": [
+        {
+          "name": "When live traffic can't be reached, an amber banner says so",
+          "pass": true,
+          "detail": "Live traffic isn't available Times below are estimates from usual traffic for a Thursday. They'll update on their own when live traffic is back."
+        },
+        {
+          "name": "The banner uses the warning colours",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every time is marked ESTIMATE with a ~ in front",
+          "pass": true,
+          "detail": "ESTIMATE ~8:12 AM, ESTIMATE ~8:59 AM, ESTIMATE ~10:00 AM"
+        },
+        {
+          "name": "The header shows \"○ Live traffic down · last update 7:42 AM\"",
+          "pass": true,
+          "detail": "Live traffic down · last update 7:42 AM"
+        },
+        {
+          "name": "Each drive is tagged \"usual traffic\"",
+          "pass": true,
+          "detail": "12 min driveusual traffic · +3 min on Capitol Avenue"
+        },
+        {
+          "name": "Arrival times are still shown, from the usual-traffic estimate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Live times come back on their own when the service does",
+          "pass": true,
+          "detail": "Live traffic · updated 7:52 AM"
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "With no key saved, the header says \"Usual traffic (no live key)\" and the same banner explains",
+          "pass": true,
+          "detail": "Live traffic isn't available Times below are estimates from usual traffic for a Thursday. Add a live traffic key in Settings to get live times."
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-live-traffic-down.png",
+          "caption": "Live traffic down: a clear message, every time marked ESTIMATE, and the header shows the last update."
+        },
+        {
+          "file": "AC3-no-live-key.png",
+          "caption": "No key saved: the same honest message, with where to add a key."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
