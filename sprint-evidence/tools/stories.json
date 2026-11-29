@@ -155,5 +155,41 @@
         "how": "Distance, walking time and the number of doors show as soon as the walk is built. \"Door order\" lists the streets in walking order with their door numbers and ranges (\"Doors 1–12\"), the walk between them, and the steep notes."
       }
     }
+  },
+  "SCRUM-40": {
+    "title": "Manager set a route/territory for the day",
+    "story": "As a manager, I want to split the service area into balanced territories for the day so that no tech's day runs much longer than another's.",
+    "mockup": "docs/mockups/SCRUM-40.png",
+    "note": "SCRUM-40 has no acceptance criteria in Jira yet. These are the SCRUM-48 rules it was built to.",
+    "criteria": {
+      "AC1": {
+        "text": "The service area is split into territories made of whole streets, one territory per tech per day.",
+        "how": "The Territories screen takes the day's jobs (from the stop list or a CSV file) and splits them between the techs: each town goes to the nearest tech's area, then streets move from the longest day to a shorter one while that brings the days closer. A street always goes to one tech as a whole."
+      },
+      "AC2": {
+        "text": "Each territory shows its tech and total work time (jobs plus driving).",
+        "how": "Each territory is shaded on the map and labelled with its tech, towns and work time. A bar per tech shows the same time: the minutes on site at the jobs plus the driving from the shop, through the jobs in the best order found, and back."
+      },
+      "AC3": {
+        "text": "No tech's day is more than 30 minutes longer than another's; if it is, the manager is warned.",
+        "how": "The gap between the longest and the shortest day is checked against a 30-minute limit. Over the limit, an amber banner says \"Not balanced\" with the gap and who is over, and the longest bar turns red."
+      },
+      "AC4": {
+        "text": "The manager can move a street to another territory, and the balance updates right away.",
+        "how": "\"Move a street\" (or a tap on one of its stops on the map) picks the street and the tech to give it to. The bars show the balance after the move before anything changes. \"Move street\" applies it and every bar, the banner and the map update at once."
+      },
+      "AC5": {
+        "text": "A street on its trash or recycling day is flagged, including holiday shifts.",
+        "how": "Pickup days are entered by a manager from each town's own schedule (none are built in, and none are guessed). A street with an entry is flagged \"Pickup day\" on its pickup weekday. A holiday shift moves the flag to the new date for that week."
+      },
+      "AC6": {
+        "text": "Town data shows its source and last-checked date.",
+        "how": "Street details show where the pickup schedule came from, with a link, and the date it was last checked. An entry can't be saved without a source."
+      },
+      "AC7": {
+        "text": "Techs see only their own territory and can't edit it.",
+        "how": "In Tech view the screen is \"My territory\": only that tech's streets, stops and work time, with no way to move a street, change techs or edit pickup data."
+      }
+    }
   }
 }

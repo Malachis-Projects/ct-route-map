@@ -328,6 +328,8 @@ def story_pdf(sid):
     c.drawString(M, y, f'StreetDay · Connecticut Route Map  ·  tested {run.strftime("%B %-d, %Y at %-I:%M %p")} ET  ·  automated with Playwright and headless Chromium')
     y -= 24
     box_w = PW - 2 * M
+    if meta.get('note'):
+        y -= para(c, meta['note'], style(10, MUTED, lead=1.4), M, y + 6, box_w) + 4
     if meta.get('story'):
         h = Paragraph(f'“{meta["story"]}”', style(14, INK, lead=1.4)).wrap(box_w - 40, 500)[1]
         c.setFillColor(HexColor('#f4f4f2')); c.setStrokeColor(HexColor(LINE)); c.roundRect(M, y - h - 42, box_w, h + 42, 10, stroke=1, fill=1)
@@ -358,7 +360,8 @@ def story_pdf(sid):
     y -= para(c, notes, style(9.4, INK, lead=1.42), M, y, PW - 2 * M) + 6
     svc = ('<b>Services.</b> ' + (f'Stubbed with fixed answers in this run: {", ".join(SERVICE[k] for k in SERVICE if k in stubbed)}. ' if stubbed else '')
            + (f'Live: {", ".join(live)}. ' if live else 'Nothing was live apart from the page itself, Leaflet and the fonts. ')
-           + 'Live traffic is always a stub here, because no TomTom key is stored with the project. Where a story needs a particular forecast, the weather is a stub too.')
+           + 'Live traffic is always a stub here, because no TomTom key is stored with the project. Where a story needs a particular forecast, the weather is a stub too.'
+           + (' ' + res['note'] if res.get('note') else ''))
     para(c, svc, style(9.4, INK, lead=1.42), M, y, PW - 2 * M)
     footer(c, 1, sid); c.showPage()
 

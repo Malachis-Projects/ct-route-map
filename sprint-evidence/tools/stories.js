@@ -704,7 +704,7 @@ groups['SCRUM-38'] = async browser => {
 
   // ---- AC1
   const modes = await page.locator('#modes button').allInnerTexts();
-  t.check('AC1', 'The header has a switch: "Drive route" / "Canvass (walk)"', modes.join(' / ') === 'Drive route / Canvass (walk)' && await page.locator('#modes').isVisible(), modes.join(' / '));
+  t.check('AC1', 'The header has a switch with "Drive route" and "Canvass (walk)"', modes.slice(0, 2).join(' / ') === 'Drive route / Canvass (walk)' && await page.locator('#modes').isVisible(), modes.join(' / '));
   await paste(page, [SHOP, STOPS[0]]);                                     // a drive route first, to see that it is left alone
   await page.locator('#modes [data-mode=canvass]').tap();
   t.check('AC1', 'Canvass mode opens on "Choose your area", with its own empty list', await page.textContent('#hdTitle') === 'Choose your area' && await page.evaluate(() => points.length === 0 && canvass()) && await text(page, '#hdWho') === 'Sam O. · Canvasser');
@@ -851,6 +851,179 @@ groups['SCRUM-38'] = async browser => {
     await b.context.close();
   }
   return t.finish({ stubbed: [...a.stubbed], note: live ? 'The criterion checks use a made-up hill (stubbed walking router and elevation) so that both cases always occur. The "real streets" checks and screenshots use the live walking router and live elevation.' : 'Stubbed run: the walking router and the elevation are stubs with a made-up hill.' });
+};
+
+// =====================================================================================================================
+const { JOBS, jobsCsv } = require('./territory-fixture');
+groups['SCRUM-40'] = async browser => {
+  const t = recorder('SCRUM-40');
+  const ctx = await open(browser, {});
+  const { page, world, errors, stubbed, setNow, context } = ctx;
+  const state = () => page.evaluate(() => { const b = terr.jobs.length ? balance() : null; return { techs: terr.techs.map(x => x.name), jobs: terr.jobs.length, gap: b && b.gap, hi: b && b.hi.tech.name, lo: b && b.lo.tech.name,
+    rows: b && b.rows.map(r => ({ name: r.tech.name, n: r.n, mins: r.mins, drive: r.drive, work: r.work, text: fmtHM(r.work) })),
+    streets: terrStreets().map(s => ({ key: s.key, street: s.street, town: s.town, n: s.jobs.length, tech: (techOf(s.tech) || {}).name, mins: s.jobs.reduce((a, j) => a + j.mins, 0) })), whole: terr.jobs.every(j => !!terr.assign[j.street + '|' + j.town]) }; });
+  const bars = () => page.evaluate(() => [...document.querySelectorAll('#workCard .tbar')].map(b => ({ name: b.querySelector('span').textContent, text: b.querySelector('i').textContent, over: b.querySelector('i').classList.contains('over') })));
+  const sheet = () => text(page, '#terrSheet .modal-card');
+  const openStreetRow = name => page.locator('#streetList .sbtn').filter({ hasText: name }).first().tap();
+
+  // ---- into manager view and the Territories screen
+  await page.evaluate(() => setRole('manager'));
+  await page.locator('#modes [data-mode=terr]').tap();
+  t.check('AC1', 'Managers have a Territories screen, with a list of techs', await page.textContent('#hdTitle') === 'Territories' && await page.textContent('#hdCount') === '3 techs' && await text(page, '#hdWho') === 'Manager view' && await page.locator('#techList .tname').count() === 3);
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), (async () => { await toList(page); await page.locator('#jobsImport').tap(); })()]);
+  await fc.setFiles({ name: 'thursday-jobs.csv', mimeType: 'text/csv', buffer: Buffer.from(jobsCsv()) });
+  await page.waitForFunction(n => terr.jobs.length === n && !terrBusy && !!terrM, JOBS.length, { timeout: 120000 });
+  let s = await state();
+
+  // ---- AC1
+  t.check('AC1', 'The day\'s jobs come in from a file (or the stop list) and are split between the techs at once', s.jobs === 39 && s.whole && s.rows.every(r => r.n > 0), s.rows.map(r => `${r.name} ${r.n} stops`).join(', '));
+  const byStreet = await page.evaluate(() => { const m = {}; terr.jobs.forEach(j => { const k = j.street + '|' + j.town; (m[k] = m[k] || new Set()).add(terr.assign[k]); }); return Object.values(m).every(x => x.size === 1); });
+  t.check('AC1', 'Territories are made of whole streets: every stop on a street has the same tech', byStreet && s.streets.length === 21, `${s.streets.length} streets, ${s.streets.filter(x => x.n > 1).length} of them with more than one stop`);
+  t.check('AC1', 'There is one territory per tech', new Set(s.streets.map(x => x.tech)).size === 3 && s.techs.join(', ') === 'Sam O., Priya K., Marcus L.', s.techs.join(', '));
+  const towns1 = {}; s.streets.forEach(x => { (towns1[x.town] = towns1[x.town] || new Set()).add(x.tech); });
+  t.check('AC1', 'The first split keeps towns together where the balance allows', Object.values(towns1).filter(x => x.size === 1).length >= 6, Object.entries(towns1).map(([k, v]) => `${k}: ${[...v].join(' + ')}`).join('; '));
+  await top(page);
+  const listed = await page.locator('#streetList .sbtn').allInnerTexts();
+  t.check('AC1', 'The street list shows every street with its town, stops and tech', listed.length === 21 && listed.every(x => /\n.+ · \d+ stops? · (Sam O\.|Priya K\.|Marcus L\.)/.test(x)), listed[0].replace(/\s+/g, ' '));
+  await toMap(page); await tiles(page);
+  const mapState = await page.evaluate(() => ({ fills: [...new Set(Object.values(layersByName).map(l => l.options.fillColor).filter(c => /^#[DE]/.test(c)))], dots: document.querySelectorAll('.tjob').length, labels: [...document.querySelectorAll('.tlabel')].map(l => l.innerText.replace(/\s+/g, ' ').trim()) }));
+  t.check('AC1', 'On the map each territory is shaded in its own muted colour, with a dot for every job', mapState.fills.length === 3 && mapState.fills.every(c => ['#DCE3EA', '#EFE5CF', '#DFE8D9'].includes(c)) && mapState.dots === 39, mapState.fills.join(' / '));
+  await t.shot(page, 'AC1', 'territories-on-the-map', 'Three territories shaded on the map, each labelled with its tech, towns and work time.');
+
+  // ---- AC2
+  t.check('AC2', 'Each territory is labelled on the map with its tech and total work time', mapState.labels.length === 3 && s.rows.every(r => mapState.labels.some(l => l.startsWith(r.name) && l.endsWith('· ' + r.text))), mapState.labels.join(' | '));
+  await toList(page); await top(page);
+  let b = await bars();
+  t.check('AC2', 'A bar per tech shows the same work time', b.length === 3 && b.every((x, i) => x.name === s.rows[i].name && x.text === s.rows[i].text), b.map(x => `${x.name} ${x.text}`).join(', '));
+  t.check('AC2', 'Work time is the jobs\' time on site plus the driving', s.rows.every(r => Math.abs(r.work - (r.mins * 60 + r.drive)) < 1 && r.drive > 300), s.rows.map(r => `${r.name}: ${Math.round(r.mins / 6) / 10} h on jobs + ${Math.round(r.drive / 60)} min driving`).join('; '));
+  const drv = await page.evaluate(() => { const tech = terr.techs[0], idx = [0, ...terr.jobs.map((j, i) => (terr.assign[jobKey(j)] === tech.id ? i + 1 : 0)).filter(Boolean)], M = idx.map(a => idx.map(b => terrM[a][b])); return { best: tourCost(solveOrder(M, true), M, true), listed: tourCost(idx.map((_, i) => i), M, true), got: techWork(tech.id).drive }; });
+  t.check('AC2', 'The driving is from the shop, through the tech\'s jobs in the best order found, and back', Math.abs(drv.got - drv.best) < 1 && drv.best <= drv.listed + 1, `${Math.round(drv.best / 60)} min in the best order (${Math.round(drv.listed / 60)} min in file order)`);
+  t.check('AC2', 'The card says what the time is made of, and counts each tech\'s stops against the 15-stop day', /Work time per tech\s*jobs \+ driving/.test(await text(page, '#workCard')) && new RegExp(`Each tech: up to 15 stops · Sam ${s.rows[0].n} · Priya ${s.rows[1].n} · Marcus ${s.rows[2].n}`).test(await text(page, '#workCard')));
+  await t.shot(page, 'AC2', 'work-time-per-tech', 'Work time per tech (jobs + driving), the balance banner and the street list.');
+
+  // ---- AC3
+  const ban = () => text(page, '#balBanner');
+  t.check('AC3', 'The limit is 30 minutes', await page.evaluate(() => BALANCE_MIN) === 30);
+  t.check('AC3', 'After the first split no day is more than 30 minutes longer than another, and the screen says so', s.gap <= 30 && (await ban()) === `✓ Balanced · ${s.gap} min gap No tech's day is more than 30 min longer than another's.`, await ban());
+  // push it out of balance: give the longest day one more street, the biggest one the shortest day has
+  const big = s.streets.filter(x => x.tech === s.lo).sort((a, c) => c.mins - a.mins)[0];
+  await page.evaluate(() => { document.querySelector('aside').scrollTop = 0; });
+
+  // ---- AC4 (the move itself), which also sets up the AC3 warning
+  await page.locator('#mainBtn').tap();
+  let sh = await sheet();
+  t.check('AC4', '"Move a street" lists the streets to pick from', sh.startsWith('‹ Move a street Pick the street to move.') && await page.locator('#terrSheet .sbtn').count() === 21);
+  await page.locator('#terrSheet .sbtn').filter({ hasText: big.street }).filter({ hasText: big.town }).first().tap();
+  await page.locator(`#terrSheet .tseg button`, { hasText: s.hi }).tap();
+  const want = await page.evaluate(([key, to]) => { const b = balance({ ...terr.assign, [key]: terr.techs.find(x => x.name === to).id }); return { gap: b.gap, rows: b.rows.map(r => fmtHM(r.work)), hi: b.hi.tech.name, lo: b.lo.tech.name }; }, [big.key, s.hi]);
+  sh = await sheet();
+  const prev = await page.evaluate(() => [...document.querySelectorAll('#moveCard .tbar i')].map(i => i.textContent));
+  t.check('AC4', 'Picking a street and a tech asks "Move … to …?" and says where the street is', sh.includes(`Move ${big.street} to ${s.hi}?`) && sh.includes(`${big.town} · ${big.n} stop${big.n > 1 ? 's' : ''} · from ${s.lo}`), `Move ${big.street} to ${s.hi}?`);
+  t.check('AC4', 'The bars show the balance after the move, before anything changes', /Balance after the move/.test(sh) && prev.join() === want.rows.join() && (await state()).streets.find(x => x.key === big.key).tech === s.lo, prev.join(' · '));
+  t.check('AC4', 'It says the biggest gap after the move and whether that is within the limit', sh.includes(`Biggest gap: ${want.gap} min ${want.gap <= 30 ? '✓ within the 30-min limit' : '· over the 30-min limit'}`), `Biggest gap: ${want.gap} min`);
+  await t.shot(page, 'AC4', 'move-a-street', 'Move a street: the street, the tech it goes to, and the balance after the move.');
+  await page.locator('#moveCancel').tap();
+  t.check('AC4', 'Cancel leaves the territories as they were', (await state()).streets.find(x => x.key === big.key).tech === s.lo && await page.locator('#terrSheet').isHidden());
+  await page.locator('#mainBtn').tap();
+  await page.locator('#terrSheet .sbtn').filter({ hasText: big.street }).filter({ hasText: big.town }).first().tap();
+  await page.locator(`#terrSheet .tseg button`, { hasText: s.hi }).tap();
+  await setNow(at('11:02'));
+  await page.locator('#moveGo').tap();
+  let s2 = await state(); b = await bars();
+  t.check('AC4', '"Move street" moves the whole street to the other tech', s2.streets.find(x => x.key === big.key).tech === s.hi && await page.evaluate(k => terr.jobs.filter(j => jobKey(j) === k).every(j => terr.assign[k] === terr.assign[jobKey(j)]), big.key));
+  t.check('AC4', 'The bars update right away, with no reload', b.map(x => x.text).join() === want.rows.join() && s2.gap === want.gap, b.map(x => `${x.name} ${x.text}`).join(', '));
+  // ---- AC3 (the warning)
+  const warn = await ban();
+  t.check('AC3', 'When one day is more than 30 minutes longer than another, the manager is warned', s2.gap > 30 && warn === `Not balanced · ${s2.gap} min gap ${s2.hi}'s day is ${s2.gap} min longer than ${s2.lo}'s. The limit is 30 min. Move a street to balance.`, warn);
+  t.check('AC3', 'The warning uses the warning colours and the longest day\'s bar turns red', await page.evaluate(() => getComputedStyle($('balBanner')).backgroundColor) === 'rgb(252, 236, 192)' && b.filter(x => x.over).length === 1 && b.find(x => x.over).name === s2.hi && await page.evaluate(() => getComputedStyle(document.querySelector('.tbar i.over')).backgroundColor) === 'rgb(192, 57, 43)');
+  await top(page);
+  await t.shot(page, 'AC3', 'not-balanced-warning', 'Out of balance: the amber warning with the gap, and the longest day in red.');
+  // the street's details show the move
+  await openStreetRow(big.street);
+  sh = await sheet();
+  t.check('AC4', 'The street\'s details show its new territory and when it was moved', sh.includes(`Territory ${s.hi} (moved 11:02 AM)`), sh.match(/Territory .*?\)/) && sh.match(/Territory .*?\)/)[0]);
+  await page.locator('#stDone').tap();
+  // a tap on a stop on the map starts the same move
+  await toMap(page);
+  await page.evaluate(k => { let hit; terrLayer.eachLayer(m => { if (!hit && m.options.title && m.options.title.startsWith(k.split('|')[0] + ',')) hit = m; }); hit.fire('click'); }, big.key);
+  sh = await sheet();
+  t.check('AC4', 'Tapping one of a street\'s stops on the map starts a move for that street', sh.includes(`Move ${big.street} to `) && sh.includes(`from ${s.hi}`));
+  await page.locator(`#terrSheet .tseg button`, { hasText: s.lo }).tap();
+  await page.locator('#moveGo').tap();
+  const s3 = await state();
+  t.check('AC4', 'Moving it back brings the days back into balance, and the map labels follow', s3.gap === s.gap && (await page.evaluate(() => [...document.querySelectorAll('.tlabel')].map(l => l.innerText.replace(/\s+/g, ' ').trim()))).every((l, i) => l.endsWith('· ' + s3.rows.find(r => l.startsWith(r.name)).text)));
+  await toList(page);
+  t.check('AC3', 'Back in balance, the warning is gone', (await ban()).startsWith(`✓ Balanced · ${s3.gap} min gap`) && (await bars()).every(x => !x.over));
+
+  // ---- AC5 and AC6: pickup days
+  const weth = s3.streets.filter(x => x.town === 'Wethersfield'), other = s3.streets.find(x => x.town !== 'Wethersfield');
+  t.check('AC5', 'No pickup days are built in: the data file ships empty and nothing is flagged', await page.evaluate(() => window.PICKUP_DAYS.length === 0 && allPickup().length === 0) && await page.locator('#streetList .tag').count() === 0);
+  await openStreetRow(weth[0].street);
+  sh = await sheet();
+  t.check('AC5', 'A street with no entry says so and is never flagged', sh.includes('Trash & recycling day not entered') && sh.includes('No pickup data has been entered for this street or its town, so it is never flagged.') && await page.locator('#pickupFlag').count() === 0);
+  await page.locator('#stPickup').tap();
+  await page.selectOption('#pkTown', 'Wethersfield'); await page.fill('#pkStreet', 'all'); await page.selectOption('#pkDay', 'Thursday');
+  await page.fill('#pkHoliday', 'Thanksgiving week: one day later (demo rule)'); await page.fill('#pkFrom', '2026-11-26'); await page.fill('#pkTo', '2026-11-27');
+  await page.fill('#pkSource', ''); await page.locator('#pkSave').tap();
+  t.check('AC6', 'A pickup entry can\'t be saved without saying where the schedule comes from', await page.textContent('#pkErr') === 'Say where this schedule comes from.' && await page.evaluate(() => allPickup().length === 0));
+  await page.fill('#pkSource', 'Demo entry for testing (not the real schedule)'); await page.fill('#pkUrl', 'https://example.com/pickup-days'); await page.fill('#pkChecked', '2026-11-10');
+  await t.shot(page, 'AC5', 'pickup-data-form', 'A manager enters a pickup day by hand (demo data here), with its source and last-checked date.');
+  await page.locator('#pkSave').tap();
+  sh = await sheet();
+  t.check('AC5', 'After a manager enters the town\'s pickup day, the street shows it', sh.includes('Trash & recycling day Thursday') && sh.includes('Holiday shift Thanksgiving week: one day later (demo rule)'));
+  t.check('AC5', 'On its pickup day (today is a Thursday) the street is flagged: "Pickup day today"', (await text(page, '#pickupFlag')) === 'Pickup day today Trucks and bins can block driveways. Allow extra time on this street.', await text(page, '#pickupFlag'));
+  // ---- AC6
+  const src = await page.evaluate(() => { const a = document.querySelector('#sourceCard a'); return { text: a && a.textContent, href: a && a.getAttribute('href'), card: $('sourceCard').innerText.replace(/\s+/g, ' ') }; });
+  t.check('AC6', 'Street details show the data source, with a link to it', src.text === 'Demo entry for testing (not the real schedule)' && src.href === 'https://example.com/pickup-days', src.text);
+  t.check('AC6', 'They show the date the data was last checked', src.card.includes('Last checked Nov 10, 2026'), src.card.match(/Last checked .*/)[0]);
+  t.check('AC6', 'They say what is public and what stays private', sh.includes('Town data is public. Customer names and addresses stay private.'));
+  await t.shot(page, 'AC5', 'street-details-pickup-day', 'Street details: town, territory, stops today, pickup day, holiday shift, the pickup-day flag, and the data source with its last-checked date.');
+  await page.locator('#stDone').tap();
+  await top(page);
+  const flags = await page.evaluate(() => [...document.querySelectorAll('#streetList .sbtn')].filter(x => x.querySelector('.tag')).map(x => x.querySelector('small').textContent.split(' · ')[0]));
+  t.check('AC5', 'In the street list, every Wethersfield street is flagged and no other town\'s is', flags.length === weth.length && flags.every(x => x === 'Wethersfield'), `${flags.length} flagged`);
+  t.check('AC6', 'The pickup list shows each entry\'s day and last-checked date', /Wethersfield · all streets\s*Thursday · Thanksgiving week: one day later \(demo rule\) · checked 2026-11-10/.test(await text(page, '#pickupSec')));
+  await page.evaluate(() => { $('pickupSec').scrollIntoView({ block: 'center' }); });
+  await t.shot(page, 'AC6', 'pickup-entries-with-source-dates', 'The pickup entries a manager has made, each with its day and last-checked date.');
+  // holiday shift
+  await setDepart(page, '08:00', '2026-11-13');
+  t.check('AC5', 'On another weekday (Friday) the street is not flagged', await page.locator('#streetList .tag').count() === 0);
+  await setDepart(page, '08:00', '2026-11-26');
+  await openStreetRow(weth[0].street);
+  t.check('AC5', 'Holiday shift: on Thanksgiving Thursday the pickup has moved, so the street is not flagged and says where it went', (await text(page, '#pickupFlag')) === "No pickup today The holiday moves this week's pickup to Fri, Nov 27." && await page.evaluate(() => document.querySelectorAll('#streetList .tag').length) === 0, await text(page, '#pickupFlag'));
+  await page.locator('#stDone').tap();
+  await setDepart(page, '08:00', '2026-11-27');
+  await openStreetRow(weth[0].street);
+  t.check('AC5', 'Holiday shift: on the Friday it moved to, the street is flagged', (await text(page, '#pickupFlag')) === 'Pickup day today Trucks and bins can block driveways. Allow extra time on this street. (Moved to today for the holiday.)' && await page.evaluate(n => document.querySelectorAll('#streetList .tag').length === n, weth.length), await text(page, '#pickupFlag'));
+  await t.shot(page, 'AC5', 'holiday-shift', 'The Friday after Thanksgiving: flagged, because the holiday moved the pickup to that day.');
+  await page.locator('#stDone').tap();
+  await setDepart(page, '08:00');
+
+  // ---- AC7: Tech view
+  const mine = s3.streets.filter(x => x.tech === 'Sam O.');
+  await page.evaluate(() => setRole('tech'));
+  await top(page);
+  const tv = await page.evaluate(() => ({ title: $('hdTitle').textContent, who: $('hdWho').textContent, rows: [...document.querySelectorAll('#streetList .sbtn')].map(x => x.querySelector('span').childNodes[0].textContent), bar: $('abRow').hidden, note: $('viewOnlyNote').textContent,
+    manage: document.querySelectorAll('#techList, #jobsSec, #pickupSec, #balBanner').length, card: $('workCard').innerText.replace(/\s+/g, ' '), dots: document.querySelectorAll('.tjob').length, labels: [...document.querySelectorAll('.tlabel b')].map(x => x.textContent) }));
+  t.check('AC7', 'In Tech view the screen is "My territory"', tv.title === 'My territory' && tv.who === 'Sam O. · Tech view');
+  t.check('AC7', 'A tech sees only their own streets', tv.rows.length === mine.length && tv.rows.every(x => mine.some(m => m.street === x)), `${tv.rows.length} of 21 streets`);
+  t.check('AC7', 'On the map only their own territory and stops show', tv.dots === mine.reduce((a, x) => a + x.n, 0) && tv.labels.join() === 'Sam O.', `${tv.dots} of 39 stops`);
+  t.check('AC7', 'They see their own stops and work time, not the other techs\'', tv.card.startsWith('Sam O.') && /Stops \d+ On the jobs .* Work time /.test(tv.card) && !/Priya|Marcus/.test(await text(page, 'aside')));
+  t.check('AC7', 'There is nothing to edit: no Move a street, no tech list, no jobs or pickup forms', tv.bar && tv.manage === 0 && tv.note === 'This is your territory for the day. Only managers can change territories.');
+  const tryIt = await page.evaluate(() => { const before = JSON.stringify(terr.assign); openMove(); const a = $('terrSheet').hidden; openMove(terrStreets()[0].key); const b = $('terrSheet').hidden; openPickupForm(); const c = $('terrSheet').hidden; return a && b && c && JSON.stringify(terr.assign) === before; });
+  t.check('AC7', 'Move a street and the pickup form do nothing for a tech', tryIt);
+  await openStreetRow(mine[0].street);
+  t.check('AC7', 'A tech can open a street\'s details, with no Update or Move buttons', (await sheet()).includes('Stops today') && await page.locator('#stPickup, #stMove').count() === 0);
+  await page.locator('#stDone').tap();
+  await t.shot(page, 'AC7', 'tech-view-my-territory', 'Tech view: only Sam O.\'s own streets and work time, and nothing to edit.');
+  await toMap(page); await tiles(page);
+  await t.shot(page, 'AC7', 'tech-view-map', 'Tech view on the map: only that tech\'s territory is shaded.');
+  await page.evaluate(() => { $('driver').value = 'Dana R.'; $('driver').oninput(); });
+  await toList(page);
+  t.check('AC7', 'Someone with no territory today sees none', /There is no territory under the name Dana R\. today/.test(await text(page, '#summary')) && await page.locator('#streetList .sbtn').count() === 0 && await page.evaluate(() => document.querySelectorAll('.tjob').length) === 0);
+  t.check('AC7', 'No script errors', errors.length === 0, errors.join('; '));
+  await context.close();
+  return t.finish({ stubbed: [...stubbed] });
 };
 
 module.exports = { groups, SHOP, STOPS, MORE, csv, importCsv, saveKey, text, simOf, hillWorld };
