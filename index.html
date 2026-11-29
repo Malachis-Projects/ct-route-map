@@ -29,6 +29,7 @@
   #hdr { grid-column: 1; grid-row: 1; background: var(--card); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 13px 16px 12px; }
   .hd-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--m1); }
   .hd-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hd-meta #hdTraffic { flex: none; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-right: 6px; }
   .dot.hollow { background: none; border: 1.5px solid var(--m1); }
   .hd-title { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
@@ -142,13 +143,38 @@
   .tag.heavy { background: var(--heavy); color: #fff; }
   .tag.locked, .tag.gone { background: #dededa; color: #444; }
   .tag.err { background: var(--err-bg); color: var(--err-ink); box-shadow: inset 0 0 0 1px var(--err-line); }
+  .tag.usual, .tag.found { background: #fff; color: #333; box-shadow: inset 0 0 0 1px var(--edge); }
+  .tag.nf { background: var(--err-bg); color: var(--err); box-shadow: inset 0 0 0 1px var(--err-line); }
+  /* A stop whose address could not be found */
+  .pt.nf .num { background: var(--err); }
+  .pt.nf .addr { color: var(--err); }
+  .pt.nf.sel { border-color: var(--ink); }
+  .fix { grid-column: 1 / -1; margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--done); cursor: default; }
+  .fix label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+  .fix .fixin { border-color: var(--err); }
+  .fix .fixin:focus { outline-color: var(--err); }
+  .fixerr { margin: 8px 0 0; color: var(--err); font-weight: 600; font-size: 13px; }
+  .fixrow { display: flex; gap: 8px; margin-top: 10px; }
+  .fixrow button { height: 42px; border-radius: 9px; font-weight: 600; padding: 0 16px; }
+  .fixrow .savefix { flex: 1; }
+  .tried { margin: 10px 0 0; font-size: 12px; color: var(--m1); }
+  .imp { margin: 0 0 10px; font-size: 12.5px; color: var(--m1); }
+  .fixnote { text-align: center; margin: 12px 0 -4px; }
+  .h2acts { display: flex; gap: 12px; }
+  .ic { vertical-align: -2px; margin-right: 5px; }
+  .wxb { display: grid; gap: 9px; }
+  .wxb .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wxb .pair span { background: rgba(255, 255, 255, .6); border-radius: 8px; padding: 6px 8px; text-align: center; font-size: 12.5px; }
   .leg { margin-left: 26px; border-left: 2px solid var(--conn); padding: 7px 0 7px 14px; min-height: 12px; font-size: 12.5px; color: var(--m2); display: flex; align-items: center; gap: 8px; }
   .endcard .nm { font-weight: 600; font-size: 15px; }
   /* Move / skip / remove controls: shown while editing */
   .pt .tools { display: none; grid-column: 1 / -1; align-items: center; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--done); }
-  body.editing .pt .tools { display: flex; }
+  body.editing .pt .tools { display: flex; flex-wrap: wrap; }
   .pt.off .tools { border-top-color: #dadad6; }
   .tools .keepl { display: flex; align-items: center; gap: 7px; font-size: 13px; flex: 1; cursor: pointer; }
+  .tools .minl { flex: 1 0 100%; order: 9; display: flex; align-items: center; gap: 7px; font-size: 13px; margin-top: 4px; }
+  .tools .minl input { width: 72px; padding: 6px 8px; }
+  .tools .minl span { color: var(--m3); font-size: 12px; }
   .tools button { padding: 0; min-width: 34px; height: 30px; font-size: 11px; line-height: 1; }
   .tools .rm { padding: 0 10px; font-size: 12.5px; }
   .tools button:disabled { opacity: .3; }
@@ -237,6 +263,7 @@
   @media (max-width: 720px) {
     body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
     #hdr { grid-row: 1; border-right: 0; }
+    .hd-meta { font-size: 11.5px; gap: 8px; }
     #settingsBtn { display: grid; }
     #viewBar { position: static; transform: none; grid-column: 1; grid-row: 2; margin: 12px 14px; padding: 3px; border: 0; border-radius: 10px; background: #e9e9e6; box-shadow: none; }
     #viewBar button { flex: 1; border-radius: 8px; min-height: 40px; font-size: 15px; }
@@ -268,7 +295,7 @@
 <body>
 <header id="hdr">
   <div class="hd-in">
-    <div class="hd-meta"><span id="hdWho"></span><span id="hdTraffic" title="Drive times use a usual-traffic pattern for the day and hour. There is no live traffic feed yet."><i class="dot hollow"></i>Usual traffic · not live</span></div>
+    <div class="hd-meta"><span id="hdWho"></span><span id="hdTraffic"></span></div>
     <div class="hd-title">
       <h1 id="hdTitle">Today's route</h1>
       <span id="hdCount"></span>
@@ -296,7 +323,8 @@
   <div class="sheet" id="addSheet">
     <div class="sheet-head"><button class="back" data-close aria-label="Back">‹</button><b>Add a stop</b><button class="done" data-close>Done</button></div>
     <section class="box">
-      <h2>Add a stop <button class="link" id="bulkToggle">Paste a list</button></h2>
+      <h2>Add a stop <span class="h2acts"><button class="link" id="importBtn" title="A CSV file with the columns name, address, minutes on site">Import a file</button><button class="link" id="bulkToggle">Paste a list</button></span></h2>
+      <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden>
       <label class="f" id="custWrap">Customer
         <input type="text" id="custName" placeholder="e.g. Alvarez residence" autocomplete="off">
       </label>
@@ -310,11 +338,15 @@
         <textarea id="bulkText" placeholder="One stop per line. Add a customer name before a | bar:&#10;Alvarez residence | 165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
         <div class="row" style="margin-top:6px"><span class="hint" id="bulkMsg" style="margin:0;align-self:center"></span><button class="primary" id="bulkGo">Add all</button></div>
       </div>
+      <label class="f" style="margin-top:8px">Time on site
+        <select id="addMins"><option value="">Default</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 hours</option></select>
+      </label>
+      <p class="hint" id="addMsg" role="status" hidden></p>
       <div class="seg" style="margin-top:12px">
         <button id="modeTown" aria-pressed="true">Click selects towns</button>
         <button id="modePoint" aria-pressed="false">Click drops a stop</button>
       </div>
-      <p class="hint">The first stop in the list is the start. Routes begin there.</p>
+      <p class="hint">The first stop in the list is the start. Routes begin there. A day holds up to 15 stops. To import, use a CSV file with the columns name, address, minutes on site (minutes is optional).</p>
     </section>
   </div>
 
@@ -330,7 +362,7 @@
       <label class="f">Driver name <input type="text" id="driver" placeholder="Sam O." autocomplete="off" maxlength="40"></label>
       <label class="f" style="margin-top:8px">Leaving at <input type="datetime-local" id="depart" step="900"></label>
       <div class="grid3" style="margin-top:8px">
-        <label class="f">Min per stop <input type="number" id="dwell" min="0" max="480" step="5" value="30"></label>
+        <label class="f">Min on site <input type="number" id="dwell" min="0" max="480" step="5" value="45"></label>
         <label class="f">Car MPG <input type="number" id="mpg" min="5" max="150" step="1" value="25"></label>
         <label class="f">Gas $/gal <input type="number" id="gas" min="0" step="0.05" value="3.20"></label>
       </div>
@@ -339,6 +371,11 @@
       </label>
       <label class="check"><input type="checkbox" id="mainRoads"> Stick to main roads (avoid back roads)</label>
       <label class="check"><input type="checkbox" id="roundTrip" checked> Return to the start at the end</label>
+      <label class="f" style="margin-top:10px">Live traffic key (optional)
+        <input type="text" id="trafficKey" placeholder="TomTom key" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="hint" style="margin-top:4px">With a TomTom key, drive times use live traffic. Without one they are estimates from usual traffic. The key stays in this browser.</p>
+      <p class="hint fixnote" id="fixNote" hidden></p>
       <div class="row" style="margin-top:12px">
         <button id="optBtn" class="primary" style="flex:1">Optimize route</button>
         <button id="drawBtn" title="Route in the order listed, without reordering">As listed</button>
@@ -394,8 +431,8 @@ const store = {
 const phoneMQ = matchMedia('(max-width: 720px)');
 const HOUSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/></svg>';
 let userMoved = false;
-let plan = null;      // last built route: { legs:[{dur,dist}], latlngs, climbM, order saved, ... }
-let weather = null;   // hourly forecast per active stop
+let plan = null;      // the route now drawn: { stops, loop, legs: [{ dur, dist, road, from, to }], latlngs, dist, traffic, ... }
+let weather = null;   // stop -> its hourly forecast (a Map), once it has loaded
 let view = null;      // 'both' | 'map' | 'list' (the Map / List switch)
 let pendingFit = null; // a zoom-to-fit asked for while the map was hidden; done when it shows again
 
@@ -511,20 +548,36 @@ function townAt(lat, lng) {
 
 // ---------- Stops ----------
 // The first stop in the list is the start (the shop): a house on the map, not a numbered stop.
-let points = store.get('ct-stops', []).map(p => ({ on: true, name: '', ...p }));
+const MAX_STOPS = 15;        // stops in one day, not counting the start (backlog story SCRUM-74 may raise it to 25)
+const FULL_MSG = `A day holds up to ${MAX_STOPS} stops.`;
+let lookupGap = 500;         // pause between lookups when a list is checked, to go easy on the free address service
+const newId = () => Math.random().toString(36).slice(2, 9);
+// Saved stops from older versions load with defaults for the newer fields.
+let points = store.get('ct-stops', []).map(p => ({ on: true, name: '', ...p, id: p.id || newId() }));
 const active = () => points.filter(p => p.on);
+const located = p => p.check !== 'notfound';                      // has a place on the map (its address was found)
+const flagged = () => points.filter(p => p.on && !located(p));    // addresses to fix before the route can be built
+const roomFor = (n = 1) => active().length + n <= MAX_STOPS + 1;  // + 1: the start is not counted as a stop
+const canRoute = () => active().length >= 2 && !flagged().length;
 const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 const fmtHM = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };   // 2h 05m
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 const stopName = p => p.name || p.label.split(',')[0];
 const fullAddr = p => p.label + (p.town && !p.label.includes(p.town) ? `, ${p.town}` : '');
-const dwellMin = () => Math.max(0, +$('dwell').value || 0);
+const dwellMin = () => Math.max(0, +$('dwell').value || 0);       // the default time on site
+const dwellOf = p => p.mins ?? dwellMin();                        // minutes on site: the stop's own, or the default when blank
+const WARN = '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5zm-1.1 6.8h2.2v6h-2.2v-6zm0 7.6h2.2v2.2h-2.2v-2.2z"/></svg>';
 
 let sel = null;              // the selected stop: its row is marked and its pin is highlighted
 let routeOn = false;         // a route has been drawn, so keep it current as stops change
 let editing = false;         // the list's Edit switch: shows move / skip / remove on each card
 let buildErr = '';           // why the last route could not be built (shown as a red banner)
+let fixing = null;           // the flagged stop whose "Fix address" box is open
+let allFound = null;         // the address that was just fixed, when that cleared the last flag
+let importNote = null;       // { n, file, at } for the last imported file
+const checking = new Set();  // flagged stops being checked again right now
 let redrawTimer = null, buildSeq = 0, building = 0, holdRedraw = false, redrawHeld = false;
 const markers = new Map();   // stop -> its pin (kept between renders so an open popup stays open)
 const rows = new Map();      // stop -> its row in the list
@@ -547,34 +600,55 @@ function noteChange(text) {
 }
 function clearChanges() { changes = []; clearTimeout(toastTimer); $('toast').hidden = true; }
 $('toast').onclick = () => { $('toast').hidden = true; };
+// A short message for the person adding stops: on the map and in the Add a stop box.
+function say(msg) { showHover(msg, 2600); $('addMsg').textContent = msg; $('addMsg').hidden = false; }
 
-function addPoint(lat, lng, label, name) {
-  const town = townAt(lat, lng);
-  if (!town) { showHover('That spot is outside Connecticut', 1800); return false; }
+// A new stop. name undefined: take it from the Customer box. mins undefined: take it from the Time on site box.
+function pushStop(fields, name, mins) {
   if (name === undefined) { name = $('custName').value.trim(); $('custName').value = ''; }   // the name box goes with the next stop added
-  const p = { lat, lng, town, on: true, name, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}` };
+  if (mins === undefined) { mins = $('addMins').value === '' ? null : +$('addMins').value; $('addMins').value = ''; }
+  const p = { id: newId(), on: true, name, ...fields };
+  if (mins != null && !isNaN(mins)) p.mins = Math.max(0, Math.min(480, Math.round(mins)));
   if (routeOn) p.isNew = true;                             // added after the route was built: carries the NEW tag
   points.push(p);
+  $('addMsg').hidden = true;
   if (!holdRedraw) { const k = active().indexOf(p); noteChange(`${stopName(p)} added as ${k ? `stop ${k} (NEW)` : 'the start'}`); }
   stopsChanged();
+  return p;
+}
+function addPoint(lat, lng, label, name, mins) {
+  const town = townAt(lat, lng);
+  if (!town) { say('That spot is outside Connecticut'); return false; }
+  if (!roomFor()) { say(FULL_MSG); return false; }
+  pushStop({ lat, lng, town, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`, check: 'found' }, name, mins);
+  return true;
+}
+// An address that could not be found goes in the list with a flag and no pin, to be fixed before the route is built.
+function addFlagged(raw, name, mins, err) {
+  if (!roomFor()) { say(FULL_MSG); return false; }
+  pushStop({ lat: null, lng: null, town: '', label: raw, check: 'notfound', tried: [{ q: raw, at: Date.now(), err: !!err }] }, name, mins);
   return true;
 }
 
 // Any change to the stop list (add, remove, cancel, reorder): pins renumber at once.
 // If a route is already drawn, it is redrawn in list order shortly after, so arrival times stay current.
+// While an address is flagged, nothing is routed.
 function stopsChanged() {
   if (plan) wasAt = new Map(shown);                        // remember the times on screen, to show what moved
   plan = null; weather = null; buildSeq++; buildErr = '';  // drop any route still being worked out for the old list
   clearTimeout(redrawTimer); redrawTimer = null;
+  if (flagged().length) allFound = null;
+  if (fixing && (!points.includes(fixing) || located(fixing))) fixing = null;
   if (routeOn && active().length >= 2) {
     routeLayer.eachLayer(l => l.setStyle({ opacity: 0.3 }));   // the old line stays, faded, until the new one is in
-    if (holdRedraw) redrawHeld = true;
+    if (!canRoute()) {}                                        // an address needs fixing first
+    else if (holdRedraw) redrawHeld = true;
     else redrawTimer = setTimeout(() => { redrawTimer = null; buildRoute(false, { auto: true }); }, 600);
   } else routeLayer.clearLayers();
   if (sel && !points.includes(sel)) sel = null;
   renderPoints(); renderPlan();
 }
-const updating = () => !plan && routeOn && active().length >= 2 && (redrawTimer !== null || building > 0 || redrawHeld);
+const updating = () => !plan && routeOn && canRoute() && (redrawTimer !== null || building > 0 || redrawHeld);
 function moveStop(i, d) {
   const j = i + d, p = points[i];
   if (j < 0 || j >= points.length) return;
@@ -589,22 +663,25 @@ function moveStop(i, d) {
 function tripNow() {
   const num = new Map(); let n = 0;
   points.forEach(p => num.set(p, p.on ? n++ : -1));
-  const dep = departMs();
-  return { num, sim: plan && !isNaN(dep) ? simulate(dep) : null };
+  const t0 = tripStart();
+  const sim = plan && !isNaN(t0) ? simulate(t0) : null;
+  if (sim && sim.wx >= 60) sim.dry = simulate(t0, { wx: false });      // the same trip without weather, to show what it added
+  return { num, sim };
 }
 const wxText = w => w ? `${Math.round(w.temp)}°F · ${wxWord(w)}` + (w.pp >= 30 ? ` · ${w.pp}% precip` : '') : '';
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Traffic on one drive: Light under 10% delay, Moderate 10–35%, Heavy over 35%.
-function trafficTag(leg) {
+// Traffic on one drive: Light under 10% delay, Moderate 10–35%, Heavy over 35% (with the main road).
+// When the times are estimates from usual traffic, the tag says so.
+function trafficTag(leg, est) {
   const pct = leg.free > 0 ? leg.traf / leg.free : 0, add = Math.max(1, Math.round(leg.traf / 60));
-  return pct < 0.10 ? '<span class="tag">Light</span>'
-    : pct <= 0.35 ? `<span class="tag mod">Moderate · +${add} min</span>` : `<span class="tag heavy">Heavy · +${add} min</span>`;
+  const more = pct < 0.10 ? '' : ` · +${add} min` + (pct > 0.35 && leg.road ? ` on ${esc(leg.road)}` : '');
+  if (est) return `<span class="tag usual">usual traffic${more}</span>`;
+  return pct < 0.10 ? '<span class="tag">Light</span>' : pct <= 0.35 ? `<span class="tag mod">Moderate${more}</span>` : `<span class="tag heavy">Heavy${more}</span>`;
 }
 // The line between two cards: "14 min drive" and a traffic tag once a route is drawn.
-function legEl(leg) {
+function legEl(leg, est) {
   const d = document.createElement('div'); d.className = 'leg';
-  if (leg) d.innerHTML = `<span>${Math.max(1, Math.round(leg.drive / 60))} min drive</span>${trafficTag(leg)}`;
+  if (leg) d.innerHTML = `<span>${Math.max(1, Math.round(leg.drive / 60))} min drive</span>${trafficTag(leg, est)}`;
   return d;
 }
 
@@ -614,16 +691,16 @@ function renderPoints() {
   // If this re-render lands while someone is typing a customer name, keep them in the box.
   const ae = document.activeElement, typing = ae && ae.classList.contains('cust') ? { p: ae._stop, a: ae.selectionStart, b: ae.selectionEnd } : null;
   const box = $('pts'), act = active(), stops = Math.max(0, act.length - 1), off = points.length - act.length;
-  $('listCount').textContent = `${stops} stop${stops === 1 ? '' : 's'}` + (off ? ` · ${off} canceled` : '');
+  $('listCount').textContent = `${stops} of ${MAX_STOPS} stops` + (off ? ` · ${off} canceled` : '');
   if (!points.length && editing) setEditing(false);       // nothing left to edit
   $('editBtn').hidden = !points.length;
   box.innerHTML = points.length ? '' : '<div class="empty">No stops yet. Add the start first (your shop), then the day\'s stops.</div>';
   rows.clear();
   points.forEach((p, i) => {
-    const k = num.get(p), isStart = k === 0;
-    if (p.on && k > 0) box.append(legEl(sim && sim.legs[k - 1]));
+    const k = num.get(p), isStart = k === 0, ok = located(p), t = sim ? sim.at.get(p) : undefined, leg = sim && sim.legTo.get(p);
+    if (p.on && k > 0) box.append(legEl(leg, sim && sim.est));
     const row = document.createElement('div');
-    row.className = 'pt' + (p.on ? '' : ' off') + (p === sel ? ' sel' : '');
+    row.className = 'pt' + (p.on ? '' : ' off') + (ok ? '' : ' nf') + (p === sel ? ' sel' : '');
     if (p === sel) row.setAttribute('aria-current', 'true');
     row.innerHTML = `<b class="num${isStart ? ' start' : ''}">${isStart ? HOUSE : p.on ? k : ''}</b>
       <div class="body"><div class="nm">${isStart ? '<span class="pre">Start:</span>' : ''}<input type="text" class="cust" placeholder="${isStart ? 'Shop' : 'Add customer name'}" aria-label="Customer name" autocomplete="off">${p.on && p.isNew ? '<span class="tag new">NEW</span>' : ''}</div>
@@ -631,29 +708,48 @@ function renderPoints() {
       <div class="eta"></div>
       <div class="tools"><label class="keepl"><input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"> In today's route</label>
         <button class="up" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 ? 'disabled' : ''}>▼</button>
-        <button class="rm" title="Remove stop" aria-label="Remove stop">Remove</button></div>`;
+        <button class="rm" title="Remove stop" aria-label="Remove stop">Remove</button>
+        ${isStart ? '' : `<label class="minl">Time on site <input type="number" class="mins" min="0" max="480" step="5" placeholder="${dwellMin()}" aria-label="Minutes on site"> min <span>(blank uses the default)</span></label>`}</div>`;
     const cust = row.querySelector('.cust');
     cust.value = p.name || ''; cust._stop = p;
     cust.oninput = () => { p.name = cust.value; store.set('ct-stops', points); refreshPopup(); };
     cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; store.set('ct-stops', points); refreshPopup(); };
     cust.onkeydown = e => { if (e.key === 'Enter') cust.blur(); };
-    row.querySelector('.addr').textContent = fullAddr(p);
+    row.querySelector('.addr').textContent = ok ? fullAddr(p) : p.label;
     const eta = row.querySelector('.eta'), meta = [], tags = [];
-    if (p.on && !isStart) meta.push(`${dwellMin()} min on site`);
+    if (p.on && !isStart && ok) meta.push(`${dwellOf(p)} min on site`);
     if (!p.on) { tags.push('<span class="tag gone">Canceled · skipped</span>'); shown.delete(p); }
-    else if (sim) {
-      const t = sim.arrive[k], w = wxAt(k, t), was = wasAt.get(p), pr = wxProblem(w);
-      eta.innerHTML = `<span class="lbl">${isStart ? 'LEAVE' : 'ARRIVE'}</span><span class="time">${fmtClock(t)}</span>`
-        + (!isStart && was && fmtClock(was) !== fmtClock(t) ? `<s class="was" title="Before the last change">${fmtClock(was)}</s>` : '');
+    else if (!ok) {
+      const last = (p.tried || [])[(p.tried || []).length - 1];
+      eta.innerHTML = `<span class="tag nf">${last && last.err ? '! Not checked' : '! Not found'}</span>`;      // not checked: the lookup service did not answer
+      if (fixing !== p) meta.push('<button class="link fixlink">Fix address</button>');
+    } else if (t !== undefined) {
+      const w = wxAt(p, t), was = wasAt.get(p), dry = sim.dry && sim.dry.at.get(p), est = sim.est && !isStart;
+      // The old time under the new one: what it was before the last change, or what it would be without the weather.
+      const old = isStart ? null : was && fmtClock(was) !== fmtClock(t) ? was : dry && t - dry >= 60000 ? dry : null;
+      eta.innerHTML = `<span class="lbl">${isStart ? 'LEAVE' : est ? 'ESTIMATE' : 'ARRIVE'}</span><span class="time">${est ? '~' : ''}${fmtClock(t)}</span>`
+        + (old ? `<s class="was" title="${old === was ? 'Before the last change' : 'Without the weather'}">${est ? '~' : ''}${fmtClock(old)}</s>` : '');
       shown.set(p, t);
       if (w) meta.push(wxText(w));
-      if (pr) tags.push(`<span class="tag wx">${esc(cap(pr))}</span>`);
+      if (leg && leg.wx >= 60) tags.push(`<span class="tag wx">${leg.kind} +${Math.round(leg.wx / 60)} min</span>`);
+      if (w && w.gust >= 40) tags.push(`<span class="tag wx">${Math.round(w.gust)} mph gusts</span>`);
     } else if (updating()) eta.innerHTML = '<span class="soft">Updating…</span>';
-    if (p === sel) meta.push('<button class="link showmap">Show on map</button>');
+    else eta.innerHTML = '<span class="tag found">✓ Found</span>';            // checked, waiting for the route to be built
+    if (ok && p.on && p.fixedAt && !plan) meta.push(`Fixed · checked again ${Date.now() - p.fixedAt < 120000 ? 'just now' : 'at ' + fmtClock(p.fixedAt)}`);
+    if (p === sel && ok) meta.push('<button class="link showmap">Show on map</button>');
     row.querySelector('.meta').innerHTML = meta.join(' · ');
     row.querySelector('.tags').innerHTML = tags.join('');
-    row.querySelector('.keep').onchange = e => { p.on = e.target.checked; noteChange(`${stopName(p)} ${p.on ? 'back in the route' : 'canceled'}`); stopsChanged(); };
-    row.onclick = e => { if (!e.target.closest('input, label, .tools') ) selectStop(p); };
+    if (fixing === p && !ok) row.append(fixBox(p));
+    const mins = row.querySelector('.mins');
+    if (mins) { mins.value = p.mins ?? ''; mins.onchange = () => { const v = mins.value.trim(); if (v === '' || isNaN(+v)) delete p.mins; else p.mins = Math.max(0, Math.min(480, Math.round(+v))); wasAt.clear(); renderPoints(); renderPlan(); }; }
+    row.querySelector('.keep').onchange = e => {
+      if (e.target.checked && !roomFor()) { e.target.checked = false; say(FULL_MSG); return; }
+      p.on = e.target.checked; noteChange(`${stopName(p)} ${p.on ? 'back in the route' : 'canceled'}`); stopsChanged();
+    };
+    row.onclick = e => {
+      if (e.target.closest('.fixlink')) { fixing = p; sel = p; renderPoints(); return; }
+      if (!e.target.closest('input, label, .tools, .fix')) selectStop(p);
+    };
     row.querySelector('.up').onclick = () => moveStop(i, -1);
     row.querySelector('.down').onclick = () => moveStop(i, 1);
     row.querySelector('.rm').onclick = () => { points.splice(i, 1); noteChange(`${stopName(p)} removed`); stopsChanged(); };
@@ -661,17 +757,53 @@ function renderPoints() {
     box.append(row);
   });
   // Round trip: one more drive, back to the start.
-  if (sim && act.length > 1 && plan.legs.length === act.length) {
-    box.append(legEl(sim.legs[act.length - 1]));
-    const end = document.createElement('div');
+  if (sim && sim.back) {
+    box.append(legEl(sim.back, sim.est));
+    const end = document.createElement('div'), home = plan.stops[0];
     end.className = 'endcard';                // styled like a card, but not one of the stops
-    end.innerHTML = `<b class="num start">${HOUSE}</b><div class="body"><div class="nm">Back at ${esc(act[0].name || 'the shop')}</div><span class="addr">${esc(fullAddr(act[0]))}</span></div>
-      <div class="eta"><span class="lbl">ARRIVE</span><span class="time">${fmtClock(sim.end)}</span></div>`;
+    end.innerHTML = `<b class="num start">${HOUSE}</b><div class="body"><div class="nm">Back at ${esc(home.name || 'the shop')}</div><span class="addr">${esc(fullAddr(home))}</span></div>
+      <div class="eta"><span class="lbl">${sim.est ? 'ESTIMATE' : 'ARRIVE'}</span><span class="time">${sim.est ? '~' : ''}${fmtClock(sim.end)}</span></div>`;
     box.append(end);
   }
   if (typing && rows.has(typing.p)) { const c = rows.get(typing.p).querySelector('.cust'); c.focus(); c.setSelectionRange(typing.a, typing.b); }
   renderPins(num);
   refreshPopup();
+}
+// The box under a flagged stop: type the address again, and it is checked right away.
+function fixBox(p) {
+  const fx = document.createElement('div'); fx.className = 'fix';
+  const tried = p.tried || [], last = tried[tried.length - 1], busy = checking.has(p);
+  fx.innerHTML = `<label for="fixin">Fix the address</label><input type="text" id="fixin" class="fixin" autocomplete="off" ${busy ? 'disabled' : ''}>
+    ${tried.length > 1 ? `<p class="fixerr">! ${last.err ? "The address service didn't answer. Try again in a moment." : "We still couldn't find this address. Check the spelling and try again."}</p>` : ''}
+    <p class="hint">We check it again as soon as you save. It stays flagged until it's found.</p>
+    <div class="fixrow"><button class="cta savefix" ${busy ? 'disabled' : ''}>${busy ? 'Checking…' : 'Save and check'}</button><button class="cancelfix" ${busy ? 'disabled' : ''}>Cancel</button></div>
+    <p class="tried">Tried: ${tried.map(a => `<b>${esc(a.q)}</b> (${fmtClock(a.at)})`).join(' · ')}</p>`;
+  const input = fx.querySelector('.fixin');
+  input.value = p.label;
+  const save = () => { const q = input.value.trim(); if (q.length >= 3) saveFix(p, q); else input.focus(); };
+  fx.querySelector('.savefix').onclick = save;
+  input.onkeydown = e => { if (e.key === 'Enter') save(); else if (e.key === 'Escape') { fixing = null; renderPoints(); } };
+  fx.querySelector('.cancelfix').onclick = () => { fixing = null; renderPoints(); };
+  setTimeout(() => { if (input.isConnected && !busy && document.activeElement !== input) input.focus(); }, 0);
+  return fx;
+}
+// Check a corrected address right away. Found: the stop gets its place and pin. Not found: it stays flagged, to try again.
+async function saveFix(p, q) {
+  checking.add(p); p.label = q; renderPoints();
+  let hit = null, err = false;
+  try { hit = await findAddress(q); } catch { err = true; }
+  checking.delete(p);
+  if (!points.includes(p)) return;
+  if (hit) {
+    Object.assign(p, { lat: hit.lat, lng: hit.lng, town: hit.town, label: hitLabel(hit), check: 'found', fixedAt: Date.now() });
+    delete p.tried; fixing = null;
+    const done = !flagged().length;
+    stopsChanged();
+    if (done) { allFound = p.label; renderPlan(); }
+  } else {
+    p.tried = [...(p.tried || []), { q, at: Date.now(), err }].slice(-6);
+    renderPoints(); renderPlan();
+  }
 }
 function setEditing(on) {
   editing = on;
@@ -683,9 +815,10 @@ $('editBtn').onclick = () => setEditing(!editing);
 
 // Pins are kept and updated in place: numbers follow the list order; the selected one is bigger, ringed and on top.
 // The start is a white square with a house. A canceled stop is gray with no number. A new stop carries a NEW flag.
+// A stop whose address was not found has no pin until it is fixed.
 function renderPins(num) {
-  for (const [p, m] of markers) if (!points.includes(p)) { pinLayer.removeLayer(m); markers.delete(p); }
-  points.forEach(p => {
+  for (const [p, m] of markers) if (!points.includes(p) || !located(p)) { pinLayer.removeLayer(m); markers.delete(p); }
+  points.filter(located).forEach(p => {
     const k = num.get(p), isSel = p === sel, isStart = k === 0, size = isSel ? 38 : 26;
     let m = markers.get(p);
     if (!m) {
@@ -703,12 +836,12 @@ function renderPins(num) {
 
 // Pin popup: "STOP 3", the customer name, the address, then the arrival time from the trip plan.
 function popupHtml(p, num, sim) {
-  const k = num.get(p), isStart = k === 0;
+  const k = num.get(p), isStart = k === 0, t = sim ? sim.at.get(p) : undefined;
   let when, wx = '';
   if (!p.on) when = '<span class="gone">Canceled / not in route</span>';
-  else if (sim) {
-    const t = sim.arrive[k], w = wxAt(k, t);
-    when = isStart ? `Leave <b>${fmtClock(t)}</b>` + (plan.legs.length === active().length ? ` · back by <b>${fmtClock(sim.end)}</b>` : '') : `Arrive <b>${fmtClock(t)}</b>`;
+  else if (t !== undefined) {
+    const w = wxAt(p, t), tilde = sim.est ? '~' : '';
+    when = isStart ? `Leave <b>${fmtClock(t)}</b>` + (sim.back ? ` · back by <b>${tilde}${fmtClock(sim.end)}</b>` : '') : `Arrive <b>${tilde}${fmtClock(t)}</b>`;
     if (w) wx = `<div class="pp-wx">${wxText(w)}</div>`;
   } else if (updating()) when = '<span class="wait">Updating the route…</span>';
   else when = '<span class="wait">Build the route to see the arrival time</span>';
@@ -735,6 +868,7 @@ function openPopupFor(p, autoPan) {
 // Select a stop from the list (centre the map on it) or from its pin (scroll its row into view).
 function selectStop(p, { fromPin = false } = {}) {
   sel = p;
+  if (!located(p)) { renderPoints(); return; }           // no place on the map yet
   const stay = !fromPin && view === 'list' && editing;   // while editing the list, stay in the list
   if (!fromPin && view === 'list' && !editing) setView('map');       // in List view, tapping a stop goes to the map
   renderPoints();
@@ -743,7 +877,10 @@ function selectStop(p, { fromPin = false } = {}) {
   openPopupFor(p, fromPin);
   if (fromPin) rows.get(p)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-$('clearPts').onclick = () => { points = []; routeOn = false; sel = null; wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup); stopsChanged(); };
+$('clearPts').onclick = () => {
+  points = []; routeOn = false; sel = null; fixing = null; allFound = null; importNote = null;
+  wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup); stopsChanged();
+};
 
 // ---------- Click mode ----------
 let mode = 'town';
@@ -771,9 +908,39 @@ async function geocode(q, limit) {
     const street = p.housenumber && p.street ? `${p.housenumber} ${p.street}` : (p.street && p.name !== p.street ? null : p.street);
     const title = [p.name && p.name !== street ? p.name : null, street].filter(Boolean).join(', ') || p.name || p.street || p.city || q;
     const place = [p.city || p.town || p.village, p.postcode].filter(Boolean).join(' ');
-    return { lat, lng, title, place, town: townAt(lat, lng) };
+    return { lat, lng, title, place, town: townAt(lat, lng), p };
   }).filter(h => h.town && !seen.has(h.title + h.place) && seen.add(h.title + h.place)).slice(0, limit);
 }
+
+// Does a lookup result really match what was typed? The lookup is forgiving and will offer a near miss
+// ("7 Elm Stt, Newingtn" comes back as a house on Seventh Street). So an address only counts as found when
+// its street or place words are in the result, and so is the town if one was typed.
+const ABBR = { st: 'street', str: 'street', ave: 'avenue', av: 'avenue', rd: 'road', dr: 'drive', ln: 'lane', hwy: 'highway', blvd: 'boulevard',
+  ct: 'court', pl: 'place', sq: 'square', ter: 'terrace', terr: 'terrace', cir: 'circle', pkwy: 'parkway', tpke: 'turnpike', tpk: 'turnpike',
+  ext: 'extension', n: 'north', s: 'south', e: 'east', w: 'west', mt: 'mount', ft: 'fort' };
+const wordsOf = s => String(s || '').toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean).map(w => ABBR[w] || w);
+function matchesQuery(q, hit) {
+  const p = hit.p || {};
+  // Drop a trailing state and ZIP code ("CT", "Connecticut 06111"): they never decide the match.
+  const parts = q.replace(/[,\s]+(ct|conn|connecticut)\.?(\s+\d{5}(-\d{4})?)?\s*$/i, '').replace(/[,\s]+\d{5}(-\d{4})?\s*$/, '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return false;
+  const placeWords = new Set(wordsOf([p.city, p.town, p.village, p.district, p.locality, String(p.county || '').replace(/ county$/i, ''), hit.town].join(' ')));
+  const streetWords = new Set(wordsOf([p.name, p.street].join(' ')));
+  const first = wordsOf(parts[0]).filter(w => !/^\d+[a-z]?$/.test(w) && !/^(unit|apt|suite|ste)$/.test(w));    // without the house number
+  // Every word of the street part must be in the result. With no comma, the town may be typed in the same part.
+  if (!first.length || !first.every(w => streetWords.has(w) || (parts.length === 1 && placeWords.has(w)))) return false;
+  if (!first.some(w => streetWords.has(w))) return false;
+  return parts.slice(1).every(part => wordsOf(part).every(w => placeWords.has(w)));
+}
+// Look an address up and accept only a real match. Returns the hit, or null when it could not be found.
+// The free lookup service drops a request now and then, so a failed request is tried again twice before giving up.
+async function findAddress(q) {
+  for (let attempt = 0; ; attempt++) {
+    try { return (await geocode(q, 5)).find(h => matchesQuery(q, h)) || null; }
+    catch (err) { if (attempt >= 2) throw err; await new Promise(res => setTimeout(res, 900 * (attempt + 1))); }
+  }
+}
+
 let acTimer, acSeq = 0, acHits = [], acIdx = -1;
 function showHits(hits, msg) {
   acHits = hits; acIdx = -1;
@@ -790,31 +957,77 @@ function showHits(hits, msg) {
 const hitLabel = h => h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}` : '');
 function pickHit(i) {
   const h = acHits[i]; if (!h) return;
-  addPoint(h.lat, h.lng, hitLabel(h));
+  if (!addPoint(h.lat, h.lng, hitLabel(h))) return;
   map.setView([h.lat, h.lng], 15); userMoved = true;
   $('addr').value = ''; showHits([]);
   if (phoneMQ.matches) { $('addr').blur(); closeSheets(); }
 }
+// Enter with nothing picked from the suggestions: check the address as typed. If it can't be found it is added with a flag.
+async function addTyped() {
+  const q = $('addr').value.trim();
+  if (q.length < 3) return;
+  clearTimeout(acTimer); acSeq++;
+  $('addr').value = ''; showHits([]);
+  const name = $('custName').value.trim(), mins = $('addMins').value === '' ? null : +$('addMins').value;
+  $('custName').value = ''; $('addMins').value = '';
+  const r = await addChecked([{ name, q, mins }], t => { $('addMsg').textContent = t; $('addMsg').hidden = false; });
+  if (r.miss) say("That address couldn't be found. It is in the list with a flag, ready to fix.");
+  else if (r.added) { $('addMsg').hidden = true; if (phoneMQ.matches) closeSheets(); }
+}
 $('custName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('addr').focus(); } };
-async function lookup() {
+async function lookup(retry = true) {
   const q = $('addr').value.trim(), seq = ++acSeq;
   if (q.length < 3) { showHits([]); return; }
   try {
     const hits = await geocode(q, 5);
-    if (seq === acSeq) showHits(hits, hits.length ? '' : 'No Connecticut match yet. Try adding the town name.');
-  } catch { if (seq === acSeq) showHits([], 'Lookup failed. Check your connection.'); }
+    if (seq === acSeq) showHits(hits, hits.length ? '' : 'No Connecticut match yet. Try adding the town name, or press Enter to add it and fix it later.');
+  } catch {
+    if (seq !== acSeq) return;
+    if (retry) { acTimer = setTimeout(() => lookup(false), 900); return; }      // the free service drops a request now and then: ask once more
+    showHits([], 'Lookup failed. Check your connection.');
+  }
 }
-$('addr').oninput = () => { clearTimeout(acTimer); acTimer = setTimeout(lookup, 280); };
+$('addr').oninput = () => { clearTimeout(acTimer); acTimer = setTimeout(() => lookup(), 280); };
 $('addr').onkeydown = e => {
   const items = $('addrResults').querySelectorAll('li:not(.empty)');
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault(); if (!items.length) return;
     acIdx = (acIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
     items.forEach((li, i) => li.classList.toggle('hi', i === acIdx));
-  } else if (e.key === 'Enter') { e.preventDefault(); pickHit(Math.max(acIdx, 0)); }
+  } else if (e.key === 'Enter') { e.preventDefault(); if (acHits.length) pickHit(Math.max(acIdx, 0)); else addTyped(); }
   else if (e.key === 'Escape') showHits([]);
 };
 $('addr').onblur = () => setTimeout(() => showHits([]), 150);
+
+// Check a list of { name, q, mins } one address at a time. Found: a stop with a pin. Not found: a flagged stop to fix.
+// Stops past the day's limit are left out. Used by Paste a list, Import a file and a typed address.
+async function addChecked(items, progress = () => {}) {
+  const r = { added: 0, miss: 0, left: 0 };
+  holdRedraw = true;                 // one route redraw at the end, not one per line
+  try {
+    for (let i = 0; i < items.length; i++) {
+      if (!roomFor()) { r.left = items.length - i; break; }
+      progress(`Checking ${i + 1} of ${items.length}…`);
+      const it = items[i]; let hit = null, err = false;
+      try { hit = it.q ? await findAddress(it.q) : null; } catch { err = true; }
+      if (hit) { addPoint(hit.lat, hit.lng, hitLabel(hit), it.name || '', it.mins ?? null); r.added++; }
+      else if (it.q) { addFlagged(it.q, it.name || '', it.mins ?? null, err); r.miss++; }
+      if (lookupGap && i < items.length - 1) await new Promise(res => setTimeout(res, lookupGap));
+    }
+  } finally {
+    holdRedraw = false;
+    const n = r.added + r.miss;
+    if (n) noteChange(`${plural(n, 'stop')} added from a list`);
+    if (redrawHeld) { redrawHeld = false; stopsChanged(); }
+  }
+  return r;
+}
+const checkedMsg = r => `Added ${r.added + r.miss}.` + (r.miss ? ` ${plural(r.miss, 'address', 'addresses')} couldn't be found. Fix ${r.miss > 1 ? 'them' : 'it'} in the list.` : '')
+  + (r.left ? ` ${FULL_MSG} ${r.left} ${r.left > 1 ? 'were' : 'was'} left out.` : '');
+function fitStops() {
+  const pts = active().filter(located);
+  if (pts.length) { userMoved = true; fitMap(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 14 }); }
+}
 
 $('bulkToggle').onclick = () => {
   const open = $('bulk').hidden;
@@ -826,29 +1039,57 @@ $('bulkGo').onclick = async () => {
   const lines = $('bulkText').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!lines.length) return;
   $('bulkGo').disabled = true;
-  holdRedraw = true;                 // one route redraw at the end, not one per line
-  const missed = [];
-  try {
-    for (let i = 0; i < lines.length; i++) {
-      $('bulkMsg').textContent = `Looking up ${i + 1} of ${lines.length}…`;
-      const line = lines[i], bar = line.indexOf('|');
-      const name = bar >= 0 ? line.slice(0, bar).trim() : '', q = bar >= 0 ? line.slice(bar + 1).trim() : line;
-      try {
-        const [h] = q ? await geocode(q, 1) : [];
-        if (h) addPoint(h.lat, h.lng, hitLabel(h), name); else missed.push(line);
-      } catch { missed.push(line); }
-      await new Promise(r => setTimeout(r, 350));
-    }
-  } finally {
-    holdRedraw = false;
-    const added = lines.length - missed.length;
-    if (added) noteChange(`${added} stop${added === 1 ? '' : 's'} added from a list`);
-    if (redrawHeld) { redrawHeld = false; stopsChanged(); }
-  }
-  $('bulkText').value = missed.join('\n');
-  $('bulkMsg').textContent = missed.length ? `${missed.length} not found in Connecticut (left in the box).` : `Added ${lines.length}.`;
+  const items = lines.map(line => { const bar = line.indexOf('|'); return bar >= 0 ? { name: line.slice(0, bar).trim(), q: line.slice(bar + 1).trim() } : { name: '', q: line }; });
+  const r = await addChecked(items, t => { $('bulkMsg').textContent = t; });
+  $('bulkText').value = '';
+  $('bulkMsg').textContent = checkedMsg(r);
   $('bulkGo').disabled = false;
-  if (active().length) { userMoved = true; fitMap(L.latLngBounds(active().map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 14 }); }
+  fitStops();
+};
+
+// Import stops from a CSV file. Columns: name, address, minutes on site (minutes is optional). A header row is fine.
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell.trim()); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell.trim()); cell = ''; if (row.some(Boolean)) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell.trim()); if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+function csvStops(text) {
+  const rows = parseCsv(text.replace(/^﻿/, ''));
+  if (!rows.length) return [];
+  let col = { name: 0, q: 1, mins: 2 };
+  const head = rows[0].map(c => c.toLowerCase());
+  if (head.some(c => /address/.test(c))) {                 // a header row: find the columns by name
+    const find = re => head.findIndex(c => re.test(c));
+    col = { name: find(/name|customer/), q: find(/address/), mins: find(/min|time/) };
+    rows.shift();
+  }
+  return rows.map(r => {
+    if (r.length === 1) return { name: '', q: r[0] };       // a line with only an address
+    const m = col.mins >= 0 ? parseFloat(r[col.mins]) : NaN;
+    return { name: col.name >= 0 ? r[col.name] || '' : '', q: r[col.q] || '', mins: isNaN(m) ? null : m };
+  }).filter(it => it.q);
+}
+$('importBtn').onclick = () => $('csvFile').click();
+$('csvFile').onchange = async () => {
+  const file = $('csvFile').files[0];
+  if (!file) return;
+  const items = csvStops(await file.text());
+  $('csvFile').value = '';
+  const msg = t => { $('addMsg').textContent = t; $('addMsg').hidden = false; };
+  if (!items.length) { msg('No stops were found in that file. It needs the columns name, address, minutes.'); return; }
+  const r = await addChecked(items, msg);
+  importNote = { n: r.added + r.miss, file: file.name, at: Date.now() };
+  msg(checkedMsg(r));
+  renderPlan(); fitStops();
+  if (phoneMQ.matches) { closeSheets(); setView('list'); }
 };
 
 // ---------- Traffic model ----------
@@ -862,6 +1103,73 @@ function trafficMult(ms) {
   return 1 + bump(8, 0.9, 0.38) + bump(17.25, 1.2, 0.45) * fri + (h >= 10 && h < 15 ? 0.05 : 0);
 }
 
+// ---------- Live traffic (optional TomTom key) ----------
+// Free services have no live traffic. With a TomTom key saved in Settings, drive times come from TomTom's live traffic.
+// Without a key, or when TomTom does not answer, times are estimates from the usual-traffic model above, and the app says so.
+const TOMTOM = 'https://api.tomtom.com/routing/1/calculateRoute/';
+const trafficKey = () => String(store.get('ct-traffic-key', '') || '').trim();      // kept in this browser only
+const trafficLevel = (free, dur) => { const pct = free > 0 ? (dur - free) / free : 0; return pct < 0.10 ? 'light' : pct <= 0.35 ? 'moderate' : 'heavy'; };
+async function fetchTomTom(legs, departTime, key) {
+  const locs = [legs[0].from, ...legs.map(l => l.to)].map(c => `${c[0].toFixed(5)},${c[1].toFixed(5)}`).join(':');
+  const q = { key, traffic: 'true', computeTravelTimeFor: 'all', routeType: 'fastest', travelMode: 'car' };
+  if (departTime > Date.now() + 5 * 60000) q.departAt = new Date(departTime).toISOString().slice(0, 19) + 'Z';   // leaving later: ask for that time
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+  try {
+    const res = await fetch(TOMTOM + locs + '/json?' + new URLSearchParams(q), { signal: stop.signal }), data = await res.json();
+    if (!res.ok || !data.routes || !data.routes[0]) throw new Error('no route');
+    const out = data.routes[0].legs.map(l => l.summary).map(s => ({ dur: s.travelTimeInSeconds, free: s.noTrafficTravelTimeInSeconds ?? s.travelTimeInSeconds - (s.trafficDelayInSeconds || 0) }));
+    if (out.length !== legs.length || out.some(l => !(l.dur > 0))) throw new Error('unexpected answer');
+    return out;
+  } finally { clearTimeout(timer); }
+}
+// Usual traffic on one drive that starts at time t: the drive time in seconds.
+function usualDrive(sec, t) {
+  let left = sec, d = 0;
+  while (left > 0) { const s = Math.min(600, left); d += s * trafficMult(t + d * 1000); left -= s; }
+  return d;
+}
+// The traffic step, in one place. For each leg of a route it answers with the drive time in traffic (dur), the clear-road
+// time (free), the traffic level and the main road. source is 'live' (TomTom) or 'usual' (the model); failed means a key
+// is saved but TomTom did not answer.
+async function getLegTraffic(legs, departTime) {
+  const key = trafficKey(), now = Date.now();
+  let failed = false;
+  if (key && legs.length) {
+    try {
+      const live = await fetchTomTom(legs, departTime, key);
+      store.set('ct-traffic-last', now);
+      return { source: 'live', at: now, checkedAt: now, legs: live.map((l, i) => ({ dur: l.dur, free: l.free, level: trafficLevel(l.free, l.dur), road: legs[i].road || '' })) };
+    } catch { failed = true; }
+  }
+  let t = departTime;
+  const out = legs.map(leg => {
+    const dur = usualDrive(leg.dur, t);
+    t += dur * 1000 + (leg.stay || 0) * 60000;              // drive, then the time on site at that stop
+    return { dur, free: leg.dur, level: trafficLevel(leg.dur, dur), road: leg.road || '' };
+  });
+  return { source: 'usual', failed, checkedAt: now, legs: out };
+}
+// Ask again for traffic on the route that is drawn. Runs on its own every few minutes while a key is saved.
+async function refreshTraffic() {
+  if (!plan) return;
+  const mine = plan, t0 = tripStart(), tr = await getLegTraffic(plan.legs, isNaN(t0) ? Date.now() : t0);
+  if (plan !== mine) return;
+  plan.traffic = tr; renderPoints(); renderPlan();
+}
+setInterval(() => {
+  if (!trafficKey() || !plan || building > 0) return;
+  const age = Date.now() - plan.traffic.checkedAt;
+  if (age > (plan.traffic.source === 'live' ? 5 : 1) * 60000) refreshTraffic();     // live: every 5 minutes. Down: try again each minute
+}, 15000);
+// The line at the top right of the header.
+function trafficStatus() {
+  const tr = plan && plan.traffic, last = store.get('ct-traffic-last', null);
+  if (!trafficKey()) return 'Usual traffic (no live key)';
+  if (tr && tr.source === 'live') return `<i class="dot"></i>Live traffic · updated ${fmtClock(tr.at)}`;
+  if (tr && tr.failed) return `<i class="dot hollow"></i>Live traffic down · ${last ? 'last update ' + fmtClock(last) : 'no update yet'}`;
+  return '<i class="dot hollow"></i>Live traffic · checking';
+}
+
 // ---------- Weather (Open-Meteo hourly forecast at each stop) ----------
 async function loadWeather(stops) {
   const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
@@ -870,32 +1178,27 @@ async function loadWeather(stops) {
     temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', precipitation_unit: 'inch', timeformat: 'unixtime', forecast_days: 10 });
   const res = await fetch(url), data = await res.json();
   if (!res.ok || data.error) throw new Error(data.reason || `weather service answered ${res.status}`);
-  return (Array.isArray(data) ? data : [data]).map(d => d.hourly);
+  const hourly = (Array.isArray(data) ? data : [data]).map(d => d.hourly);
+  return new Map(stops.map((p, i) => [p, hourly[i]]));       // stop -> its hourly forecast
 }
-function wxAt(k, ms) {
-  const h = weather && weather[k]; if (!h) return null;
+function wxAt(p, ms) {
+  const h = weather && weather.get(p); if (!h) return null;
   const i = Math.floor((ms / 1000 - h.time[0]) / 3600);
   if (i < 0 || i >= h.time.length) return null;
   return { temp: h.temperature_2m[i], pp: h.precipitation_probability[i] ?? 0, rain: h.precipitation[i] || 0, snow: h.snowfall[i] || 0, code: h.weather_code[i], gust: h.wind_gusts_10m[i] || 0 };
 }
 const wxWord = w => w.snow > 0 || (w.code >= 71 && w.code <= 77) || w.code === 85 || w.code === 86 ? 'Snow' : w.code >= 95 ? 'Storms'
   : w.code >= 51 ? 'Rain' : w.code === 45 || w.code === 48 ? 'Fog' : w.code >= 2 ? 'Cloudy' : w.code === 1 ? 'Mostly clear' : 'Clear';
-function wxMult(w) {
-  if (!w) return 1;
-  if (w.snow >= 0.4) return 1.5;
-  if (w.snow > 0) return 1.3;
-  if (w.rain >= 0.15) return 1.2;
-  if (w.rain >= 0.02 || w.code === 45 || w.code === 48) return 1.1;
-  return 1;
-}
-function wxProblem(w) {
-  if (!w) return null;
-  if (w.snow > 0) return 'snow';
-  if (w.rain >= 0.15) return 'heavy rain';
-  if (w.code === 45 || w.code === 48) return 'fog';
-  if (w.gust >= 40) return `${Math.round(w.gust)} mph gusts`;
-  if (w.temp <= 32 && w.rain > 0) return 'freezing rain';
-  return null;
+// How weather slows a drive: [multiplier on drive time, what to call it]. Icy roads: freezing or below with any rain.
+function wxEffect(w) {
+  if (!w) return [1, null];
+  if (w.snow >= 0.4) return [1.5, 'Snow'];
+  if (w.snow > 0) return [1.3, 'Snow'];
+  if (w.temp <= 32 && w.rain > 0) return [1.3, 'Icy roads'];
+  if (w.rain >= 0.15) return [1.2, 'Heavy rain'];
+  if (w.code === 45 || w.code === 48) return [1.1, 'Fog'];
+  if (w.rain >= 0.02) return [1.1, 'Rain'];
+  return [1, null];
 }
 
 // ---------- Terrain (elevation sampled along the route) ----------
@@ -915,24 +1218,36 @@ async function loadClimb(latlngs) {
 }
 
 // ---------- Trip simulation: walk the legs from a departure time ----------
-// Returns the arrival time at each stop, the totals, and for each leg its drive time, clear-road time and traffic delay.
+// plan.stops is the route in order (the first one is where it begins); plan.legs[i] is the drive from stop i to stop i + 1,
+// and on a round trip the last leg drives back to the first stop.
+// Returns the arrival time at each stop (at), the drive that reaches each stop (legTo), every leg with its drive time,
+// clear-road time, traffic delay and weather delay, the totals, and when it all ends.
+// live: use live traffic if we have it. wx: count the weather.
 const departMs = () => new Date($('depart').value).getTime();
-function simulate(start) {
-  const dwell = dwellMin() * 60000, n = active().length;
-  let t = start, drive = 0, free = 0, traf = 0;
-  const arrive = [start], legs = [];
+const tripStart = () => departMs();
+const topKey = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || null;
+function simulate(t0, { live = true, wx = true } = {}) {
+  const lv = live && plan.traffic && plan.traffic.source === 'live' ? plan.traffic.legs : null, n = plan.stops.length;
+  let t = t0, drive = 0, free = 0, traf = 0, wxAll = 0;
+  const at = new Map([[plan.stops[0], t0]]), legTo = new Map(), legs = [], kinds = {};
   plan.legs.forEach((leg, i) => {
-    let left = leg.dur, legDrive = 0, legTraf = 0; free += leg.dur;
-    while (left > 0) {                         // 10-minute slices so long legs cross rush hour correctly
-      const slice = Math.min(600, left), tm = trafficMult(t), m = tm * wxMult(wxAt(i % n, t));
-      t += slice * m * 1000; legDrive += slice * m; legTraf += slice * (tm - 1); left -= slice;
+    const to = plan.stops[(i + 1) % n], back = plan.loop && i === plan.legs.length - 1;
+    const base = lv ? lv[i].free : leg.dur, liveMult = lv ? lv[i].dur / Math.max(1, lv[i].free) : null;
+    let left = base, d = 0, tr = 0, wxSec = 0; const byKind = {};
+    while (left > 0) {                         // 10-minute slices so long legs cross rush hour or a snow band correctly
+      const slice = Math.min(600, left), tm = liveMult ?? trafficMult(t), [wm, kind] = wx ? wxEffect(wxAt(to, t)) : [1, null];
+      const add = slice * tm * (wm - 1);
+      if (add > 0) { wxSec += add; byKind[kind] = (byKind[kind] || 0) + add; kinds[kind] = (kinds[kind] || 0) + add; }
+      t += slice * tm * wm * 1000; d += slice * tm * wm; tr += slice * (tm - 1); left -= slice;
     }
-    drive += legDrive; traf += legTraf;
-    legs.push({ drive: legDrive, free: leg.dur, traf: legTraf });
-    arrive.push(t);
-    if (i < plan.legs.length - 1) t += dwell;
+    const info = { drive: d, free: base, traf: Math.max(0, tr), wx: wxSec, kind: topKey(byKind), road: leg.road || '', to };
+    legs.push(info); drive += d; free += base; traf += info.traf; wxAll += wxSec;
+    if (!back) { at.set(to, t); legTo.set(to, info); }
+    if (i < plan.legs.length - 1) t += dwellOf(to) * 60000;
   });
-  return { arrive, drive, free, traf, legs, end: t };
+  // The weather that cost time on this trip, worst kind first ("Snow and icy roads").
+  const named = ['Snow', 'Icy roads', 'Heavy rain', 'Fog', 'Rain'].filter(k => kinds[k] >= 30).slice(0, 2).map((k, i) => (i ? k.toLowerCase() : k)).join(' and ');
+  return { at, legTo, legs, drive, free, traf, wx: wxAll, kind: named || topKey(kinds), end: t, back: plan.loop ? legs[legs.length - 1] : null, est: !lv };
 }
 function fuel(sim) {
   const miles = plan.dist / 1609.344, mpg = Math.max(1, +$('mpg').value || 25);
@@ -981,11 +1296,13 @@ function decodePolyline6(str) {
   while (i < str.length) { lat += next(); lng += next(); out.push([lat / 1e6, lng / 1e6]); }
   return out;
 }
+// The main road of a leg, from OSRM's summary ("I 91, CT 15" → "I-91").
+const roadName = s => String(s || '').split(',')[0].trim().replace(/^(I|US|CT|SR) (\d)/, '$1-$2');
 async function fetchOsrmRoute(path) {
-  const r = await (await fetch(`${OSRM}/route/v1/driving/${coordStr(path)}?overview=full&geometries=geojson`)).json();
+  const r = await (await fetch(`${OSRM}/route/v1/driving/${coordStr(path)}?overview=full&geometries=geojson&steps=true`)).json();
   if (r.code !== 'Ok') throw new Error(r.message || r.code);
   const rt = r.routes[0];
-  return { latlngs: rt.geometry.coordinates.map(([x, y]) => [y, x]), legs: rt.legs.map(l => ({ dur: l.duration, dist: l.distance })), dist: rt.distance };
+  return { latlngs: rt.geometry.coordinates.map(([x, y]) => [y, x]), legs: rt.legs.map(l => ({ dur: l.duration, dist: l.distance, road: roadName(l.summary) })), dist: rt.distance };
 }
 // Main-roads routing uses Valhalla, which can be told to favour highways and penalise local/service streets.
 async function fetchMainRoadRoute(path) {
@@ -999,11 +1316,12 @@ async function fetchMainRoadRoute(path) {
 }
 
 // optimize: reorder the stops after the start first. auto: a redraw after the stop list changed (keeps the order, does not re-zoom).
+// Nothing is routed while an address is still flagged.
 async function buildRoute(optimize, { auto = false } = {}) {
   clearTimeout(redrawTimer); redrawTimer = null;
-  if (active().length < 2) { renderPlan(); return; }
+  if (!canRoute()) { renderPlan(); return; }
   const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq;
-  building++; $('optBtn').disabled = $('drawBtn').disabled = true;
+  building++;
   buildErr = '';
   if (!auto) { wasAt.clear(); clearChanges(); }             // built by hand: a fresh plan, nothing to compare with
   renderPlan();
@@ -1022,13 +1340,19 @@ async function buildRoute(optimize, { auto = false } = {}) {
       points = order.map(i => act[i]).concat(points.filter(p => !p.on));
     }
     if (optimize) points.forEach(p => { delete p.isNew; });   // re-optimized: every stop is in its place, nothing is NEW
-    const act = active(), path = loop ? act.concat(act[0]) : act;
+    const stops = active(), path = loop ? stops.concat(stops[0]) : stops;
     let route, fellBack = false;
     if ($('mainRoads').checked) { try { route = await fetchMainRoadRoute(path); } catch { fellBack = true; } }
     if (!route) route = await fetchOsrmRoute(path);
     if (seq !== buildSeq) return;
-    plan = { ...route, saved, goal, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
-    weather = null; routeOn = true;
+    route.legs.forEach((l, i) => {              // where each leg runs, and how long the stop at its end takes
+      l.from = [path[i].lat, path[i].lng]; l.to = [path[i + 1].lat, path[i + 1].lng];
+      l.stay = i < route.legs.length - 1 ? dwellOf(path[i + 1]) : 0;
+    });
+    const t0 = tripStart(), traffic = await getLegTraffic(route.legs, isNaN(t0) ? Date.now() : t0);
+    if (seq !== buildSeq) return;
+    plan = { ...route, stops, loop, traffic, saved, goal, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
+    weather = null; routeOn = true; allFound = null;
     routeLayer.clearLayers();
     L.polyline(plan.latlngs, { color: '#fff', weight: 8, opacity: .95, interactive: false }).addTo(routeLayer);     // white casing
     const line = L.polyline(plan.latlngs, { color: '#111', weight: 4, interactive: false }).addTo(routeLayer);
@@ -1036,7 +1360,7 @@ async function buildRoute(optimize, { auto = false } = {}) {
     renderPoints(); renderPlan();
     // Weather and terrain load after the line is up; the plan refreshes as each arrives.
     const mine = plan;
-    loadWeather(act).then(w => { if (plan === mine) { weather = w; renderPoints(); renderPlan(); } }).catch(() => { if (plan === mine) { plan.wxFailed = true; renderPlan(); } });
+    loadWeather(stops).then(w => { if (plan === mine) { weather = w; renderPoints(); renderPlan(); } }).catch(() => { if (plan === mine) { plan.wxFailed = true; renderPlan(); } });
     loadClimb(plan.latlngs).then(c => { if (plan === mine) { plan.climb = c; renderPlan(); } }).catch(() => { if (plan === mine) { plan.climbFailed = true; renderPlan(); } });
   } catch (err) {
     if (seq !== buildSeq) return;
@@ -1044,7 +1368,6 @@ async function buildRoute(optimize, { auto = false } = {}) {
     buildErr = err.message || 'the routing service did not answer';
   } finally {
     building--;
-    $('optBtn').disabled = $('drawBtn').disabled = building > 0;
     if (seq === buildSeq && !plan) renderPoints();   // clear "Updating…" from rows and popup after a failure
     renderPlan();
   }
@@ -1056,52 +1379,73 @@ function daySlots() {
   return Array.from({ length: 33 }, (_, i) => d.getTime() + i * 30 * 60000);   // 5:00 AM to 9:00 PM
 }
 const driverName = () => $('driver').value.trim() || 'Sam O.';
+const day0 = x => new Date(x).setHours(0, 0, 0, 0);
+// Before a route exists this is the scheduler's "Build route" screen. After that it is the tech's "Today's route".
 function renderHeader() {
   const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep);
-  const day0 = x => new Date(x).setHours(0, 0, 0, 0), ahead = Math.round((day0(d) - day0(Date.now())) / 864e5);
-  $('hdWho').textContent = `${driverName()} · ${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}`;
-  $('hdTitle').textContent = ahead === 0 ? "Today's route" : ahead === 1 ? "Tomorrow's route" : 'Planned route';
+  const ahead = Math.round((day0(d) - day0(Date.now())) / 864e5), date = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  $('hdWho').textContent = routeOn ? `${driverName()} · ${date}` : `Dispatch · Route for ${driverName()}`;
+  $('hdTraffic').innerHTML = routeOn ? trafficStatus() : date;
+  $('hdTitle').textContent = !routeOn ? 'Build route' : ahead === 0 ? "Today's route" : ahead === 1 ? "Tomorrow's route" : 'Planned route';
   const n = Math.max(0, active().length - 1);
   $('hdCount').textContent = `${n} stop${n === 1 ? '' : 's'}`;
 }
 // The black button: "Build route" until there is a route, then "Start route". The outline button adds a stop.
+// Building is off while an address is flagged.
 function renderAction() {
-  const n = active().length, pending = building > 0 || updating();
-  $('mainBtn').textContent = plan || (pending && routeOn) ? 'Start route' : 'Build route';
-  $('mainBtn').disabled = pending || n < 2;
-  $('abNote').hidden = n >= 2;
-  $('abNote').textContent = n < 2 ? 'Add a start and at least one stop to build the route.' : '';
+  const n = active().length, nf = flagged().length, pending = building > 0 || updating();
+  const fix = nf ? `Fix ${plural(nf, 'address', 'addresses')} to build the route.` : '';
+  $('mainBtn').textContent = !nf && (plan || (pending && routeOn)) ? 'Start route' : 'Build route';
+  $('mainBtn').disabled = pending || n < 2 || nf > 0;
+  $('optBtn').disabled = $('drawBtn').disabled = building > 0 || nf > 0;
+  $('abNote').textContent = fix || (n < 2 ? 'Add a start and at least one stop to build the route.' : '');
+  $('abNote').hidden = !$('abNote').textContent;
+  $('fixNote').textContent = fix; $('fixNote').hidden = !fix;
 }
 function renderPlan() {
   renderHeader(); renderAction();
-  const out = $('routeOut'), sum = $('summary'), n = active().length;
+  const out = $('routeOut'), sum = $('summary'), n = active().length, nf = flagged().length;
   let ban = '';
+  if (importNote) ban += `<p class="imp">Imported ${plural(importNote.n, 'stop')} from <b>${esc(importNote.file)}</b> · ${fmtClock(importNote.at)}</p>`;
   if (buildErr) ban += `<div class="banner err"><b>The route couldn't be built</b>Something went wrong: ${esc(buildErr)}. Check your connection and try again.</div>`;
-  if (changes.length && routeOn) ban += `<div class="banner dark"><b>Route updated</b>${changes.map(esc).join(', ')}. ${plan ? 'The route was redrawn in list order and arrival times were updated.' : 'Redrawing the route…'}
+  if (nf) ban += `<div class="banner err" id="nfBanner"><b>${WARN}${plural(nf, 'address', 'addresses')} couldn't be found</b>Fix ${nf > 1 ? 'them' : 'it'} before the route can be built.</div>`;
+  else if (allFound && !plan) ban += `<div class="banner ok" id="okBanner"><b>✓ All ${n} addresses found</b>${esc(allFound)} was checked again and found. The route is ready to build.</div>`;
+  if (changes.length && routeOn) ban += `<div class="banner dark"><b>Route updated</b>${changes.map(esc).join(', ')}. ${plan ? 'The route was redrawn in list order and arrival times were updated.' : nf ? 'The route will be redrawn when the address is fixed.' : 'Redrawing the route…'}
     <div class="acts"><button class="link" id="reopt">Optimize the order</button><button class="link" id="updClose">Dismiss</button></div></div>`;
   const wire = () => {
     $('banners').innerHTML = ban;
     if ($('reopt')) $('reopt').onclick = () => buildRoute(true);
     if ($('updClose')) $('updClose').onclick = () => { clearChanges(); renderPlan(); };
   };
-  const dep = departMs();
-  if (!plan || isNaN(dep)) {
+  const t0 = tripStart();
+  if (!plan || isNaN(t0)) {
     const stale = !plan && updating() && sum.querySelector('.sumcard');      // keep the old card, faded, while the route redraws
     sum.classList.toggle('stale', !!stale);
     if (!stale) sum.innerHTML = `<p class="hint lead">${plan ? 'Pick a leaving time in Settings.'
-      : n < 2 ? 'The first stop you add is the start. Add at least one more stop, then build the route.'
+      : nf ? '' : n < 2 ? 'The first stop you add is the start. Add at least one more stop, then build the route.'
       : building > 0 || updating() ? 'Working out the route…' : 'Press Build route to plan this trip.'}</p>`;
     out.className = 'hint'; out.textContent = 'Distance, gas, climbing and the best time to leave show here once the route is built.';
     wire(); return;
   }
-  const sim = simulate(dep), f = fuel(sim), loop = plan.legs.length === n;
-  const finish = loop ? sim.end : sim.end + dwellMin() * 60000;       // back at the start, or done at the last stop
+  const sim = simulate(t0), f = fuel(sim);
+  const last = plan.stops[plan.stops.length - 1];
+  const finish = plan.loop ? sim.end : sim.end + dwellOf(last) * 60000;       // back at the start, or done at the last stop
   const delay = sim.drive - sim.free;
-  const slots = daySlots().map(t => ({ t, past: t < Date.now() - 60000, drive: simulate(t).drive }));
+  const slots = daySlots().map(t => ({ t, past: t < Date.now() - 60000, drive: simulate(t, { live: false }).drive }));
   const open = slots.filter(s => !s.past);
   const best = open.reduce((a, s) => (!a || s.drive < a.drive - 30 ? s : a), null);
   const hi = Math.max(...slots.map(s => s.drive)), lo = Math.min(...slots.map(s => s.drive));
   const mi = m => (m / 1609.344).toFixed(1) + ' mi';
+  const today = day0(t0) === day0(Date.now());
+
+  // Banners: traffic first, then weather
+  if (sim.est) ban += `<div class="banner warn" id="estBanner"><b>${WARN}Live traffic isn't available</b>Times below are estimates from usual traffic for a ${new Date(t0).toLocaleDateString([], { weekday: 'long' })}. ${
+    trafficKey() ? "They'll update on their own when live traffic is back." : 'Add a live traffic key in Settings to get live times.'}</div>`;
+  if (sim.wx >= 60) ban += `<div class="banner warn wxb" id="wxBanner"><div><b>${sim.kind} expected ${today ? 'today' : 'that day'}</b>Arrival times were adjusted for weather</div>
+    <div class="pair"><span>Weather delay: <strong>+${Math.round(sim.wx / 60)} min</strong></span><span>Finish around <strong>${fmtClock(finish)}</strong></span></div></div>`;
+  const gusts = plan.stops.map(p => [p, wxAt(p, sim.at.get(p))]).filter(([, w]) => w && w.gust >= 40);
+  if (gusts.length) ban += `<div class="banner warn"><b>Strong wind</b>Gusts of ${Math.round(Math.max(...gusts.map(([, w]) => w.gust)))} mph near ${esc(stopName(gusts[0][0]))} around ${fmtClock(sim.at.get(gusts[0][0]))}.</div>`;
+  if (plan.fellBack) ban += `<div class="banner warn"><b>Main roads weren't available</b>This is the standard fastest route instead.</div>`;
 
   // Summary card
   let s = '<div class="sumcard">';
@@ -1110,15 +1454,10 @@ function renderPlan() {
     if (byDist ? sv.m > 300 : sv.sec > 30) s += `<div class="k">Best order saves you</div><div class="big">${byDist ? mi(sv.m) : fmtDur(sv.sec)} of driving</div>
       <div class="tiles two"><div><span>Optimized order</span><strong>${byDist ? mi(sv.after.m) : fmtHM(sv.after.sec)}</strong></div><div><span>Your original order</span><strong><s>${byDist ? mi(sv.before.m) : fmtHM(sv.before.sec)}</s></strong></div></div>`;
     else s += '<div class="k">Your order was already the best found</div>';
-  } else s += '<div class="k">Drive times from usual traffic</div>';
+  } else s += `<div class="k">${sim.est ? 'Estimates from usual traffic' : 'Drive times from live traffic'}</div>`;
+  if (plan.optimized && plan.saved && !sim.est) s += '<div class="k" style="margin-top:10px">Drive times from live traffic</div>';
   s += `<div class="tiles"><div><span>Total drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Traffic adds</span><strong>+${Math.round(sim.traf / 60)} min</strong></div><div><span>Finish around</span><strong>${fmtClock(finish)}</strong></div></div></div>`;
   sum.classList.remove('stale'); sum.innerHTML = s;
-
-  // Banners
-  if (plan.fellBack) ban += `<div class="banner warn"><b>Main roads weren't available</b>This is the standard fastest route instead.</div>`;
-  const probs = [];
-  active().forEach((p, k) => { const pr = wxProblem(wxAt(k, sim.arrive[k])); if (pr) probs.push(`${cap(pr)} at ${esc(stopName(p))} around ${fmtClock(sim.arrive[k])}`); });
-  if (probs.length) ban += `<div class="banner warn"><b>Weather on the way</b>${probs.join('. ')}. Drive times already allow for it.</div>`;
 
   // Trip details
   let h = `<div class="stats">
@@ -1127,28 +1466,27 @@ function renderPlan() {
     <div><strong>${fmtDur(sim.drive)}</strong><span>driving${delay > 90 ? `, incl. ${fmtDur(delay)} of delay` : ', clear roads'}</span></div>
     <div><strong>${plan.climb ? Math.round(plan.climb.gain * 3.281).toLocaleString() + ' ft' : plan.climbFailed ? '–' : '…'}</strong><span>${plan.climb ? `climbing, peak ${Math.round(plan.climb.high * 3.281).toLocaleString()} ft` : plan.climbFailed ? 'terrain could not be loaded' : 'checking terrain'}</span></div>
   </div>
-  <div class="note">Leave <b>${fmtClock(dep)}</b>, ${loop ? 'back at the start by' : 'at the last stop by'} <b>${fmtClock(sim.end)}</b>${new Date(sim.end).getDate() !== new Date(dep).getDate() ? ' the next day' : ''}.</div>`;
+  <div class="note">Leave <b>${fmtClock(t0)}</b>, ${plan.loop ? 'back at the start by' : 'at the last stop by'} <b>${fmtClock(sim.end)}</b>${new Date(sim.end).getDate() !== new Date(t0).getDate() ? ' the next day' : ''}.</div>`;
 
   if (plan.optimized && plan.saved) {
     const gal = plan.saved.m / 1609.344 / Math.max(1, +$('mpg').value || 25), usd = gal * (+$('gas').value || 0);
     if (plan.saved.sec > 30 || plan.saved.m > 300) h += `<div class="note good">Reordering saves about ${fmtDur(Math.max(0, plan.saved.sec))}, ${(plan.saved.m / 1609.344).toFixed(1)} mi and $${Math.max(0, usd).toFixed(2)} in gas.</div>`;
   }
-  if (!probs.length) {
-    if (weather && !wxAt(0, dep)) h += `<div class="note soft">No forecast that far out, so weather is not counted.</div>`;
-    else if (plan.wxFailed) h += `<div class="note soft">Weather could not be loaded, so it is not counted.</div>`;
-    else if (!weather) h += `<div class="note soft">Checking the forecast…</div>`;
-  }
+  if (weather && !wxAt(plan.stops[0], t0)) h += `<div class="note soft">No forecast that far out, so weather is not counted.</div>`;
+  else if (plan.wxFailed) h += `<div class="note soft">Weather could not be loaded, so it is not counted.</div>`;
+  else if (!weather) h += `<div class="note soft">Checking the forecast…</div>`;
+  else if (sim.wx < 60) h += `<div class="note soft">The forecast has nothing that slows this trip.</div>`;
   if (best && sim.drive - best.drive > 120) h += `<div class="banner ok" style="margin:10px 0 0"><b>A better time to leave</b>Leaving at ${fmtClock(best.t)} instead saves ${fmtDur(sim.drive - best.drive)} of driving. <button class="link" id="useBest">Use it</button></div>`;
   else if (best) h += `<div class="note good">This is about as good a leaving time as the day offers.</div>`;
 
   h += `<div class="chart">${slots.map((s, i) => {
     const pct = hi - lo < 1 ? 30 : 18 + 82 * (s.drive - lo) / (hi - lo);
-    const sel = Math.abs(s.t - dep) < 15 * 60000;
+    const sel = Math.abs(s.t - t0) < 15 * 60000;
     return `<i data-i="${i}" class="${s.past ? 'past' : ''} ${best && s.t === best.t ? 'best' : ''} ${sel ? 'sel' : ''}" style="height:${pct}%" title="Leave ${fmtClock(s.t)}: ${fmtDur(s.drive)} driving"></i>`;
   }).join('')}</div>
   <div class="axis"><span>5 AM</span><span>9 AM</span><span>1 PM</span><span>5 PM</span><span>9 PM</span></div>
   <div class="legend"><span><i style="background:var(--ink)"></i>your time</span><span><i style="background:var(--warn-line)"></i>best time</span><span>taller = more driving · click a bar</span></div>
-  <p class="hint">Traffic is a usual weekday or weekend pattern, not a live feed. Weather is the hourly forecast at each stop.</p>`;
+  <p class="hint">The chart uses the usual traffic for the day and hour. Weather is the hourly forecast at each stop.</p>`;
 
   out.className = ''; out.innerHTML = h;
   out.querySelectorAll('.chart i:not(.past)').forEach(b => b.onclick = () => setDepart(slots[+b.dataset.i].t));
@@ -1158,11 +1496,16 @@ function renderPlan() {
 function setDepart(ms) {
   const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
   $('depart').value = d.toISOString().slice(0, 16);
+  departChanged();
+}
+// A new leaving time: times move, and live traffic (if there is a key) is asked for again.
+function departChanged() {
   wasAt.clear();
   renderPoints(); renderPlan();
+  if (plan && trafficKey()) refreshTraffic();
 }
 // "Start route" shows the first stop on the map. (Checking stops off through the day comes with a later story.)
-$('mainBtn').onclick = () => { if (!plan) buildRoute(true); else if (active()[1]) selectStop(active()[1]); };
+$('mainBtn').onclick = () => { if (!plan) buildRoute(true); else if (plan.stops[1]) selectStop(plan.stops[1]); };
 $('sideBtn').onclick = () => { openSheet('addSheet'); $('addr').focus(); };
 
 // ---------- Sheets: Add a stop and Settings ----------
@@ -1186,7 +1529,10 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 });
 $('driver').value = store.get('ct-driver', 'Sam O.');
 $('driver').oninput = () => { store.set('ct-driver', $('driver').value.trim()); renderHeader(); };
-$('depart').onchange = () => { wasAt.clear(); renderPoints(); renderPlan(); };
+$('depart').onchange = departChanged;
+// Live traffic key (optional). It is kept in this browser only and never goes into a share link.
+$('trafficKey').value = trafficKey();
+$('trafficKey').onchange = () => { store.set('ct-traffic-key', $('trafficKey').value.trim()); renderHeader(); if (plan) refreshTraffic(); };
 $('optBtn').onclick = () => buildRoute(true);
 $('drawBtn').onclick = () => buildRoute(false);
 ['roundTrip', 'mainRoads', 'goal'].forEach(id => $(id).onchange = () => { if (plan) buildRoute(plan.optimized); });
@@ -1196,9 +1542,10 @@ setDepart(Math.ceil((Date.now() + 10 * 60000) / (30 * 60000)) * 30 * 60000);   /
 // The whole route rides in the URL hash (never sent to a server): stops, leaving time, minutes per stop, options.
 const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-// Each stop is [lat, lng, label] or, with a customer name, [lat, lng, label, name]; older 3-item links still load.
+// Each stop is [lat, lng, label], then a customer name if it has one, then its own minutes on site if it has them.
+// Older 3- and 4-item links still load. Stops with a flagged address are left out (they have no place yet).
 function routeLink() {
-  const data = { s: active().map(p => { const s = [+p.lat.toFixed(6), +p.lng.toFixed(6), p.label]; if (p.name) s.push(p.name); return s; }),
+  const data = { s: active().filter(located).map(p => { const s = [+p.lat.toFixed(6), +p.lng.toFixed(6), p.label]; if (p.name || p.mins != null) s.push(p.name || ''); if (p.mins != null) s.push(p.mins); return s; }),
     rt: $('roundTrip').checked ? 1 : 0, mr: $('mainRoads').checked ? 1 : 0, d: $('depart').value, dw: +$('dwell').value };
   return location.origin + location.pathname + '#r=' + b64url(JSON.stringify(data));
 }
@@ -1207,7 +1554,7 @@ function loadLink() {
   if (!m) return false;
   try {
     const data = JSON.parse(unb64url(m[1]));
-    points = data.s.map(([lat, lng, label, name]) => ({ lat, lng, label, name: name || '', on: true, town: townAt(lat, lng) || '' }));
+    points = data.s.map(([lat, lng, label, name, mins]) => ({ id: newId(), lat, lng, label, name: name || '', on: true, town: townAt(lat, lng) || '', check: 'found', ...(mins != null ? { mins } : {}) }));
     $('roundTrip').checked = !!data.rt; $('mainRoads').checked = !!data.mr;
     if (data.dw != null) $('dwell').value = data.dw;
     if (data.d) $('depart').value = data.d;
