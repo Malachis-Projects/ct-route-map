@@ -483,9 +483,11 @@ async function scrum53(browser) {
 
 (async () => {
   const browser = await chromium.launch(launchOpts);
+  // One story stopping early (say an outside service did not answer) does not stop the others.
   let ok = true;
-  if (!ONLY || ONLY.includes('SCRUM-53')) ok = await scrum53(browser);
-  for (const id of Object.keys(groups)) if (!ONLY || ONLY.includes(id)) ok = (await groups[id](browser)).pass && ok;
+  const run = async (id, fn) => { try { ok = (await fn()) && ok; } catch (e) { ok = false; console.error(`${id} stopped early:`, e.message.split('\n')[0], '\n'); } };
+  if (!ONLY || ONLY.includes('SCRUM-53')) await run('SCRUM-53', () => scrum53(browser));
+  for (const id of Object.keys(groups)) if (!ONLY || ONLY.includes(id)) await run(id, async () => (await groups[id](browser)).pass);
   await browser.close();
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

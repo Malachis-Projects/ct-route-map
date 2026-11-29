@@ -109,7 +109,7 @@ function tomtom(url, world) {
   const pts = decodeURIComponent(m[1]).split(':').map(c => c.split(',').map(Number));
   const f = world.trafficFactors || [1.04, 1.03, 1.42, 1.19, 1.02, 1.06, 1.12, 1.03];
   const legs = pts.slice(1).map((b, i) => {
-    const free = Math.round(driveSec(pts[i], b)), time = Math.round(free * f[i % f.length]);
+    const free = Math.round(driveSec(pts[i], b)), time = Math.round(free * (world.trafficFor ? world.trafficFor(pts[i], b) : f[i % f.length]));
     return { summary: { lengthInMeters: Math.round(roadDist(pts[i], b)), travelTimeInSeconds: time, trafficDelayInSeconds: time - free, noTrafficTravelTimeInSeconds: free } };
   });
   return { formatVersion: '0.0.12', routes: [{ summary: { travelTimeInSeconds: legs.reduce((a, l) => a + l.summary.travelTimeInSeconds, 0) }, legs }] };
@@ -165,7 +165,7 @@ function valhalla(path, body, world) {
 }
 
 function makeWorld(extra = {}) {
-  return { now: () => Date.now(), tomtom: 'ok', weather: null, elevation: null, places: [], streets: [], seen: {}, calls: { tomtom: 0, photon: 0, osrm: 0, weather: 0, elevation: 0, valhalla: 0, tiles: 0 }, ...extra };
+  return { now: () => Date.now(), tomtom: 'ok', weather: null, elevation: null, places: [], streets: [], seen: {}, urls: { tomtom: [] }, calls: { tomtom: 0, photon: 0, osrm: 0, weather: 0, elevation: 0, valhalla: 0, tiles: 0 }, ...extra };
 }
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 async function installStubs(context, world, only) {
@@ -186,7 +186,7 @@ async function installStubs(context, world, only) {
     json(r, elev ? elevation(u, world) : forecast(u, world));
   });
   if (on('tomtom')) await context.route('https://api.tomtom.com/**', r => {
-    world.calls.tomtom++; world.seen.tomtom = r.request().url();
+    world.calls.tomtom++; world.seen.tomtom = r.request().url(); world.urls.tomtom.push(r.request().url());
     if (world.tomtom !== 'ok') return json(r, { detailedError: { code: 'SERVICE_UNAVAILABLE', message: 'stubbed outage' } }, 503);
     json(r, tomtom(new URL(r.request().url()), world));
   });

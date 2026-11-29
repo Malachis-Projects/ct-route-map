@@ -136,7 +136,7 @@ groups['SCRUM-56'] = async browser => {
 // =====================================================================================================================
 groups['SCRUM-37'] = async browser => {
   const t = recorder('SCRUM-37');
-  const { page, world, errors, stubbed, context } = await open(browser, { stubAlso: ['tomtom', 'weather'] });
+  const { page, world, errors, stubbed, context, setNow } = await open(browser, { stubAlso: ['tomtom', 'weather'] });
   // ---- AC1: 17 lines (the shop and 16 stops) into a day that holds 15
   const all = [SHOP, ...STOPS, ...MORE];
   await importCsv(page, 'thursday-stops.csv', csv(all, { 2: 60, 4: 30 }));
@@ -233,6 +233,30 @@ groups['SCRUM-37'] = async browser => {
   t.check('AC4', 'It says how much driving the best order saves', card.startsWith(`Best order saves you ${sv.words} of driving`), card.slice(0, 48));
   t.check('AC4', 'The totals are there too: Total drive, Traffic adds, Finish around', /Total drive.*Traffic adds.*Finish around/.test(card));
   await t.shot(page, 'AC4', 'optimized-against-original', 'After Build route: the optimized order against the original order, and the saving.');
+
+  // ---- AC5: a stop added mid-day (the SCRUM-54 work, checked in full there)
+  await page.locator('#mainBtn').tap();                                     // Start route
+  await setNow(at('09:00'));
+  await page.locator('#pts .pt').nth(1).locator('.num').tap(); await routed(page);
+  const was = await rowsOf(page);
+  await setNow(at('11:58'));
+  await page.locator('#sideBtn').tap();
+  await page.fill('#custName', 'Nguyen residence');
+  await page.locator('#addr').pressSequentially('27 West Main St, New Britain', { delay: 15 });
+  await page.waitForSelector('#addrResults li:not(.empty)', { timeout: 30000 });
+  await page.locator('#addr').press('Enter');
+  await page.waitForFunction(() => points.length === 9 && !!plan && building === 0 && redrawTimer === null, null, { timeout: 60000 });
+  if (await page.locator('#addSheet.open').count()) await page.locator('#addSheet .done').tap();
+  await toList(page); await top(page);
+  const nowR = await rowsOf(page), mid = await page.evaluate(() => ({ optimized: plan.optimized, first: plan.stops[0].name, order: plan.stops.slice(1).map(p => p.name) }));
+  const at5 = nowR.findIndex(x => x.name === 'Nguyen residence');
+  t.check('AC5', 'A stop added after the day has started is tagged NEW', nowR[at5].isNew && nowR[at5].tags.includes('NEW'));
+  t.check('AC5', 'The stops still to do are put in a new best order, starting from the last finished stop', mid.optimized && mid.first === was[1].name && mid.order.join('|') === nowR.slice(2).map(x => x.name).join('|'), mid.order.join(' → '));
+  t.check('AC5', 'The new stop is slotted into the route, not left at the end', at5 > 1 && at5 < 8, `now stop ${at5} of 8`);
+  t.check('AC5', 'The finished stop did not move', nowR[1].name === was[1].name && nowR[1].status === 'done' && nowR[1].eta === '9:00 AM');
+  const upd5 = await text(page, '#updCard');
+  t.check('AC5', 'A "Route updated" card says what was added and when', upd5.startsWith('Route updated Nguyen residence was added at 11:58 AM. Your remaining stops were re-ordered'), upd5.slice(0, 96));
+  await t.shot(page, 'AC5', 'reordered-after-a-new-stop', 'A stop added at 11:58 AM: the remaining stops are re-ordered and the new one is tagged NEW.');
   t.check('AC4', 'No script errors', errors.length === 0, errors.join('; '));
   await context.close();
   return t.finish({ stubbed: [...stubbed] });
@@ -369,6 +393,263 @@ groups['SCRUM-55'] = async browser => {
   await page.waitForFunction(() => !!weather && building === 0, null, { timeout: 30000 });
   r = (await rowsOf(page)).filter(x => x.on);
   t.check('AC3', 'On a clear day there is no weather banner, tag or struck-through time', await page.locator('#wxBanner').count() === 0 && r.every(x => !x.was && !x.tags.some(g => /\+\d+ min/.test(g))));
+  t.check('AC3', 'No script errors', errors.length === 0, errors.join('; '));
+  await context.close();
+  return t.finish({ stubbed: [...stubbed] });
+};
+
+// =====================================================================================================================
+// A day under way: the shop and seven stops, a live traffic key (stubbed), built in the order listed, route started.
+async function dayUnderWay(browser, extra = {}) {
+  const ctx = await open(browser, { stubAlso: ['tomtom', 'weather'], ...extra });
+  const { page } = ctx;
+  await paste(page, [SHOP, ...STOPS]);
+  await saveKey(page, 'stub-key');
+  await setDepart(page, '08:00');
+  await toList(page);
+  await page.evaluate(() => $('drawBtn').click());
+  await routed(page); await settled(page);
+  return ctx;
+}
+const checkAt = async (ctx, hhmm, tapIt) => { await ctx.setNow(at(hhmm)); await tapIt(); await routed(ctx.page); };
+const numOf = (page, i) => page.locator('#pts .pt').nth(i).locator('.num');
+
+groups['SCRUM-41'] = async browser => {
+  const t = recorder('SCRUM-41');
+  // Count any request for the device's location, from the very first script on the page.
+  const spy = () => { window.__geo = 0; const g = navigator.geolocation; if (g) for (const k of ['getCurrentPosition', 'watchPosition']) { const f = g[k].bind(g); g[k] = (...a) => { window.__geo++; return f(...a); }; } };
+  const ctx = await dayUnderWay(browser, { init: spy });
+  const { page, world, errors, stubbed, setNow, context } = ctx;
+  const names = () => page.evaluate(() => points.map(p => p.name));
+
+  // ---- AC1
+  let r = await rowsOf(page);
+  t.check('AC1', 'Before the day starts, the black button says "Start route" and numbers are not check-off buttons', await page.textContent('#mainBtn') === 'Start route' && await page.locator('#pts .num.tap').count() === 0);
+  await page.locator('#mainBtn').tap();
+  t.check('AC1', '"Start route" starts the day: the button becomes "Navigate to next" and the list says how to check off', await page.textContent('#mainBtn') === 'Navigate to next' && await page.locator('#tapHint').isVisible() && await page.textContent('#tapHint') === "Tap a stop's number to check it off.");
+  t.check('AC1', 'Every stop starts as Not started, with its number as the check-off button', r.slice(1).every(x => x.status === null) && await page.locator('#pts .num.tap').count() === 7);
+  const order0 = await names();
+  await checkAt(ctx, '08:59', () => numOf(page, 1).tap());
+  r = await rowsOf(page);
+  t.check('AC1', 'One tap on a stop\'s number marks it Done (no confirm step)', r[1].status === 'done' && await page.locator('#checkSheet').isHidden(), r[1].name);
+  t.check('AC1', 'The check-off time is saved and shown', await page.evaluate(() => points[1].doneAt) === at('08:59').getTime() && r[1].eta === '8:59 AM', r[1].eta);
+  await checkAt(ctx, '10:11', () => numOf(page, 3).tap());            // out of order: stop 3 before stop 2
+  r = await rowsOf(page);
+  t.check('AC1', 'Stops can be checked off in any order', r[3].status === 'done' && r[2].status === null, `${r[3].name} done before ${r[2].name}`);
+  t.check('AC1', 'The other stops keep their order', (await names()).join('|') === order0.join('|'));
+  await top(page);
+  const btns = await page.evaluate(() => [...rows.get(points[2]).querySelectorAll('.acts2 button')].map(b => b.textContent));
+  t.check('AC1', 'The next stop also shows "Mark done" and "Couldn\'t finish" buttons', btns.join('|') === "✓ Mark done|Couldn't finish", btns.join(' / '));
+  await t.shot(page, 'AC1', 'tap-a-number-to-mark-done', 'Two stops marked Done with one tap each, out of order. The next stop shows its check-off buttons.');
+  await checkAt(ctx, '11:23', () => page.locator('#pts .pt').nth(2).locator('.mk-done').tap());
+  r = await rowsOf(page);
+  t.check('AC1', '"Mark done" on the card does the same in one tap', r[2].status === 'done' && r[2].eta === '11:23 AM' && await text(page, '#doneCount') === '3 done', await text(page, '#doneCount'));
+
+  // ---- AC2
+  await setNow(at('12:01'));
+  const card4 = page.locator('#pts .pt').nth(4);
+  await card4.locator('.mk-fail').tap();
+  const sheet = await page.evaluate(() => ({ open: !$('checkSheet').hidden, title: $('ckTitle').textContent, sub: $('ckSub').textContent, reasons: [...document.querySelectorAll('#ckReasons input')].map(i => i.value), hint: $('ckReasons').querySelector('.hint').textContent, save: $('ckSave').textContent }));
+  t.check('AC2', '"Couldn\'t finish" opens a sheet for that stop', sheet.open && sheet.title === "Couldn't finish" && sheet.sub === '12:01 PM · Lopez Auto Body', sheet.sub);
+  t.check('AC2', 'It offers four reasons: Customer not home, Needs parts, Needs a return visit, Other', sheet.reasons.join('|') === 'Customer not home|Needs parts|Needs a return visit|Other', sheet.reasons.join(', '));
+  await page.locator('#ckSave').tap();
+  t.check('AC2', 'Nothing is saved until a reason is picked', await page.textContent('#ckErr') === 'Pick a reason.' && (await rowsOf(page))[4].status === null && await page.locator('#checkSheet').isVisible());
+  await page.locator('#ckReasons input[value="Other"]').check();
+  await page.locator('#ckSave').tap();
+  t.check('AC2', '"Other" needs a note ("If you pick Other, add a note.")', sheet.hint === 'If you pick Other, add a note.' && await page.textContent('#ckErr') === 'For Other, add a note that says why.' && (await rowsOf(page))[4].status === null);
+  await page.locator('#ckReasons input[value="Needs parts"]').check();
+  const NOTE = 'Rooftop unit needs a new capacitor. Ordered it, about 2 days out.';
+  // ---- AC3 (the note box on this sheet)
+  await page.fill('#ckNote', 'x'.repeat(300));
+  t.check('AC3', 'A note stops at 250 characters', await page.inputValue('#ckNote').then(v => v.length) === 250 && await page.textContent('#ckCount') === '250 / 250', await page.textContent('#ckCount'));
+  await page.fill('#ckNote', NOTE);
+  t.check('AC3', 'A counter shows the length as you type', await page.textContent('#ckCount') === `${NOTE.length} / 250`, await page.textContent('#ckCount'));
+  t.check('AC3', 'The sheet says notes stay inside the company', /Notes stay inside the company\s*Customers never see them\./.test(await text(page, '#checkSheet .infocard')));
+  await t.shot(page, 'AC2', 'reason-and-note', 'The Couldn\'t finish sheet: a reason picked and a note with its counter.');
+  await page.locator('#ckSave').tap();
+  await routed(page);
+  r = await rowsOf(page);
+  const saved = await page.evaluate(() => ({ status: points[4].status, reason: points[4].reason, note: points[4].note, doneAt: points[4].doneAt }));
+  t.check('AC2', 'With a reason picked the stop is saved as Couldn\'t finish, with the reason and the time', saved.status === 'failed' && saved.reason === 'Needs parts' && saved.doneAt === at('12:01').getTime() && /^Couldn't finish: Needs parts · locked/.test(r[4].meta) && r[4].eta === '12:01 PM', r[4].meta.split(' · Add')[0]);
+  t.check('AC3', 'The note is saved on that stop and shows on its card', saved.note === NOTE && await page.evaluate(() => rows.get(points[4]).querySelector('.notebox').textContent) === NOTE);
+  await top(page);
+  await page.evaluate(() => { rows.get(points[4]).scrollIntoView({ block: 'center' }); });
+  await t.shot(page, 'AC2', 'couldnt-finish-saved', 'Saved as Couldn\'t finish: the reason, the time and the note, and a Route updated card.');
+  // a note on a Done stop
+  await page.locator('#pts .pt').nth(1).locator('.notebtn').tap();
+  const noteSheet = await page.evaluate(() => ({ title: $('ckTitle').textContent, reasons: $('ckReasons').hidden, save: $('ckSave').textContent }));
+  await page.fill('#ckNote', 'Replaced blower motor. Office manager wants a quote on the back unit.');
+  await page.locator('#ckSave').tap();
+  t.check('AC3', 'A note can be added to a Done stop (optional)', noteSheet.title === 'Note' && noteSheet.reasons && noteSheet.save === 'Save note' && await page.evaluate(() => points[1].note) === 'Replaced blower motor. Office manager wants a quote on the back unit.');
+  t.check('AC3', 'Each stop holds one note: editing replaces it', await page.locator('#pts .pt').nth(1).locator('.notebtn').textContent() === 'Edit note' && await page.locator('#pts .pt').nth(1).locator('.notebox').count() === 1);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ct-stops')));
+  t.check('AC3', 'Status, check-off time, reason and note are saved in the browser', stored[4].status === 'failed' && stored[4].reason === 'Needs parts' && stored[4].note === NOTE && stored[4].doneAt > 0 && stored[1].note.startsWith('Replaced'));
+  const link = Buffer.from((await page.evaluate(() => routeLink())).split('#r=')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+  t.check('AC3', 'Notes are left out of share links', !/capacitor|blower|Needs parts/.test(link));
+  await page.evaluate(() => { rows.get(points[1]).scrollIntoView({ block: 'start' }); });
+  await t.shot(page, 'AC3', 'notes-on-stops', 'Notes on a Done stop and on the Couldn\'t-finish stop.');
+
+  // ---- AC4
+  const after = await simOf(page), st = await page.evaluate(() => ({ first: plan.stops[0].name, t0: tripStart(), legs: plan.traffic.legs.map(l => l.dur), stops: plan.stops.map(p => p.name) }));
+  r = await rowsOf(page);
+  t.check('AC4', 'A checked-off stop is locked: gray card, "Done · locked" or "Couldn\'t finish: reason · locked"', [1, 2, 3].every(i => /fin/.test(r[i].cls) && /^Done · locked/.test(r[i].meta)) && /fin/.test(r[4].cls) && await page.evaluate(() => getComputedStyle(rows.get(points[1])).backgroundColor) === 'rgb(235, 235, 232)');
+  await page.locator('#editBtn').tap();
+  const lock = await page.evaluate(() => ({ tools: [1, 2, 3, 4].map(i => !!rows.get(points[i]).querySelector('.tools')), upOf5: rows.get(points[5]).querySelector('.up').disabled, toolsOf5: !!rows.get(points[5]).querySelector('.keep') }));
+  t.check('AC4', 'It can\'t be moved, removed or canceled: it has no edit controls, and no stop can be moved past it', lock.tools.every(x => !x) && lock.upOf5 && lock.toolsOf5);
+  await page.locator('#editBtn').tap();
+  t.check('AC4', 'Its number is no longer a button, so it can\'t be checked off twice', await page.evaluate(() => [1, 2, 3, 4].every(i => !rows.get(points[i]).querySelector('.num.tap'))) && await page.evaluate(() => { const d = points[1].doneAt; checkOff(points[1], 'done'); return points[1].doneAt === d; }));
+  t.check('AC4', 'The stops left are timed again from the check-off time', st.first === 'Lopez Auto Body' && st.t0 === at('12:01').getTime() && Math.abs(after.at[1] - (st.t0 + st.legs[0] * 1000)) < 1000, `${st.stops[1]}: 12:01 PM + ${Math.round(st.legs[0] / 60)} min drive = ${r[5].time}`);
+  t.check('AC4', 'Each stop left shows its new time, with the old time struck through', r.slice(5).every((x, i) => sameMinute(x.time, after.at[i + 1]) && x.was && x.was !== x.time), r.slice(5).map(x => `${x.time} (was ${x.was})`).join(', '));
+  const upd = await text(page, '#updCard');
+  t.check('AC4', 'A "Route updated" card says what was saved and how far the day moved', /^Route updated Lopez Auto Body was saved as Couldn't finish\. Your remaining stops moved \d+ min (earlier|later)\. Remaining drive .* Finish around /.test(upd), upd);
+  // undo
+  const bar = await text(page, '#undoBar');
+  t.check('AC4', 'An Undo bar names the last check-off', bar === "Lopez Auto Body saved Couldn't finish · Needs parts · note added ↶ Undo", bar);
+  await top(page);
+  await t.shot(page, 'AC4', 'locked-and-retimed', 'Finished stops are gray and locked. The stops left are re-timed from the check-off, old times struck through.');
+  await page.locator('#undoBtn').tap();
+  await routed(page);
+  r = await rowsOf(page);
+  t.check('AC4', 'Undo puts the last stop back to Not started (and removes the note saved with it)', r[4].status === null && await page.evaluate(() => points[4].note === undefined && points[4].doneAt === undefined) && await page.locator('#undoBar').isHidden());
+  t.check('AC4', 'Only the last check-off can be undone: earlier ones stay locked', r[1].status === 'done' && r[2].status === 'done' && r[3].status === 'done');
+  await checkAt(ctx, '12:05', () => numOf(page, 4).tap());
+  await checkAt(ctx, '12:50', () => numOf(page, 5).tap());
+  t.check('AC4', 'After another check-off, Undo is for that one only', (await text(page, '#undoBar')).startsWith('Kim residence saved Done') && await page.evaluate(() => lastCheck.id === points[5].id));
+  await page.locator('#undoBtn').tap(); await routed(page);
+  await page.locator('#pts .pt').nth(4).locator('.notebtn').tap();
+  await page.fill('#ckNote', 'Rooftop unit fixed with the spare capacitor from the van.');
+  await page.locator('#ckSave').tap();
+
+  // ---- AC5
+  await page.locator('#settingsBtn').tap();
+  await t.shot(page, 'AC5', 'view-as-switch', 'Settings: the View as switch (a demo switch, not real accounts).');
+  await page.locator('#roleMgr').tap();
+  await page.locator('#settingsSheet .done').tap();
+  await top(page);
+  r = await rowsOf(page);
+  const mg = await page.evaluate(() => ({ title: $('hdTitle').textContent, pill: !$('viewOnly').hidden && $('viewOnly').textContent, info: $('mgrInfo') && $('mgrInfo').textContent, note: !$('viewOnlyNote').hidden && $('viewOnlyNote').textContent,
+    edit: $('editBtn').hidden, bar: $('abRow').hidden, undo: $('undoBar').hidden, taps: document.querySelectorAll('#pts .num.tap, #pts .acts2, #pts .notebtn, #pts .tools, #pts .fixlink, #pts .arrivebtn').length,
+    ro: [...document.querySelectorAll('#pts .cust')].every(i => i.readOnly), settings: ['driver', 'depart', 'dwell', 'roundTrip', 'trafficKey', 'optBtn', 'drawBtn', 'newDay'].every(id => $(id).disabled), count: $('doneCount').textContent }));
+  t.check('AC5', 'Manager view is marked: "Sam O.\'s route", a "View only" tag, and a line at the bottom', mg.title === "Sam O.'s route" && mg.pill === 'View only' && mg.note === "View only. Managers can see stops and notes but can't change them.", mg.note);
+  t.check('AC5', 'A manager sees each stop\'s status', /^Done$/.test(r[1].meta) && /^Done$/.test(r[4].meta) && r[5].status === null && r[5].tags.includes('NEXT') && mg.count === '4 checked off', mg.count);
+  t.check('AC5', 'A manager sees the check-off times', r[1].eta === '8:59 AM' && r[2].eta === '11:23 AM' && r[3].eta === '10:11 AM' && r[4].eta === '12:05 PM', [1, 2, 3, 4].map(i => `${r[i].name} ${r[i].eta}`).join(', '));
+  t.check('AC5', 'A manager sees the notes', await page.evaluate(() => [1, 4].every(i => rows.get(points[i]).querySelector('.notebox').textContent === points[i].note)));
+  t.check('AC5', 'Every edit control is gone: no Edit, Add stop, check-off, note, undo or address-fix controls', mg.edit && mg.bar && mg.undo && mg.taps === 0 && mg.ro && await page.locator('#sideBtn').isHidden() && await page.locator('#mainBtn').isHidden());
+  t.check('AC5', 'Trip settings are switched off for a manager', mg.settings);
+  const tryIt = await page.evaluate(() => { const before = JSON.stringify(points); checkOff(points[5], 'done'); arrive(points[6]); addPoint(41.76, -72.68, 'x'); undoCheck(); newDay(); openCheck(points[1], 'note'); return { same: JSON.stringify(points) === before, sheet: $('checkSheet').hidden }; });
+  t.check('AC5', 'Nothing a manager does changes the route (check-off, arrive, add, undo and new day all do nothing)', tryIt.same && tryIt.sheet);
+  await t.shot(page, 'AC5', 'manager-view', 'Manager view: statuses, check-off times and notes, marked View only, with no edit controls.');
+  // a Couldn't-finish stop in manager view
+  await page.evaluate(() => { setRole('tech'); });
+  await setNow(at('13:10'));
+  await page.locator('#pts .pt').nth(5).locator('.mk-fail').tap();
+  await page.locator('#ckReasons input[value="Customer not home"]').check();
+  await page.locator('#ckSave').tap(); await routed(page);
+  await page.evaluate(() => { setRole('manager'); rows.get(points[5]).scrollIntoView({ block: 'center' }); });
+  r = await rowsOf(page);
+  t.check('AC5', 'A Couldn\'t-finish stop shows its reason and "Needs rescheduling" to the manager', r[5].meta === "Couldn't finish: Customer not home" && r[5].tags.includes('Needs rescheduling') && r[5].eta === '1:10 PM', `${r[5].meta} · ${r[5].tags.join(', ')}`);
+  await t.shot(page, 'AC5', 'manager-sees-couldnt-finish', 'Further down in manager view: the Couldn\'t-finish stop with its reason and time, and the NEXT stop.');
+  await page.evaluate(() => { setRole('tech'); });
+  t.check('AC5', 'Back in Tech view the controls return', await page.locator('#pts .num.tap').count() > 0 && await page.locator('#sideBtn').isVisible() && await page.evaluate(() => !$('driver').disabled));
+
+  // ---- AC6
+  const src = await page.evaluate(() => document.documentElement.outerHTML);
+  t.check('AC6', 'The app never asks the device for its location (no location call anywhere in the page)', !/navigator\s*\.\s*geolocation|getCurrentPosition|watchPosition/.test(src));
+  t.check('AC6', 'Through the whole day above, the browser\'s location was requested 0 times', await page.evaluate(() => window.__geo) === 0, `${await page.evaluate(() => window.__geo)} requests`);
+  const keys = await page.evaluate(() => ({ stop: [...new Set(JSON.parse(localStorage.getItem('ct-stops')).flatMap(p => Object.keys(p)))].sort(), day: Object.keys(JSON.parse(localStorage.getItem('ct-day')) || {}), all: Object.keys(localStorage).sort() }));
+  t.check('AC6', 'What is saved for the day is check-off times, reasons and notes: no position of the tech', keys.day.sort().join(',') === 'leave,startedAt' && !keys.stop.some(k => /gps|position|coords|accuracy|heading|speed/i.test(k)) && keys.stop.includes('doneAt'), `stop fields: ${keys.stop.join(', ')}`);
+  await page.evaluate(() => { setRole('manager'); document.querySelector('aside').scrollTop = 0; });
+  t.check('AC6', 'Manager view says "Check-off times only. No live location is shown."', await text(page, '#mgrInfo') === 'Check-off times only No live location is shown.');
+  await t.shot(page, 'AC6', 'no-live-location', 'Manager view states it: check-off times only, no live location.');
+  t.check('AC6', 'No script errors', errors.length === 0, errors.join('; '));
+  await context.close();
+  return t.finish({ stubbed: [...stubbed] });
+};
+
+// =====================================================================================================================
+groups['SCRUM-54'] = async browser => {
+  const t = recorder('SCRUM-54');
+  // Light snow over Glastonbury around midday, so the weather has something to say when the route is re-ordered.
+  const snow = (i, hour, day, lat, lng) => (Math.abs(lat - 41.7069) < 0.01 && Math.abs(lng + 72.609) < 0.01 && hour >= 11 && hour < 16 ? { snow: 0.2, temp: 30 } : { temp: 34 });
+  const ctx = await dayUnderWay(browser, { world: makeWorld({ weather: snow }) });
+  const { page, world, errors, stubbed, setNow, context } = ctx;
+  await page.locator('#mainBtn').tap();
+  await checkAt(ctx, '08:22', () => numOf(page, 1).tap());
+  await checkAt(ctx, '09:25', () => numOf(page, 2).tap());
+  await checkAt(ctx, '10:48', () => numOf(page, 3).tap());
+  await checkAt(ctx, '11:49', () => page.locator('#pts .pt').nth(4).locator('.arrivebtn').tap());
+  let r = await rowsOf(page);
+  t.check('AC1', 'Before the change: three stops are Done and the fourth is "In progress · locked"', [1, 2, 3].every(i => r[i].status === 'done') && r[4].label === 'ARRIVED' && r[4].time === '11:49 AM' && r[4].tags.includes('In progress · locked') && await text(page, '#doneCount') === '3 done · 1 in progress', await text(page, '#doneCount'));
+  const before = { names: r.map(x => x.name), calls: { ...world.calls } };
+
+  // ---- add a stop at 11:58
+  await setNow(at('11:58'));
+  await page.locator('#sideBtn').tap();
+  t.check('AC1', 'The Add a stop sheet says "Finished stops stay put. Only your remaining stops get re-ordered."', /Finished stops stay put\s*Only your remaining stops get re-ordered\./.test(await text(page, '#dayInfo')));
+  await page.fill('#custName', 'Nguyen residence');
+  await page.locator('#addr').pressSequentially('27 West Main St, New Britain', { delay: 15 });
+  await page.waitForSelector('#addrResults li:not(.empty)', { timeout: 30000 });
+  await page.locator('#addr').press('Enter');
+  await page.waitForFunction(() => points.length === 9 && !!plan && building === 0 && redrawTimer === null, null, { timeout: 60000 });
+  await settled(page);
+  if (await page.locator('#addSheet.open').count()) await page.locator('#addSheet .done').tap();
+  await toList(page); await top(page);
+  r = await rowsOf(page);
+  const now = { names: r.map(x => x.name), plan: await page.evaluate(() => ({ stops: plan.stops.map(p => p.name), optimized: plan.optimized, t0: tripStart(), home: plan.home && plan.home.name })) };
+
+  // ---- AC1
+  t.check('AC1', 'The three Done stops are exactly where they were', now.names.slice(0, 4).join('|') === before.names.slice(0, 4).join('|') && [1, 2, 3].every(i => r[i].status === 'done' && /fin/.test(r[i].cls)), now.names.slice(1, 4).join(', '));
+  t.check('AC1', 'Their check-off times did not change', r[1].eta === '8:22 AM' && r[2].eta === '9:25 AM' && r[3].eta === '10:48 AM');
+  t.check('AC1', 'The stop in progress stays put too, still "In progress · locked"', now.names[4] === before.names[4] && r[4].tags.includes('In progress · locked') && r[4].time === '11:49 AM', now.names[4]);
+  t.check('AC1', 'Only the stops not yet done changed places: the new stop moved up from the end of the list', now.names.indexOf('Nguyen residence') < 8 && now.names.indexOf('Nguyen residence') > 4 && now.names.slice(5).sort().join('|') === [...before.names.slice(5), 'Nguyen residence'].sort().join('|'), `now: ${now.names.slice(5).join(' → ')}`);
+  t.check('AC1', 'The re-ordered route begins at the stop the tech is at and still ends back at the shop', now.plan.stops[0] === 'Lopez Auto Body' && now.plan.optimized && now.plan.home === 'Shop' && now.plan.stops.slice(1).join('|') === now.names.slice(5).join('|'));
+  await t.shot(page, 'AC1', 'finished-stops-stay-put', 'After adding a stop at 11:58 AM: the Route updated card, with the Done stops and the stop in progress unchanged.');
+
+  // ---- AC2
+  const upd = await text(page, '#updCard');
+  t.check('AC2', 'A "Route updated" card says what was added, when, and that current traffic and weather were used', upd.startsWith('Route updated Nguyen residence was added at 11:58 AM. Your remaining stops were re-ordered using current traffic and weather.'), upd);
+  t.check('AC2', 'The card shows Remaining drive and Finish around', /Remaining drive \d.* Finish around ~?\d{1,2}:\d\d [AP]M/.test(upd));
+  const w = new URL(world.seen.weather);
+  t.check('AC2', 'The weather was asked for again at the moment of the change, for the stops still to do (the new one included)', world.calls.weather > before.calls.weather && w.searchParams.get('latitude').split(',').includes('41.6681'), `${world.calls.weather - before.calls.weather} forecast request(s)`);
+  const asked = world.urls.tomtom.slice(before.calls.tomtom);
+  t.check('AC2', 'Live traffic was asked for again at that moment: the candidate orders are timed for "now"', asked.filter(u => !/departAt/.test(u)).length >= 2 && asked.every(u => /traffic=true/.test(u)), `${asked.length} request(s): two orders compared for now, then the new route`);
+  const unit = await page.evaluate(() => {
+    const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' }, now = Date.now(), hour = { time: [Math.floor(now / 1000) - 60], temperature_2m: [30], precipitation_probability: [90], precipitation: [0], snowfall: [0.2], weather_code: [73], wind_gusts_10m: [5] };
+    const clear = { ...hour, snowfall: [0], weather_code: [2] }, M = [[0, 100, 100], [100, 0, 100], [100, 100, 0]];
+    return { out: costNow(M, [a, b, c], new Map([[a, clear], [b, hour], [c, clear]]), now), tm: trafficMult(now) };
+  });
+  t.check('AC2', 'In the re-order, every drive is weighed by the traffic level now and the weather now at the stop it leads to', Math.abs(unit.out[0][1] - 100 * unit.tm * 1.3) < 1e-6 && Math.abs(unit.out[0][2] - 100 * unit.tm) < 1e-6 && Math.abs(unit.out[2][1] - 100 * unit.tm * 1.3) < 1e-6, `drives into the snowy stop cost 30% more (traffic factor ${unit.tm.toFixed(2)})`);
+  const s = await simOf(page), tr = await page.evaluate(() => plan.traffic);
+  t.check('AC2', 'The new times start from now, at the stop in progress, and use the live drive times', now.plan.t0 === at('11:49').getTime() + 45 * 60000 && tr.source === 'live' && s.legs.every((l, i) => l.drive >= tr.legs[i].dur - 1), `leaves ${r[4].name} at 12:34 PM`);
+  const snowy = r.find(x => x.name === 'Walsh residence');
+  t.check('AC2', 'The weather at the time shows in the new times: the snowy stop is tagged with its delay', !!snowy && snowy.tags.some(g => /^Snow \+\d+ min$/.test(g)), snowy && snowy.tags.join(', '));
+  await page.evaluate(() => { rows.get(points.find(p => p.isNew)).scrollIntoView({ block: 'center' }); });
+  await t.shot(page, 'AC2', 'reordered-with-traffic-and-weather', 'The remaining stops in their new order, with the new stop slotted in and the live traffic and weather tags.');
+
+  // ---- AC3
+  const nw = () => page.evaluate(() => { const p = points.find(x => x.name === 'Nguyen residence'); return { isNew: !!p.isNew, card: !!rows.get(p).querySelector('.tag.new'), pin: !!markers.get(p).getElement().querySelector('.pin-new'), others: points.filter(x => x !== p && x.isNew).length }; });
+  let n = await nw();
+  t.check('AC3', 'The stop added during the day is tagged NEW on its card', n.isNew && n.card && n.others === 0);
+  t.check('AC3', 'Its pin carries the NEW flag', n.pin);
+  await checkAt(ctx, '12:36', () => numOf(page, 4).tap());
+  n = await nw();
+  t.check('AC3', 'The tag stays after another stop is checked off', n.isNew && n.card && n.pin);
+  await page.evaluate(() => $('optBtn').click()); await routed(page);
+  n = await nw();
+  t.check('AC3', 'The tag stays after the remaining stops are optimized again', n.isNew && n.card && (await rowsOf(page)).slice(1, 5).every(x => x.status === 'done'));
+  await page.reload(); await page.evaluate(() => document.fonts.ready);
+  await routed(page);                      // a reload during the day draws the rest of the route again by itself
+  n = await page.evaluate(() => { const p = points.find(x => x.name === 'Nguyen residence'); return { isNew: !!p.isNew, card: !!rows.get(p).querySelector('.tag.new'), pin: !!markers.get(p).getElement().querySelector('.pin-new') }; });
+  t.check('AC3', 'The tag is still there after the page is reloaded', n.isNew && n.card && n.pin);
+  await toMap(page);
+  await page.evaluate(() => { sel = null; fitMap(L.latLngBounds(points.filter(p => !finished(p)).map(p => [p.lat, p.lng])), { padding: [34, 34], animate: false }); });
+  await page.waitForTimeout(1500);
+  await t.shot(page, 'AC3', 'new-flag-on-the-pin', 'On the map: the new stop\'s pin carries the NEW flag.');
+  await toList(page);
+  await page.evaluate(() => { rows.get(points.find(p => p.isNew)).scrollIntoView({ block: 'center' }); });
+  await t.shot(page, 'AC3', 'new-tag-on-the-card', 'In the list: the NEW tag on the added stop.');
+  await page.evaluate(() => newDay());
+  t.check('AC3', 'The tag is cleared only when a new day is started', await page.evaluate(() => points.every(p => !p.isNew && !p.status)));
   t.check('AC3', 'No script errors', errors.length === 0, errors.join('; '));
   await context.close();
   return t.finish({ stubbed: [...stubbed] });

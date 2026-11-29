@@ -21,7 +21,7 @@ const DAY = '2026-11-12';
 const at = (hhmm, day = DAY) => new Date(`${day}T${hhmm}:00-05:00`);
 
 // One browser window for a story. Each story always stubs the services it has to control (stubAlso), whatever the mode.
-async function open(browser, { phone = true, stubAlso = [], world = makeWorld(), now = at('07:42'), storage } = {}) {
+async function open(browser, { phone = true, stubAlso = [], world = makeWorld(), now = at('07:42'), storage, init } = {}) {
   const context = await browser.newContext({
     viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: 2, isMobile: phone, hasTouch: phone,
     timezoneId: 'America/New_York', locale: 'en-US', storageState: storage });
@@ -29,6 +29,7 @@ async function open(browser, { phone = true, stubAlso = [], world = makeWorld(),
   world.now = () => clock;
   const stubbed = new Set([...STUB, ...stubAlso]);
   await installStubs(context, world, stubbed);
+  if (init) await context.addInitScript(init);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
