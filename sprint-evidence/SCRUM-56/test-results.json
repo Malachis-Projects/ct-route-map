@@ -1,0 +1,191 @@
+{
+  "story": "SCRUM-56",
+  "title": "Validate addresses before routing",
+  "runAt": "2026-11-29T05:01:23.884Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [],
+  "criteria": {
+    "AC1": {
+      "text": "An address that can't be found is flagged when the stop is added or imported.",
+      "checks": [
+        {
+          "name": "An imported address that can't be found is in the list with a flag",
+          "pass": true,
+          "detail": "Nguyen residence: 200 Garfeild St, Newingtn"
+        },
+        {
+          "name": "The flagged stop keeps the address as typed and gets no pin",
+          "pass": true,
+          "detail": "7 pins for 8 addresses"
+        },
+        {
+          "name": "Its number and address are red",
+          "pass": true,
+          "detail": "rgb(192, 57, 43) / rgb(192, 57, 43)"
+        },
+        {
+          "name": "The other addresses are marked Found",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A red banner says \"1 address couldn't be found. Fix it before the route can be built.\"",
+          "pass": true,
+          "detail": "1 address couldn't be found Fix it before the route can be built."
+        },
+        {
+          "name": "The list says where the stops came from",
+          "pass": true,
+          "detail": "Imported 8 stops from dispatch-thu.csv · 7:05 AM"
+        },
+        {
+          "name": "A typed address that can't be found is flagged too",
+          "pass": true,
+          "detail": "That address couldn't be found. It is in the list with a flag, ready to fix."
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-flagged-on-import.png",
+          "caption": "Imported from a CSV file: the address that can't be found is flagged in red, with no pin."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "The scheduler can fix the address.",
+      "checks": [
+        {
+          "name": "\"Fix address\" opens a box on the card with the address to correct",
+          "pass": true,
+          "detail": "200 Garfeild St, Newingtn"
+        },
+        {
+          "name": "The box has \"Save and check\" and \"Cancel\"",
+          "pass": true,
+          "detail": "Save and check / Cancel"
+        },
+        {
+          "name": "Cancel closes the box and leaves the stop flagged",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-fix-address-box.png",
+          "caption": "The Fix address box, open on the flagged stop."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "The route isn't calculated until every flagged address is fixed.",
+      "checks": [
+        {
+          "name": "Build route is off while an address is flagged",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Optimize route and As listed are off too",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Fix 1 address to build the route.\" shows above the buttons",
+          "pass": true,
+          "detail": "Fix 1 address to build the route."
+        },
+        {
+          "name": "No route is worked out while the flag is there",
+          "pass": true,
+          "detail": "no route drawn"
+        },
+        {
+          "name": "With the flag fixed, Build route turns on",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The route is then built with every stop",
+          "pass": true,
+          "detail": "7 stops and the start"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-build-route-off.png",
+          "caption": "Build route is off and says why."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC4": {
+      "text": "A corrected address is checked again right away; if it still can't be found, it stays flagged and the scheduler can try again.",
+      "checks": [
+        {
+          "name": "Saving checks the corrected address right away",
+          "pass": true,
+          "detail": "checked on save"
+        },
+        {
+          "name": "Still not found: the stop stays flagged",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "It says \"We still couldn't find this address. Check the spelling and try again.\"",
+          "pass": true,
+          "detail": "! We still couldn't find this address. Check the spelling and try again."
+        },
+        {
+          "name": "A \"Tried\" list keeps each attempt with its time",
+          "pass": true,
+          "detail": "Tried: 200 Garfeild St, Newingtn (7:05 AM) · 200 Garfield St, Newingtn (7:09 AM)"
+        },
+        {
+          "name": "The box stays open so the scheduler can try again",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Found on the next try: the flag clears and the stop gets its place and pin",
+          "pass": true,
+          "detail": "Newington Board of Education, 200 Garfield Street, Newington"
+        },
+        {
+          "name": "The card says \"Fixed · checked again just now\"",
+          "pass": true,
+          "detail": "45 min on site · Fixed · checked again just now · Show on map"
+        },
+        {
+          "name": "A banner says all addresses are found and the route is ready to build",
+          "pass": true,
+          "detail": "✓ All 8 addresses found Newington Board of Education, 200 Garfield Street, Newington was checked again and found. The route is ready to build."
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC4-still-not-found.png",
+          "caption": "Checked again and still not found: it stays flagged, with what was tried and when."
+        },
+        {
+          "file": "AC4-fixed-and-found.png",
+          "caption": "The corrected address is found, the flag clears and Build route turns on."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
