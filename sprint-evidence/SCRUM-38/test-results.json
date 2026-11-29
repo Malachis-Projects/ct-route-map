@@ -1,0 +1,328 @@
+{
+  "story": "SCRUM-38",
+  "title": "Terrain-aware canvassing route",
+  "runAt": "2026-11-29T05:52:02.618Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "valhalla",
+    "elevation",
+    "photon"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Assigned streets or area can be selected.",
+      "checks": [
+        {
+          "name": "The header has a switch: \"Drive route\" / \"Canvass (walk)\"",
+          "pass": true,
+          "detail": "Drive route / Canvass (walk)"
+        },
+        {
+          "name": "Canvass mode opens on \"Choose your area\", with its own empty list",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Doors are grouped by street, each with its door count",
+          "pass": true,
+          "detail": "Valley Street 4 doors · Center Street 12 doors · Bellevue Avenue 7 doors · Maple Court 4 doors · Federal Street 9 doors · Maple Street 3 doors"
+        },
+        {
+          "name": "The canvass list is saved on its own; the drive route is untouched",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Unticking a street leaves it out: the count below follows",
+          "pass": true,
+          "detail": "4 streets · 27 doors"
+        },
+        {
+          "name": "Doors on unticked streets turn gray on the map",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Towns picked on the map are the area: with another town picked, these doors are outside it",
+          "pass": true,
+          "detail": "4 doors · outside the area"
+        },
+        {
+          "name": "With Bristol picked the doors are in the area again",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A door dropped on the map joins the street it is on",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "In Edit, a single door can be removed",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Ticking a street after the walk is built redraws the walk with it",
+          "pass": true,
+          "detail": "36 doors on 5 streets"
+        },
+        {
+          "name": "Back in \"Drive route\" the drive stops are as they were",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-choose-your-streets.png",
+          "caption": "Choose your area: streets with door counts, two of them unticked, and where you parked."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "Route starts and ends where the canvasser parks.",
+      "checks": [
+        {
+          "name": "Before the walk is built the button says \"Build walking route\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The walk starts where you parked",
+          "pass": true,
+          "detail": "Valley Street, Bristol"
+        },
+        {
+          "name": "The walk ends where you parked",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The parking spot is a P pin",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "On the map the header says \"Today's canvass · Starts and ends at P\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The door order begins with \"Start\" at the parking spot and its leaving time",
+          "pass": true,
+          "detail": "P Start: Valley Street, Bristol Where you parked LEAVE 10:00 AM"
+        },
+        {
+          "name": "It ends with \"Back to where you parked\"",
+          "pass": true,
+          "detail": "P Back to where you parked 1.6 mi · 33 min walking · 27 doors"
+        },
+        {
+          "name": "A canvass walk is always a round trip (the setting is fixed)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Change\" moves the parking spot, and the walk then starts and ends there",
+          "pass": true,
+          "detail": "now parked on Federal Street"
+        },
+        {
+          "name": "Real streets: the walk starts and ends at the parking spot",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "Steep sections are flagged and avoided when there's another way.",
+      "checks": [
+        {
+          "name": "The walk is routed twice by the walking router: avoiding hills (use_hills 0) and not minding them (use_hills 1)",
+          "pass": true,
+          "detail": "use_hills asked: 0 and 1"
+        },
+        {
+          "name": "Elevation is sampled along both routes",
+          "pass": true,
+          "detail": "200 points"
+        },
+        {
+          "name": "A grade under 8% is not flagged; 8% is Steep; 10% is Very steep",
+          "pass": true,
+          "detail": "7% → 0 flags, 8% → Steep, 10% → Very steep"
+        },
+        {
+          "name": "The steep street that has doors on it is flagged, with its grade",
+          "pass": true,
+          "detail": "Center Street 20%"
+        },
+        {
+          "name": "A hill between two streets is avoided: the route goes round by a flatter way",
+          "pass": true,
+          "detail": "16% hill avoided; the walk is 291 m longer for it"
+        },
+        {
+          "name": "A banner counts them: \"2 steep stretches flagged, 1 avoided.\"",
+          "pass": true,
+          "detail": "2 steep stretches flagged, 1 avoided. The hill on Valley Street (16%) is skipped by a flatter way on Valley Street and Federal Street. Center Street (20%) has no flatter way."
+        },
+        {
+          "name": "On the map the avoided hill is red and labelled \"… · avoided\"",
+          "pass": true,
+          "detail": "Very steep 16% · avoided"
+        },
+        {
+          "name": "The steep stretch with no other way is amber and labelled \"… · only way\"",
+          "pass": true,
+          "detail": "Very steep 20% · only way"
+        },
+        {
+          "name": "The flatter way is drawn dashed",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "In the door order, the steep street carries \"… · no flatter way\"",
+          "pass": true,
+          "detail": "Very steep 20% · no flatter way"
+        },
+        {
+          "name": "The walk that goes round says which hill it skips",
+          "pass": true,
+          "detail": "0.6 mi walk via Valley Street & Federal Street · flat Skips Valley Street hill 16%"
+        },
+        {
+          "name": "Real terrain: real elevation flags Center Street, which climbs Federal Hill",
+          "pass": true,
+          "detail": "Center Street 20%, Center Street 10%, Bellevue Avenue 8%, Maple Court 8%, Federal Street 16%"
+        },
+        {
+          "name": "Real terrain: where the router finds a flatter way round a hill, the app shows the hill as avoided",
+          "pass": true,
+          "detail": "an unnamed path 18%, Bellevue Avenue 8% avoided; the walk is 1.90 mi instead of 1.63 mi"
+        },
+        {
+          "name": "No script errors on the real-streets run",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-steep-flagged-and-avoided.png",
+          "caption": "Made-up hill (stubbed elevation and router): the hill between streets is avoided by the dashed flatter way; the steep street with doors is the only way."
+        },
+        {
+          "file": "AC3-real-terrain-federal-hill.png",
+          "caption": "Real streets and real elevation (Federal Hill, Bristol; made-up house numbers): the steep stretches found, all with no flatter way here."
+        },
+        {
+          "file": "AC3-real-hill-avoided.png",
+          "caption": "Real streets and real elevation: parked on North Main Street with doors near High Street, the walk goes round a steep stretch (red) by the dashed flatter way."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC4": {
+      "text": "Total distance, time and door order are shown.",
+      "checks": [
+        {
+          "name": "Total distance is shown",
+          "pass": true,
+          "detail": "Distance 1.6 mi"
+        },
+        {
+          "name": "Total walking time is shown",
+          "pass": true,
+          "detail": "Walking 33 min"
+        },
+        {
+          "name": "The number of doors is shown",
+          "pass": true,
+          "detail": "Doors 27"
+        },
+        {
+          "name": "The same totals show on the map",
+          "pass": true,
+          "detail": "1.6 mi · 33 min · 27 doors 2 steep stretches flagged, 1 avoi"
+        },
+        {
+          "name": "The door order lists the streets in walking order, each with its door range",
+          "pass": true,
+          "detail": "Valley Street 1–4 → Maple Court 5–8 → Bellevue Avenue 9–15 → Center Street 16–27"
+        },
+        {
+          "name": "Door ranges run on from street to street (1 to 27, no gaps)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each street lists its door numbers in the order they are walked",
+          "pass": true,
+          "detail": "Maple Court: 3, 7, 11, 15"
+        },
+        {
+          "name": "Doors on unticked streets are not in the order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Between streets it shows how far the walk is",
+          "pass": true,
+          "detail": "110 ft walk · flat | 0.6 mi walk via Valley Street & Federal Street · flat Skips Valley Street hill 16% | 0.2 mi walk · flat"
+        },
+        {
+          "name": "The last card sums it up: distance, walking time, doors",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each street has a numbered pin at its first door",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "In List view the header says \"Door order\" and the door count",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Real streets (Federal Hill, Bristol): the live walking router returns a walk for 4 streets and 32 doors",
+          "pass": true,
+          "detail": "1.9 mi, 38 min"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC4-door-order.png",
+          "caption": "Door order: totals, then each street in walking order with its doors and range, and the steep note."
+        },
+        {
+          "file": "AC4-door-order-end.png",
+          "caption": "The end of the door order: the walk back (round the hill) and the totals."
+        },
+        {
+          "file": "AC4-real-door-order.png",
+          "caption": "The same real-streets walk as a door order."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "note": "The criterion checks use a made-up hill (stubbed walking router and elevation) so that both cases always occur. The \"real streets\" checks and screenshots use the live walking router and live elevation.",
+  "pass": true
+}
