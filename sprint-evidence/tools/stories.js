@@ -5,7 +5,7 @@
 // With --stub every outside service is a stub. Without it the map, routing and address lookup are the live services, and only
 // the things a test has to control are stubbed: TomTom (no key is stored with the project) and, where a story needs a
 // particular forecast, the weather.
-const { open, recorder, routed, settled, setDepart, toList, toMap, top, paste, rowsOf, legsOf, clockMs, sameMinute, at, DAY, makeWorld } = require('./lib');
+const { open, recorder, routed, settled, setDepart, toList, toMap, top, tiles, paste, rowsOf, legsOf, clockMs, sameMinute, at, DAY, makeWorld, STUB } = require('./lib');
 
 // Made-up customers at real public buildings (town halls, a library, a school office).
 const SHOP = 'Shop | 550 Main St, Hartford';
@@ -637,13 +637,13 @@ groups['SCRUM-54'] = async browser => {
   await page.evaluate(() => $('optBtn').click()); await routed(page);
   n = await nw();
   t.check('AC3', 'The tag stays after the remaining stops are optimized again', n.isNew && n.card && (await rowsOf(page)).slice(1, 5).every(x => x.status === 'done'));
-  await page.reload(); await page.evaluate(() => document.fonts.ready);
+  await page.reload(); await page.evaluate(() => document.fonts.ready); await ctx.prep();
   await routed(page);                      // a reload during the day draws the rest of the route again by itself
   n = await page.evaluate(() => { const p = points.find(x => x.name === 'Nguyen residence'); return { isNew: !!p.isNew, card: !!rows.get(p).querySelector('.tag.new'), pin: !!markers.get(p).getElement().querySelector('.pin-new') }; });
   t.check('AC3', 'The tag is still there after the page is reloaded', n.isNew && n.card && n.pin);
   await toMap(page);
   await page.evaluate(() => { sel = null; fitMap(L.latLngBounds(points.filter(p => !finished(p)).map(p => [p.lat, p.lng])), { padding: [34, 34], animate: false }); });
-  await page.waitForTimeout(1500);
+  await tiles(page);
   await t.shot(page, 'AC3', 'new-flag-on-the-pin', 'On the map: the new stop\'s pin carries the NEW flag.');
   await toList(page);
   await page.evaluate(() => { rows.get(points.find(p => p.isNew)).scrollIntoView({ block: 'center' }); });
@@ -655,7 +655,205 @@ groups['SCRUM-54'] = async browser => {
   return t.finish({ stubbed: [...stubbed] });
 };
 
-module.exports = { groups, SHOP, STOPS, MORE, csv, importCsv, saveKey, text, simOf };
+// =====================================================================================================================
+// SCRUM-38. Part A uses a made-up hill, so that there is always one steep street with no other way and one hill that can
+// be walked around: the walking router and the elevation are stubs there. Part B (skipped with --stub) is the same door
+// list on the real streets with the real router and real elevation.
+const { PARK, DOORS, STREETS, doorCsv } = require('./canvass-fixture');
+const { hav } = require('./stubs');
+// The made-up hill: west of longitude -72.9462 the ground is at 96 m, east of -72.9438 at 136 m, and it climbs 40 m in
+// between (about 20%). North of latitude 41.6795 the same climb is spread out over 660 m (about 6%): the flatter way.
+const hill = (lat, lng) => {
+  const ramp = (w, e) => 96 + 40 * Math.min(1, Math.max(0, (lng - w) / (e - w)));
+  const k = Math.min(1, Math.max(0, (lat - 41.6785) / 0.0010));
+  return ramp(-72.9462, -72.9438) * (1 - k) + ramp(-72.9480, -72.9400) * k;
+};
+// Metres from a point to a street line (to its nearest segment, not just its nearest corner).
+const offLine = (line, p) => {
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 110540; let best = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const ax = (line[i - 1][1] - p[1]) * kx, ay = (line[i - 1][0] - p[0]) * ky, bx = (line[i][1] - p[1]) * kx, by = (line[i][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / Math.max(1e-9, dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(ax + dx * t, ay + dy * t));
+  }
+  return best;
+};
+const streetAt = (pt, max = 160) => { let best = null, bd = max; for (const s of STREETS) { const d = offLine(s.line, pt); if (d < bd) { bd = d; best = s.name; } } return best; };
+// The pretend walking router: along a street it follows the street. Between streets it goes straight when hills are fine,
+// and round by the north when asked to avoid hills and the straight way would cross the steep band.
+const walkPath = (a, b, hills) => {
+  const same = STREETS.some(s => offLine(s.line, a) < 30 && offLine(s.line, b) < 30), crosses = (a[1] < -72.9462 && b[1] > -72.9438) || (b[1] < -72.9462 && a[1] > -72.9438);
+  if (!same && crosses && hills < 0.5) return [a, [41.6800, a[1]], [41.6800, b[1]], b];
+  return [a, b];
+};
+const hillWorld = () => makeWorld({ elevation: hill, walkPath, streets: STREETS, streetName: (a, b) => streetAt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) });
+const walked = page => page.waitForFunction(() => walkBusy === 0 && walkTimer === null && (!!walk || !!walkErr), null, { timeout: 150000 });
+const walkOf = page => page.evaluate(() => walk && ({ dist: walk.dist, time: walk.time, doors: walk.doors, elevFailed: walk.elevFailed, flat: walk.flat.dist, hilly: walk.hilly.dist,
+  first: walk.flat.latlngs[0], last: walk.flat.latlngs[walk.flat.latlngs.length - 1], park: [walk.park.lat, walk.park.lng],
+  stops: walk.stops.map(s => ({ street: s.street, first: s.first, last: s.last, nums: s.doors.map(p => p.num) })),
+  steep: walk.steep.map(s => ({ street: s.street, pct: s.pct, very: s.very, first: s.first, leg: s.leg })), avoided: walk.avoided.map(s => ({ street: s.street, pct: s.pct, very: s.very, first: s.first, leg: s.leg, mid: s.mid })),
+  detours: walk.detours.map(d => ({ names: d.names, n: d.latlngs.length })), offRoute: walk.avoided.every(s => !walk.flat.latlngs.some(q => map.distance(q, s.mid) < 30)) }));
+const tick = async (page, name, on) => { const box = page.locator('.strow', { hasText: name }).locator('input'); if (on) await box.check(); else await box.uncheck(); };
+
+groups['SCRUM-38'] = async browser => {
+  const t = recorder('SCRUM-38');
+  const live = !STUB.has('valhalla');
+  const a = await open(browser, { stubAlso: ['valhalla', 'elevation', 'photon'], world: hillWorld(), now: at('09:40') });
+  const { page, world, errors } = a;
+  await setDepart(page, '10:00');
+
+  // ---- AC1
+  const modes = await page.locator('#modes button').allInnerTexts();
+  t.check('AC1', 'The header has a switch: "Drive route" / "Canvass (walk)"', modes.join(' / ') === 'Drive route / Canvass (walk)' && await page.locator('#modes').isVisible(), modes.join(' / '));
+  await paste(page, [SHOP, STOPS[0]]);                                     // a drive route first, to see that it is left alone
+  await page.locator('#modes [data-mode=canvass]').tap();
+  t.check('AC1', 'Canvass mode opens on "Choose your area", with its own empty list', await page.textContent('#hdTitle') === 'Choose your area' && await page.evaluate(() => points.length === 0 && canvass()) && await text(page, '#hdWho') === 'Sam O. · Canvasser');
+  await importCsv(page, 'federal-hill-doors.csv', doorCsv());
+  await toList(page); await top(page);
+  let streets = await page.evaluate(() => streetList().map(g => ({ name: g.name, doors: g.doors.length, on: g.on })));
+  const rowsTxt = await page.locator('.strow').allInnerTexts();
+  t.check('AC1', 'Doors are grouped by street, each with its door count', streets.map(s => `${s.name} ${s.doors}`).join(', ') === 'Valley Street 4, Center Street 12, Bellevue Avenue 7, Maple Court 4, Federal Street 9, Maple Street 3' && rowsTxt[1].replace(/\s+/g, ' ').trim() === 'Center Street 12 doors', rowsTxt.map(r => r.replace(/\s+/g, ' ').trim()).join(' · '));
+  t.check('AC1', 'The canvass list is saved on its own; the drive route is untouched', await page.evaluate(() => JSON.parse(localStorage.getItem('ct-canvass')).length === 40 && JSON.parse(localStorage.getItem('ct-stops')).length === 2));
+  await tick(page, 'Federal Street', false); await tick(page, 'Maple Street', false);
+  streets = await page.evaluate(() => streetList().map(g => g.on));
+  t.check('AC1', 'Unticking a street leaves it out: the count below follows', streets.join() === 'true,true,true,true,false,false' && await page.textContent('#abNote') === '4 streets · 27 doors', await page.textContent('#abNote'));
+  t.check('AC1', 'Doors on unticked streets turn gray on the map', await page.evaluate(() => document.querySelectorAll('.door.out').length) === 12 && await page.evaluate(() => document.querySelectorAll('.door:not(.out)').length) === 27);
+  await t.shot(page, 'AC1', 'choose-your-streets', 'Choose your area: streets with door counts, two of them unticked, and where you parked.');
+  // the area: towns picked on the map
+  await page.evaluate(() => toggleTown('Hartford'));
+  const out = await page.evaluate(() => ({ note: $('abNote').textContent, off: $('mainBtn').disabled, rows: [...document.querySelectorAll('.strow small')].map(x => x.textContent) }));
+  t.check('AC1', 'Towns picked on the map are the area: with another town picked, these doors are outside it', out.off && out.rows.every(x => /outside the area/.test(x)), out.rows[0]);
+  await page.evaluate(() => { toggleTown('Hartford'); toggleTown('Bristol'); });
+  t.check('AC1', 'With Bristol picked the doors are in the area again', await page.textContent('#abNote') === '4 streets · 27 doors' && !await page.evaluate(() => $('mainBtn').disabled) && /Area: Bristol/.test(await text(page, '#pts')));
+  await page.evaluate(() => toggleTown('Bristol'));
+  // a door dropped on the map
+  await page.evaluate(() => { setMode('point'); map.fire('click', { latlng: L.latLng(41.676360, -72.943900) }); setMode('town'); });
+  await page.waitForFunction(() => points.length === 41 && points[40].street === 'Center Street', null, { timeout: 30000 });
+  t.check('AC1', 'A door dropped on the map joins the street it is on', await page.evaluate(() => streetList().find(g => g.name === 'Center Street').doors.length) === 13);
+  await page.locator('#editBtn').tap();
+  await page.locator('.doorchips .chip').filter({ hasText: /^Center Street ×$/ }).tap();
+  await page.locator('#editBtn').tap();
+  t.check('AC1', 'In Edit, a single door can be removed', await page.evaluate(() => points.length === 40));
+
+  // ---- build the walk
+  t.check('AC2', 'Before the walk is built the button says "Build walking route"', await page.textContent('#mainBtn') === 'Build walking route');
+  await page.locator('#mainBtn').tap();
+  await walked(page);
+  let w = await walkOf(page);
+  const near = (p, q) => hav(p, q) < 25;
+
+  // ---- AC2
+  t.check('AC2', 'The walk starts where you parked', w && near(w.first, w.park), `${PARK.address}`);
+  t.check('AC2', 'The walk ends where you parked', w && near(w.last, w.park));
+  t.check('AC2', 'The parking spot is a P pin', await page.evaluate(() => { const el = markers.get(points[0]).getElement().querySelector('.pin.park'); return !!el && el.textContent === 'P'; }));
+  await toMap(page); await tiles(page);
+  t.check('AC2', 'On the map the header says "Today\'s canvass · Starts and ends at P"', await page.textContent('#hdTitle') === "Today's canvass" && await page.textContent('#hdCount') === 'Starts and ends at P');
+  await toList(page); await top(page);
+  const cards = await page.evaluate(() => [...document.querySelectorAll('#pts .endcard')].map(c => c.innerText.replace(/\s+/g, ' ').trim()));
+  t.check('AC2', 'The door order begins with "Start" at the parking spot and its leaving time', /^P Start: Valley Street, Bristol Where you parked LEAVE 10:00 AM$/.test(cards[0]), cards[0]);
+  t.check('AC2', 'It ends with "Back to where you parked"', /^P Back to where you parked/.test(cards[1]), cards[1]);
+  t.check('AC2', 'A canvass walk is always a round trip (the setting is fixed)', await page.evaluate(() => $('roundTrip').disabled));
+
+  // ---- AC3
+  const asked = world.urls.valhalla.filter(u => u.path.endsWith('/route')).map(u => u.body.costing_options.pedestrian.use_hills);
+  t.check('AC3', 'The walk is routed twice by the walking router: avoiding hills (use_hills 0) and not minding them (use_hills 1)', asked.includes(0) && asked.includes(1) && world.urls.valhalla.every(u => !u.body.costing || u.body.costing === 'pedestrian'), `use_hills asked: ${[...new Set(asked)].join(' and ')}`);
+  t.check('AC3', 'Elevation is sampled along both routes', world.urls.valhalla.some(u => u.path.endsWith('/height') && u.body.shape.length > 100) && w && !w.elevFailed, `${world.urls.valhalla.filter(u => u.path.endsWith('/height')).reduce((n, u) => n + u.body.shape.length, 0)} points`);
+  const unit = await page.evaluate(() => { const prof = pcts => { let e = 100; return pcts.flatMap(p => [0, 1]).map((_, i) => ({ ll: [41.67 + i * 0.0002, -72.94], d: i * 25, i, e: (e += (pcts[Math.floor(i / 2)] || 0) * 0.25) })); };
+    const run = pct => steepPieces(prof([0, 0, pct, pct, 0, 0]), []).map(s => [s.pct, s.very]); return { seven: run(7), eight: run(8), ten: run(10) }; });
+  t.check('AC3', 'A grade under 8% is not flagged; 8% is Steep; 10% is Very steep', unit.seven.length === 0 && unit.eight.length === 1 && unit.eight[0][0] === 8 && !unit.eight[0][1] && unit.ten.length === 1 && unit.ten[0][1], `7% → ${unit.seven.length} flags, 8% → Steep, 10% → Very steep`);
+  const on = w.steep.filter(s => s.first), off = w.avoided.filter(s => s.first);
+  t.check('AC3', 'The steep street that has doors on it is flagged, with its grade', on.length === 1 && on[0].street === 'Center Street' && on[0].pct >= 10 && on[0].very, `${on[0] && on[0].street} ${on[0] && on[0].pct}%`);
+  t.check('AC3', 'A hill between two streets is avoided: the route goes round by a flatter way', off.length === 1 && off[0].pct >= 8 && w.offRoute && w.detours.length >= 1 && w.flat > w.hilly, `${off[0] && off[0].pct}% hill avoided; the walk is ${Math.round(w.flat - w.hilly)} m longer for it`);
+  const banner = await text(page, '#steepBanner');
+  t.check('AC3', 'A banner counts them: "2 steep stretches flagged, 1 avoided."', banner.startsWith('2 steep stretches flagged, 1 avoided.') && /is skipped by a flatter way/.test(banner) && /Center Street \(\d+%\) has no flatter way\./.test(banner), banner);
+  const drawn = await page.evaluate(() => ({ red: [...document.querySelectorAll('path.avoided')].map(p => p.getAttribute('stroke')), amber: [...document.querySelectorAll('path.onlyway')].map(p => p.getAttribute('stroke')), dashed: [...document.querySelectorAll('path.flatter')].map(p => p.getAttribute('stroke-dasharray')),
+    labels: [...document.querySelectorAll('.steep-lbl')].map(l => l.textContent) }));
+  t.check('AC3', 'On the map the avoided hill is red and labelled "… · avoided"', drawn.red.length >= 1 && drawn.red.every(c => c === '#c0392b') && drawn.labels.some(l => /^(Very steep|Steep) \d+% · avoided$/.test(l)), drawn.labels.find(l => /avoided/.test(l)));
+  t.check('AC3', 'The steep stretch with no other way is amber and labelled "… · only way"', drawn.amber.length >= 1 && drawn.amber.every(c => c === '#E2A31B') && drawn.labels.some(l => /^(Very steep|Steep) \d+% · only way$/.test(l)), drawn.labels.find(l => /only way/.test(l)));
+  t.check('AC3', 'The flatter way is drawn dashed', drawn.dashed.length >= 1 && drawn.dashed.every(Boolean));
+  const tagsOf = await page.evaluate(() => ({ center: [...rows.get(walk.stops.find(s => s.street === 'Center Street').inn).querySelectorAll('.tag')].map(x => x.textContent), legs: [...document.querySelectorAll('#pts .wleg')].map(l => l.innerText.replace(/\s+/g, ' ').trim()) }));
+  t.check('AC3', 'In the door order, the steep street carries "… · no flatter way"', tagsOf.center.length === 1 && /^Very steep \d+% · no flatter way$/.test(tagsOf.center[0]), tagsOf.center[0]);
+  t.check('AC3', 'The walk that goes round says which hill it skips', tagsOf.legs.some(l => /walk via .* Skips .* hill \d+%$/.test(l)), tagsOf.legs.find(l => /Skips/.test(l)));
+  await toMap(page); await tiles(page);
+  await t.shot(page, 'AC3', 'steep-flagged-and-avoided', 'Made-up hill (stubbed elevation and router): the hill between streets is avoided by the dashed flatter way; the steep street with doors is the only way.');
+
+  // ---- AC4
+  const info = await text(page, '#walkInfo');
+  await toList(page); await top(page);
+  const tiles3 = await page.evaluate(() => [...document.querySelectorAll('.walkcard .tiles div')].map(d => d.innerText.replace(/\s+/g, ' ').trim()));
+  t.check('AC4', 'Total distance is shown', tiles3[0] === `Distance ${(w.dist / 1609.344).toFixed(1)} mi`, tiles3[0]);
+  t.check('AC4', 'Total walking time is shown', tiles3[1] === `Walking ${Math.round(w.time / 60)} min`, tiles3[1]);
+  t.check('AC4', 'The number of doors is shown', tiles3[2] === 'Doors 27' && w.doors === 27, tiles3[2]);
+  t.check('AC4', 'The same totals show on the map', info.startsWith(`${(w.dist / 1609.344).toFixed(1)} mi · ${Math.round(w.time / 60)} min · 27 doors`), info.slice(0, 60));
+  const grp = await page.evaluate(() => [...document.querySelectorAll('#pts .pt.grp')].map(g => ({ num: g.querySelector('.num').textContent, street: g.querySelector('.nm').textContent, doors: g.querySelector('.addr').textContent, range: g.querySelector('.eta').innerText.replace(/\s+/g, ' ') })));
+  t.check('AC4', 'The door order lists the streets in walking order, each with its door range', grp.length === 4 && grp.every((g, i) => g.street === w.stops[i].street && g.range === `DOORS ${w.stops[i].first}–${w.stops[i].last}` && g.num === String(w.stops[i].first)), grp.map(g => `${g.street} ${g.range.replace('DOORS ', '')}`).join(' → '));
+  t.check('AC4', 'Door ranges run on from street to street (1 to 27, no gaps)', w.stops[0].first === 1 && w.stops.every((s, i) => i === 0 || s.first === w.stops[i - 1].last + 1) && w.stops[3].last === 27);
+  const want = Object.fromEntries(['Valley Street', 'Center Street', 'Bellevue Avenue', 'Maple Court'].map(n => [n, DOORS.filter(d => d.address.includes(n)).map(d => d.address.split(' ')[0])]));
+  t.check('AC4', 'Each street lists its door numbers in the order they are walked', grp.every((g, i) => { const got = g.doors.split(', '), all = want[g.street]; return got.join() === all.join() || got.join() === all.slice().reverse().join(); }), `${grp[1].street}: ${grp[1].doors}`);
+  t.check('AC4', 'Doors on unticked streets are not in the order', !grp.some(g => /Federal|Maple Street/.test(g.street)));
+  t.check('AC4', 'Between streets it shows how far the walk is', tagsOf.legs.length === 5 && tagsOf.legs.every(l => /^(\d+ ft|\d+\.\d mi) walk/.test(l)), tagsOf.legs.slice(0, 3).join(' | '));
+  t.check('AC4', 'The last card sums it up: distance, walking time, doors', new RegExp(`${(w.dist / 1609.344).toFixed(1)} mi · ${Math.round(w.time / 60)} min walking · 27 doors$`).test(cards[1]));
+  t.check('AC4', 'Each street has a numbered pin at its first door', await page.evaluate(() => { const got = []; walkPins.eachLayer(m => got.push(m.getElement().textContent.trim())); return got.sort((x, y) => x - y).join(); }) === w.stops.map(s => s.first).sort((x, y) => x - y).join());
+  t.check('AC4', 'In List view the header says "Door order" and the door count', await page.textContent('#hdTitle') === 'Door order' && await page.textContent('#hdCount') === '27 doors');
+  await t.shot(page, 'AC4', 'door-order', 'Door order: totals, then each street in walking order with its doors and range, and the steep note.');
+  await page.evaluate(() => { document.querySelector('aside').scrollTop = 99999; });
+  await t.shot(page, 'AC4', 'door-order-end', 'The end of the door order: the walk back (round the hill) and the totals.');
+  // changing the streets redraws the walk by itself
+  await tick(page, 'Federal Street', true);
+  await walked(page);
+  const w2 = await walkOf(page);
+  t.check('AC1', 'Ticking a street after the walk is built redraws the walk with it', w2.doors === 36 && w2.stops.some(s => s.street === 'Federal Street'), `${w2.doors} doors on ${w2.stops.length} streets`);
+  // moving the parking spot
+  await page.evaluate(() => { document.querySelector('aside').scrollTop = 99999; });
+  await page.locator('#parkChange').tap();
+  await page.evaluate(() => map.fire('click', { latlng: L.latLng(41.680700, -72.945300) }));
+  await page.waitForFunction(() => points[0].street === 'Federal Street', null, { timeout: 30000 });
+  await walked(page);
+  const w3 = await walkOf(page);
+  t.check('AC2', '"Change" moves the parking spot, and the walk then starts and ends there', near(w3.park, [41.6807, -72.9453]) && near(w3.first, w3.park) && near(w3.last, w3.park) && await page.evaluate(() => points[0].label) === 'Federal Street', 'now parked on Federal Street');
+  await page.locator('#modes [data-mode=drive]').tap();
+  t.check('AC1', 'Back in "Drive route" the drive stops are as they were', await page.evaluate(() => !canvass() && points.length === 2 && points[0].name === 'Shop') && await page.textContent('#hdTitle') === 'Build route');
+  t.check('AC4', 'No script errors', errors.length === 0, errors.join('; '));
+  await a.context.close();
+
+  // ---- Part B: the same door list on the real streets, with the real walking router and real elevation
+  if (live) {
+    const b = await open(browser, { now: at('09:40') });
+    const lp = b.page;
+    await setDepart(lp, '10:00');
+    await lp.locator('#modes [data-mode=canvass]').tap();
+    await importCsv(lp, 'federal-hill-doors.csv', doorCsv());
+    await toList(lp);
+    await tick(lp, 'Valley Street', false); await tick(lp, 'Maple Street', false);
+    await lp.locator('#mainBtn').tap();
+    await walked(lp);
+    const r = await walkOf(lp), err = await lp.evaluate(() => walkErr);
+    t.check('AC4', 'Real streets (Federal Hill, Bristol): the live walking router returns a walk for 4 streets and 32 doors', !!r && r.doors === 32 && r.dist > 1500 && r.time > 600, r ? `${(r.dist / 1609.344).toFixed(1)} mi, ${Math.round(r.time / 60)} min` : err);
+    t.check('AC2', 'Real streets: the walk starts and ends at the parking spot', !!r && hav(r.first, r.park) < 60 && hav(r.last, r.park) < 60);
+    const real = r ? r.steep.filter(s => s.first) : [];
+    t.check('AC3', 'Real terrain: real elevation flags Center Street, which climbs Federal Hill', !!r && !r.elevFailed && real.some(s => s.street === 'Center Street' && s.pct >= 8), real.map(s => `${s.street || 'unnamed'} ${s.pct}%`).join(', '));
+    await toMap(lp); await tiles(lp);
+    await t.shot(lp, 'AC3', 'real-terrain-federal-hill', 'Real streets and real elevation (Federal Hill, Bristol; made-up house numbers): the steep stretches found, all with no flatter way here.');
+    await toList(lp); await top(lp);
+    await t.shot(lp, 'AC4', 'real-door-order', 'The same real-streets walk as a door order.');
+    // a real case where the walking router does go round a hill
+    await lp.evaluate(() => { $('editBtn').click(); $('clearPts').click(); });
+    await lp.evaluate(() => { setMode('point'); for (const [la, ln] of [[41.6790, -72.9470], [41.6740, -72.9390], [41.6744, -72.9396]]) map.fire('click', { latlng: L.latLng(la, ln) }); setMode('town'); });
+    await lp.waitForFunction(() => points.length === 3 && points.every(p => p.street), null, { timeout: 90000 }).catch(() => {});
+    await lp.locator('#mainBtn').tap();
+    await walked(lp);
+    const r2 = await walkOf(lp);
+    const av = r2 ? r2.avoided.filter(s => s.first) : [];
+    t.check('AC3', 'Real terrain: where the router finds a flatter way round a hill, the app shows the hill as avoided', !!r2 && !r2.elevFailed && (av.length === 0 || (r2.offRoute && r2.flat > r2.hilly)), r2 ? (av.length ? `${av.map(s => `${s.street || 'an unnamed path'} ${s.pct}%`).join(', ')} avoided; the walk is ${(r2.flat / 1609.344).toFixed(2)} mi instead of ${(r2.hilly / 1609.344).toFixed(2)} mi` : 'the router found no flatter way on this run') : await lp.evaluate(() => walkErr));
+    await toMap(lp); await tiles(lp);
+    if (av.length) await t.shot(lp, 'AC3', 'real-hill-avoided', 'Real streets and real elevation: parked on North Main Street with doors near High Street, the walk goes round a steep stretch (red) by the dashed flatter way.');
+    t.check('AC3', 'No script errors on the real-streets run', b.errors.length === 0, b.errors.join('; '));
+    await b.context.close();
+  }
+  return t.finish({ stubbed: [...a.stubbed], note: live ? 'The criterion checks use a made-up hill (stubbed walking router and elevation) so that both cases always occur. The "real streets" checks and screenshots use the live walking router and live elevation.' : 'Stubbed run: the walking router and the elevation are stubs with a made-up hill.' });
+};
+
+module.exports = { groups, SHOP, STOPS, MORE, csv, importCsv, saveKey, text, simOf, hillWorld };
 if (require.main === module) {
   const { chromium, launchOpts, ONLY } = require('./lib');
   (async () => {

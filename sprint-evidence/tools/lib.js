@@ -36,9 +36,12 @@ async function open(browser, { phone = true, stubAlso = [], world = makeWorld(),
   await page.clock.setFixedTime(now);
   await page.goto(BASE);
   await page.evaluate(() => document.fonts.ready);
-  if (stubbed.has('photon')) await page.evaluate(() => { lookupGap = 0; });        // no need to go easy on a pretend service
+  // After each page load: the clock is frozen, and the map's tile fade-in runs on the clock, so it is switched off
+  // (tiles would load and stay invisible). And a pretend address service needs no pause between lookups.
+  const prep = async () => { await page.evaluate(photon => { map._fadeAnimated = false; if (photon) lookupGap = 0; }, stubbed.has('photon')); };
+  await prep();
   const setNow = async d => { clock = d.getTime(); await page.clock.setFixedTime(d); };
-  return { context, page, world, errors, stubbed, setNow };
+  return { context, page, world, errors, stubbed, setNow, prep };
 }
 
 function recorder(id) {
@@ -79,6 +82,8 @@ const settled = (page, ms = 30000) => page.waitForFunction(() => !!plan && (plan
 const setDepart = (page, hhmm, day = DAY) => page.evaluate(v => { $('depart').value = v; departChanged(); }, `${day}T${hhmm}`);
 const toList = async page => { if (await page.evaluate(() => view) !== 'list') await page.locator('#viewBar [data-view=list]').tap(); };
 const toMap = async page => { if (await page.evaluate(() => view) !== 'map') await page.locator('#viewBar [data-view=map]').tap(); };
+// Wait until the map tiles on screen have loaded (for a screenshot of the map).
+const tiles = page => page.waitForFunction(() => !map._animatingZoom && !Object.values(base).some(l => map.hasLayer(l) && l.isLoading()), null, { timeout: 30000, polling: 200 }).catch(() => {}).then(() => page.waitForTimeout(500));
 const top = page => page.evaluate(() => { document.querySelector('aside').scrollTop = 0; });
 // Paste "Customer | address" lines through the Add a stop sheet and wait until every line is checked.
 async function paste(page, lines) {
@@ -99,4 +104,4 @@ const clockMs = (text, day = DAY) => { const m = text.match(/(\d{1,2}):(\d\d) ([
 // Is the clock time on screen the same minute as this moment? (A long day can run past midnight, so the date is not compared.)
 const sameMinute = (text, ms) => { const d = Math.abs(clockMs(text) - ms) % 86400000; return Math.min(d, 86400000 - d) < 60000; };
 
-module.exports = { chromium, launchOpts, BASE, EVID, STORIES, STUB, ONLY, DAY, at, open, recorder, routed, settled, setDepart, toList, toMap, top, paste, rowsOf, legsOf, clockMs, sameMinute, makeWorld };
+module.exports = { chromium, launchOpts, BASE, EVID, STORIES, STUB, ONLY, DAY, at, open, recorder, routed, settled, setDepart, toList, toMap, top, tiles, paste, rowsOf, legsOf, clockMs, sameMinute, makeWorld };

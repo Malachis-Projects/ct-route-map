@@ -132,5 +132,28 @@
         "how": "A stop added after the day has started is tagged NEW on its card and on its pin. The tag stays through later check-offs, re-orders and a reload, until a new day is started."
       }
     }
+  },
+  "SCRUM-38": {
+    "title": "Terrain-aware canvassing route",
+    "story": "As a canvasser, I want a walking route through my streets that avoids steep hills so I can hit more doors without getting worn out.",
+    "mockup": "docs/mockups/SCRUM-38.png",
+    "criteria": {
+      "AC1": {
+        "text": "Assigned streets or area can be selected.",
+        "how": "\"Canvass (walk)\" in the header switches to canvass mode, which keeps its own list. Doors are grouped by street, each street with its door count and a tick box; unticking a street leaves its doors out. Towns picked on the map narrow the area. Doors can be typed, pasted, imported or dropped on the map."
+      },
+      "AC2": {
+        "text": "Route starts and ends where the canvasser parks.",
+        "how": "The first place in the list is where you parked, shown as a P pin. The walk always leaves from it and comes back to it, and the list starts with \"Start\" and ends with \"Back to where you parked\". \"Change\" moves the parking spot."
+      },
+      "AC3": {
+        "text": "Steep sections are flagged and avoided when there's another way.",
+        "how": "The walk is routed twice by the walking router: once avoiding hills and once not minding them. Elevation is sampled along both. A stretch of 8% or more is Steep, 10% or more Very steep. A steep stretch the route goes around is shown in red as avoided, with the flatter way dashed; a steep stretch still on the route is shown in amber as the only way. A banner counts both and names the streets."
+      },
+      "AC4": {
+        "text": "Total distance, time and door order are shown.",
+        "how": "Distance, walking time and the number of doors show as soon as the walk is built. \"Door order\" lists the streets in walking order with their door numbers and ranges (\"Doors 1–12\"), the walk between them, and the steep notes."
+      }
+    }
   }
 }

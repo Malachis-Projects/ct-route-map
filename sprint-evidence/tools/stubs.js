@@ -159,13 +159,14 @@ function valhalla(path, body, world) {
     const a = locs[i];
     const line = world.walkPath ? world.walkPath(a, b, hills, walk) : elbow(a, b);
     let dist = 0; for (let k = 1; k < line.length; k++) dist += hav(line[k - 1], line[k]);
-    return { shape: encode6(line), summary: { time: Math.round(dist / speed), length: +(dist / 1609.344).toFixed(3) } };
+    const maneuvers = body.directions_type === 'maneuvers' ? line.slice(1).map((q, k) => ({ street_names: world.streetName && world.streetName(line[k], q) ? [world.streetName(line[k], q)] : undefined, begin_shape_index: k, end_shape_index: k + 1 })) : undefined;
+    return { shape: encode6(line), maneuvers, summary: { time: Math.round(dist / speed), length: +(dist / 1609.344).toFixed(3) } };
   });
   return { trip: { legs, summary: { time: legs.reduce((a, l) => a + l.summary.time, 0), length: +legs.reduce((a, l) => a + l.summary.length, 0).toFixed(3) }, units: 'miles', status: 0 } };
 }
 
 function makeWorld(extra = {}) {
-  return { now: () => Date.now(), tomtom: 'ok', weather: null, elevation: null, places: [], streets: [], seen: {}, urls: { tomtom: [] }, calls: { tomtom: 0, photon: 0, osrm: 0, weather: 0, elevation: 0, valhalla: 0, tiles: 0 }, ...extra };
+  return { now: () => Date.now(), tomtom: 'ok', weather: null, elevation: null, places: [], streets: [], seen: {}, urls: { tomtom: [], valhalla: [] }, calls: { tomtom: 0, photon: 0, osrm: 0, weather: 0, elevation: 0, valhalla: 0, tiles: 0 }, ...extra };
 }
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
 async function installStubs(context, world, only) {
@@ -192,9 +193,11 @@ async function installStubs(context, world, only) {
   });
   if (on('valhalla')) await context.route('https://valhalla1.openstreetmap.de/**', r => {
     world.calls.valhalla++;
-    const u = new URL(r.request().url());
+    const u = new URL(r.request().url()), body = JSON.parse(r.request().postData() || u.searchParams.get('json') || '{}');
+    world.urls.valhalla.push({ path: u.pathname, body });
     if (world.valhalla === 'down') return r.abort();
-    json(r, valhalla(u.pathname, JSON.parse(r.request().postData() || u.searchParams.get('json') || '{}'), world));
+    if (u.pathname.includes('height')) return json(r, { height: body.shape.map(q => Math.round(world.elevation ? world.elevation(q.lat, q.lon) : 20)) });
+    json(r, valhalla(u.pathname, body, world));
   });
 }
 module.exports = { installStubs, makeWorld, PLACES, hav, ALL: ['tiles', 'photon', 'osrm', 'valhalla', 'weather', 'elevation', 'tomtom'] };
