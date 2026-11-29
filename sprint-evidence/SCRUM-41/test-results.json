@@ -1,0 +1,333 @@
+{
+  "story": "SCRUM-41",
+  "title": "Check off stops and log notes",
+  "runAt": "2026-11-29T05:25:12.072Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "tomtom",
+    "weather"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Any stop can be marked Done with one tap.",
+      "checks": [
+        {
+          "name": "Before the day starts, the black button says \"Start route\" and numbers are not check-off buttons",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Start route\" starts the day: the button becomes \"Navigate to next\" and the list says how to check off",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every stop starts as Not started, with its number as the check-off button",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "One tap on a stop's number marks it Done (no confirm step)",
+          "pass": true,
+          "detail": "Patel residence"
+        },
+        {
+          "name": "The check-off time is saved and shown",
+          "pass": true,
+          "detail": "8:59 AM"
+        },
+        {
+          "name": "Stops can be checked off in any order",
+          "pass": true,
+          "detail": "Greene residence done before Rivera Dental"
+        },
+        {
+          "name": "The other stops keep their order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The next stop also shows \"Mark done\" and \"Couldn't finish\" buttons",
+          "pass": true,
+          "detail": "✓ Mark done / Couldn't finish"
+        },
+        {
+          "name": "\"Mark done\" on the card does the same in one tap",
+          "pass": true,
+          "detail": "3 done"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-tap-a-number-to-mark-done.png",
+          "caption": "Two stops marked Done with one tap each, out of order. The next stop shows its check-off buttons."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "A stop can be marked Couldn't Finish after selecting a reason.",
+      "checks": [
+        {
+          "name": "\"Couldn't finish\" opens a sheet for that stop",
+          "pass": true,
+          "detail": "12:01 PM · Lopez Auto Body"
+        },
+        {
+          "name": "It offers four reasons: Customer not home, Needs parts, Needs a return visit, Other",
+          "pass": true,
+          "detail": "Customer not home, Needs parts, Needs a return visit, Other"
+        },
+        {
+          "name": "Nothing is saved until a reason is picked",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Other\" needs a note (\"If you pick Other, add a note.\")",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "With a reason picked the stop is saved as Couldn't finish, with the reason and the time",
+          "pass": true,
+          "detail": "Couldn't finish: Needs parts · locked · Edit note"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-reason-and-note.png",
+          "caption": "The Couldn't finish sheet: a reason picked and a note with its counter."
+        },
+        {
+          "file": "AC2-couldnt-finish-saved.png",
+          "caption": "Saved as Couldn't finish: the reason, the time and the note, and a Route updated card."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "Notes up to 250 characters can be added to one stop.",
+      "checks": [
+        {
+          "name": "A note stops at 250 characters",
+          "pass": true,
+          "detail": "250 / 250"
+        },
+        {
+          "name": "A counter shows the length as you type",
+          "pass": true,
+          "detail": "65 / 250"
+        },
+        {
+          "name": "The sheet says notes stay inside the company",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The note is saved on that stop and shows on its card",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A note can be added to a Done stop (optional)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each stop holds one note: editing replaces it",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Status, check-off time, reason and note are saved in the browser",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Notes are left out of share links",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-notes-on-stops.png",
+          "caption": "Notes on a Done stop and on the Couldn't-finish stop."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC4": {
+      "text": "After a stop is checked off it is locked, and arrival times for the rest of the stops are updated.",
+      "checks": [
+        {
+          "name": "A checked-off stop is locked: gray card, \"Done · locked\" or \"Couldn't finish: reason · locked\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "It can't be moved, removed or canceled: it has no edit controls, and no stop can be moved past it",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Its number is no longer a button, so it can't be checked off twice",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The stops left are timed again from the check-off time",
+          "pass": true,
+          "detail": "Kim residence: 12:01 PM + 16 min drive = 12:17 PM"
+        },
+        {
+          "name": "Each stop left shows its new time, with the old time struck through",
+          "pass": true,
+          "detail": "12:17 PM (was 12:38 PM), 1:23 PM (was 1:52 PM), 2:28 PM (was 2:53 PM)"
+        },
+        {
+          "name": "A \"Route updated\" card says what was saved and how far the day moved",
+          "pass": true,
+          "detail": "Route updated Lopez Auto Body was saved as Couldn't finish. Your remaining stops moved 23 min earlier. Remaining drive 1h 16m Finish around 3:31 PM was 3:54 PM"
+        },
+        {
+          "name": "An Undo bar names the last check-off",
+          "pass": true,
+          "detail": "Lopez Auto Body saved Couldn't finish · Needs parts · note added ↶ Undo"
+        },
+        {
+          "name": "Undo puts the last stop back to Not started (and removes the note saved with it)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Only the last check-off can be undone: earlier ones stay locked",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "After another check-off, Undo is for that one only",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC4-locked-and-retimed.png",
+          "caption": "Finished stops are gray and locked. The stops left are re-timed from the check-off, old times struck through."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC5": {
+      "text": "Managers can see statuses, check-off times and notes on any route but can't change them.",
+      "checks": [
+        {
+          "name": "Manager view is marked: \"Sam O.'s route\", a \"View only\" tag, and a line at the bottom",
+          "pass": true,
+          "detail": "View only. Managers can see stops and notes but can't change them."
+        },
+        {
+          "name": "A manager sees each stop's status",
+          "pass": true,
+          "detail": "4 checked off"
+        },
+        {
+          "name": "A manager sees the check-off times",
+          "pass": true,
+          "detail": "Patel residence 8:59 AM, Rivera Dental 11:23 AM, Greene residence 10:11 AM, Lopez Auto Body 12:05 PM"
+        },
+        {
+          "name": "A manager sees the notes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every edit control is gone: no Edit, Add stop, check-off, note, undo or address-fix controls",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Trip settings are switched off for a manager",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Nothing a manager does changes the route (check-off, arrive, add, undo and new day all do nothing)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A Couldn't-finish stop shows its reason and \"Needs rescheduling\" to the manager",
+          "pass": true,
+          "detail": "Couldn't finish: Customer not home · Needs rescheduling"
+        },
+        {
+          "name": "Back in Tech view the controls return",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC5-view-as-switch.png",
+          "caption": "Settings: the View as switch (a demo switch, not real accounts)."
+        },
+        {
+          "file": "AC5-manager-view.png",
+          "caption": "Manager view: statuses, check-off times and notes, marked View only, with no edit controls."
+        },
+        {
+          "file": "AC5-manager-sees-couldnt-finish.png",
+          "caption": "Further down in manager view: the Couldn't-finish stop with its reason and time, and the NEXT stop."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC6": {
+      "text": "No GPS location is saved.",
+      "checks": [
+        {
+          "name": "The app never asks the device for its location (no location call anywhere in the page)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Through the whole day above, the browser's location was requested 0 times",
+          "pass": true,
+          "detail": "0 requests"
+        },
+        {
+          "name": "What is saved for the day is check-off times, reasons and notes: no position of the tech",
+          "pass": true,
+          "detail": "stop fields: check, doneAt, drv, id, label, lat, lng, name, note, on, reason, status, town"
+        },
+        {
+          "name": "Manager view says \"Check-off times only. No live location is shown.\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC6-no-live-location.png",
+          "caption": "Manager view states it: check-off times only, no live location."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
