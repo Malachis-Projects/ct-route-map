@@ -1,0 +1,358 @@
+{
+  "story": "SCRUM-40",
+  "title": "Manager set a route/territory for the day",
+  "runAt": "2026-11-29T06:09:12.228Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [],
+  "criteria": {
+    "AC1": {
+      "text": "The service area is split into territories made of whole streets, one territory per tech per day.",
+      "checks": [
+        {
+          "name": "Managers have a Territories screen, with a list of techs",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The day's jobs come in from a file (or the stop list) and are split between the techs at once",
+          "pass": true,
+          "detail": "Sam O. 13 stops, Priya K. 14 stops, Marcus L. 12 stops"
+        },
+        {
+          "name": "Territories are made of whole streets: every stop on a street has the same tech",
+          "pass": true,
+          "detail": "21 streets, 11 of them with more than one stop"
+        },
+        {
+          "name": "There is one territory per tech",
+          "pass": true,
+          "detail": "Sam O., Priya K., Marcus L."
+        },
+        {
+          "name": "The first split keeps towns together where the balance allows",
+          "pass": true,
+          "detail": "East Hartford: Marcus L.; Glastonbury: Sam O.; Hartford: Priya K.; Manchester: Sam O.; Newington: Priya K.; Rocky Hill: Marcus L. + Priya K.; West Hartford: Marcus L. + Priya K.; Wethersfield: Sam O. + Priya K.; Windsor: Marcus L."
+        },
+        {
+          "name": "The street list shows every street with its town, stops and tech",
+          "pass": true,
+          "detail": "Saunders Street East Hartford · 2 stops · Marcus L. ›"
+        },
+        {
+          "name": "On the map each territory is shaded in its own muted colour, with a dot for every job",
+          "pass": true,
+          "detail": "#DFE8D9 / #DCE3EA / #EFE5CF"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-territories-on-the-map.png",
+          "caption": "Three territories shaded on the map, each labelled with its tech, towns and work time."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "Each territory shows its tech and total work time (jobs plus driving).",
+      "checks": [
+        {
+          "name": "Each territory is labelled on the map with its tech and total work time",
+          "pass": true,
+          "detail": "Sam O. Glastonbury, Manchester, Wethersfield · 7h 25m | Priya K. Hartford, Newington, West Hartford · 7h 35m | Marcus L. Rocky Hill, West Hartford, Windsor · 7h 09m"
+        },
+        {
+          "name": "A bar per tech shows the same work time",
+          "pass": true,
+          "detail": "Sam O. 7h 25m, Priya K. 7h 35m, Marcus L. 7h 09m"
+        },
+        {
+          "name": "Work time is the jobs' time on site plus the driving",
+          "pass": true,
+          "detail": "Sam O.: 6.5 h on jobs + 55 min driving; Priya K.: 6.7 h on jobs + 55 min driving; Marcus L.: 5.9 h on jobs + 74 min driving"
+        },
+        {
+          "name": "The driving is from the shop, through the tech's jobs in the best order found, and back",
+          "pass": true,
+          "detail": "55 min in the best order (61 min in file order)"
+        },
+        {
+          "name": "The card says what the time is made of, and counts each tech's stops against the 15-stop day",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-work-time-per-tech.png",
+          "caption": "Work time per tech (jobs + driving), the balance banner and the street list."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "No tech's day is more than 30 minutes longer than another's; if it is, the manager is warned.",
+      "checks": [
+        {
+          "name": "The limit is 30 minutes",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "After the first split no day is more than 30 minutes longer than another, and the screen says so",
+          "pass": true,
+          "detail": "✓ Balanced · 26 min gap No tech's day is more than 30 min longer than another's."
+        },
+        {
+          "name": "When one day is more than 30 minutes longer than another, the manager is warned",
+          "pass": true,
+          "detail": "Not balanced · 279 min gap Priya K.'s day is 279 min longer than Marcus L.'s. The limit is 30 min. Move a street to balance."
+        },
+        {
+          "name": "The warning uses the warning colours and the longest day's bar turns red",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Back in balance, the warning is gone",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-not-balanced-warning.png",
+          "caption": "Out of balance: the amber warning with the gap, and the longest day in red."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC4": {
+      "text": "The manager can move a street to another territory, and the balance updates right away.",
+      "checks": [
+        {
+          "name": "\"Move a street\" lists the streets to pick from",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Picking a street and a tech asks \"Move … to …?\" and says where the street is",
+          "pass": true,
+          "detail": "Move Old Main Street to Priya K.?"
+        },
+        {
+          "name": "The bars show the balance after the move, before anything changes",
+          "pass": true,
+          "detail": "7h 25m · 9h 30m · 4h 52m"
+        },
+        {
+          "name": "It says the biggest gap after the move and whether that is within the limit",
+          "pass": true,
+          "detail": "Biggest gap: 279 min"
+        },
+        {
+          "name": "Cancel leaves the territories as they were",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Move street\" moves the whole street to the other tech",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The bars update right away, with no reload",
+          "pass": true,
+          "detail": "Sam O. 7h 25m, Priya K. 9h 30m, Marcus L. 4h 52m"
+        },
+        {
+          "name": "The street's details show its new territory and when it was moved",
+          "pass": true,
+          "detail": "Territory Priya K. (moved 11:02 AM)"
+        },
+        {
+          "name": "Tapping one of a street's stops on the map starts a move for that street",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Moving it back brings the days back into balance, and the map labels follow",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC4-move-a-street.png",
+          "caption": "Move a street: the street, the tech it goes to, and the balance after the move."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC5": {
+      "text": "A street on its trash or recycling day is flagged, including holiday shifts.",
+      "checks": [
+        {
+          "name": "No pickup days are built in: the data file ships empty and nothing is flagged",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A street with no entry says so and is never flagged",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "After a manager enters the town's pickup day, the street shows it",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "On its pickup day (today is a Thursday) the street is flagged: \"Pickup day today\"",
+          "pass": true,
+          "detail": "Pickup day today Trucks and bins can block driveways. Allow extra time on this street."
+        },
+        {
+          "name": "In the street list, every Wethersfield street is flagged and no other town's is",
+          "pass": true,
+          "detail": "2 flagged"
+        },
+        {
+          "name": "On another weekday (Friday) the street is not flagged",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Holiday shift: on Thanksgiving Thursday the pickup has moved, so the street is not flagged and says where it went",
+          "pass": true,
+          "detail": "No pickup today The holiday moves this week's pickup to Fri, Nov 27."
+        },
+        {
+          "name": "Holiday shift: on the Friday it moved to, the street is flagged",
+          "pass": true,
+          "detail": "Pickup day today Trucks and bins can block driveways. Allow extra time on this street. (Moved to today for the holiday.)"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC5-pickup-data-form.png",
+          "caption": "A manager enters a pickup day by hand (demo data here), with its source and last-checked date."
+        },
+        {
+          "file": "AC5-street-details-pickup-day.png",
+          "caption": "Street details: town, territory, stops today, pickup day, holiday shift, the pickup-day flag, and the data source with its last-checked date."
+        },
+        {
+          "file": "AC5-holiday-shift.png",
+          "caption": "The Friday after Thanksgiving: flagged, because the holiday moved the pickup to that day."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC6": {
+      "text": "Town data shows its source and last-checked date.",
+      "checks": [
+        {
+          "name": "A pickup entry can't be saved without saying where the schedule comes from",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Street details show the data source, with a link to it",
+          "pass": true,
+          "detail": "Demo entry for testing (not the real schedule)"
+        },
+        {
+          "name": "They show the date the data was last checked",
+          "pass": true,
+          "detail": "Last checked Nov 10, 2026"
+        },
+        {
+          "name": "They say what is public and what stays private",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The pickup list shows each entry's day and last-checked date",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC6-pickup-entries-with-source-dates.png",
+          "caption": "The pickup entries a manager has made, each with its day and last-checked date."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC7": {
+      "text": "Techs see only their own territory and can't edit it.",
+      "checks": [
+        {
+          "name": "In Tech view the screen is \"My territory\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A tech sees only their own streets",
+          "pass": true,
+          "detail": "7 of 21 streets"
+        },
+        {
+          "name": "On the map only their own territory and stops show",
+          "pass": true,
+          "detail": "13 of 39 stops"
+        },
+        {
+          "name": "They see their own stops and work time, not the other techs'",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "There is nothing to edit: no Move a street, no tech list, no jobs or pickup forms",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Move a street and the pickup form do nothing for a tech",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A tech can open a street's details, with no Update or Move buttons",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Someone with no territory today sees none",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC7-tech-view-my-territory.png",
+          "caption": "Tech view: only Sam O.'s own streets and work time, and nothing to edit."
+        },
+        {
+          "file": "AC7-tech-view-map.png",
+          "caption": "Tech view on the map: only that tech's territory is shaded."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
