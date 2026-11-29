@@ -122,6 +122,35 @@
   .steep-lbl.onlyway { background: var(--steep); color: #2b1f00; }
   body.canvass #optBtn, body.canvass #drawBtn, body.canvass #addMinsWrap, body.canvass #shareBtn, body.canvass #roleBox #newDay, body.canvass #roleBox #newDay + .hint { display: none; }
 
+  /* ---------- Territories ---------- */
+  .cardhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; font-size: 12.5px; color: var(--m1); }
+  .cardhead b { font-size: 14px; color: var(--ink); }
+  .tbar { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 8px; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+  .tbar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbar i { display: block; background: var(--ink); color: #fff; border-radius: 6px; padding: 5px 9px; text-align: right; font: 600 12.5px var(--sans); white-space: nowrap; min-width: 62px; }
+  .tbar i.over { background: var(--err); }
+  .tdot { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+  .sbtn { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 500; }
+  .sbtn:hover { background: none; }
+  .sbtn + .sbtn { border-top: 1px solid var(--done); }
+  .strow span small { display: block; }
+  .sbtn > b { color: var(--m3); font-size: 18px; font-weight: 400; }
+  .strow em { font-style: normal; }
+  .strow .tname { flex: 1; min-width: 0; padding: 6px 9px; }
+  .strow .trm { padding: 5px 10px; font-size: 12.5px; }
+  .tjob { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0, 0, 0, .45); cursor: pointer; }
+  .tlabel { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 500 11px var(--sans); color: #333; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; text-align: center; pointer-events: none; }
+  .tlabel b { display: block; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .drow { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; font-size: 14px; }
+  .drow + .drow { border-top: 1px solid var(--done); }
+  .drow span { color: var(--m1); }
+  .drow b { text-align: right; font-weight: 600; }
+  .drow i { font-style: normal; font-weight: 400; color: var(--m1); }
+  .drow a { color: var(--ink); text-underline-offset: 2px; }
+  .mv-title { font-size: 15.5px; }
+  .tseg button { padding: 8px 4px; font-size: 13px; }
+  body.terr #addSheet, body.terr #stopsSec > .listbar:first-child, body.terr #optBtn, body.terr #drawBtn, body.terr #shareBtn { display: none !important; }
+
   /* ---------- Banners ---------- */
   .banner { border: 1px solid; border-radius: 10px; padding: 11px 13px; font-size: 13px; margin-bottom: 12px; }
   .banner b { display: block; font-size: 14px; font-weight: 700; margin-bottom: 1px; }
@@ -397,7 +426,7 @@
 <body>
 <header id="hdr">
   <div class="hd-in">
-    <div class="modes" id="modes" role="group" aria-label="Drive route or canvass walk"><button data-mode="drive" aria-pressed="true">Drive route</button><button data-mode="canvass" aria-pressed="false">Canvass (walk)</button></div>
+    <div class="modes" id="modes" role="group" aria-label="Drive route or canvass walk"><button data-mode="drive" aria-pressed="true">Drive route</button><button data-mode="canvass" aria-pressed="false">Canvass (walk)</button><button data-mode="terr" aria-pressed="false">Territories</button></div>
     <div class="hd-meta"><span id="hdWho"></span><span id="hdTraffic"></span></div>
     <div class="hd-title">
       <h1 id="hdTitle">Today's route</h1>
@@ -547,6 +576,13 @@
   </div>
 </div>
 
+<div class="modal" id="terrSheet" hidden>
+  <div class="modal-card" role="dialog" aria-labelledby="tsTitle">
+    <div class="modal-head"><button class="back" id="tsBack" aria-label="Back">‹</button><div><b id="tsTitle"></b></div></div>
+    <div class="modal-body" id="tsBody"></div>
+  </div>
+</div>
+
 <footer id="actionBar">
   <div class="ab-in">
     <p id="abNote" hidden></p>
@@ -561,6 +597,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/ct-towns.js"></script>
+<script src="data/pickup-days.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CT_BOUNDS = L.latLngBounds([40.95, -73.75], [42.06, -71.78]);
@@ -612,7 +649,7 @@ const towns = L.geoJSON(window.CT_TOWNS, {
         if (!selected.has(name)) layer.setStyle({ weight: 2, fillOpacity: 0.06 }); showHover(`${name} · ${f.properties.sqmi} sq mi`);
       },
       mouseout() { layer.setStyle(styleFor(name)); showHover(''); },
-      click(e) { if (mode === 'point') return; L.DomEvent.stopPropagation(e); toggleTown(name); },
+      click(e) { if (mode === 'point' || terrOn()) return; L.DomEvent.stopPropagation(e); toggleTown(name); },
     });
   },
 }).addTo(map);
@@ -694,8 +731,11 @@ const FULL_MSG = `A day holds up to ${MAX_STOPS} stops.`;
 let lookupGap = 500;         // pause between lookups when a list is checked, to go easy on the free address service
 const newId = () => Math.random().toString(36).slice(2, 9);
 // Two modes, each with its own saved list: the drive route (stops) and the canvass walk (where you parked, then doors).
-let appMode = store.get('ct-mode', 'drive') === 'canvass' ? 'canvass' : 'drive';
+// A third screen, Territories, splits a day's jobs between techs (it has its own job list and leaves the drive route alone).
+const MODES = ['drive', 'canvass', 'terr'];
+let appMode = MODES.includes(store.get('ct-mode', 'drive')) ? store.get('ct-mode', 'drive') : 'drive';
 const canvass = () => appMode === 'canvass';
+const terrOn = () => appMode === 'terr';
 const stopsKey = () => (canvass() ? 'ct-canvass' : 'ct-stops');
 // Saved stops from older versions load with defaults for the newer fields.
 const loadStops = () => store.get(stopsKey(), []).map(p => ({ on: true, name: '', ...p, id: p.id || newId() }));
@@ -791,7 +831,7 @@ function pushStop(fields, name, mins) {
 }
 // extra: more fields for the stop (in canvass mode, the street and house number of a door).
 function addPoint(lat, lng, label, name, mins, extra = {}) {
-  if (isManager()) return false;                           // managers can look but not change
+  if (isManager() || terrOn()) return false;               // managers can look but not change; Territories has its own job list
   const town = townAt(lat, lng);
   if (!town) { say('That spot is outside Connecticut'); return false; }
   if (canvass() && movingPark && points[0]) {               // "Change" on the parking card: the next spot picked is where you parked
@@ -876,6 +916,7 @@ function legEl(leg, est, mins) {
 }
 
 function renderPoints() {
+  if (terrOn()) return;                      // the Territories screen draws itself (renderPlan)
   if (canvass()) return renderDoors();
   saveStops();
   const { num, sim } = tripNow();
@@ -1276,7 +1317,7 @@ const hitLabel = h => h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}`
 const hitStreet = h => ({ street: h.p.street || (h.p.osm_key === 'highway' ? h.p.name : '') || '', num: h.p.housenumber || '' });    // for doors, which are grouped by street
 function pickHit(i) {
   const h = acHits[i]; if (!h) return;
-  if (!addPoint(h.lat, h.lng, hitLabel(h), undefined, undefined, canvass() ? hitStreet(h) : {})) return;
+  if (!addPoint(h.lat, h.lng, hitLabel(h), undefined, undefined, hitStreet(h))) return;
   map.setView([h.lat, h.lng], 15); userMoved = true;
   $('addr').value = ''; showHits([]);
   if (phoneMQ.matches) { $('addr').blur(); closeSheets(); }
@@ -1329,11 +1370,11 @@ async function addChecked(items, progress = () => {}) {
       progress(`Checking ${i + 1} of ${items.length}…`);
       const it = items[i]; let hit = null, err = false;
       if (it.lat != null && it.lng != null) {        // the file gave the place itself: nothing to look up
-        if (addPoint(it.lat, it.lng, it.q, it.name || '', it.mins ?? null, canvass() ? addressParts(it.q) : {})) r.added++; else r.skipped++;
+        if (addPoint(it.lat, it.lng, it.q, it.name || '', it.mins ?? null, addressParts(it.q))) r.added++; else r.skipped++;
         continue;
       }
       try { hit = it.q ? await findAddress(it.q) : null; } catch { err = true; }
-      if (hit) { addPoint(hit.lat, hit.lng, hitLabel(hit), it.name || '', it.mins ?? null, canvass() ? hitStreet(hit) : {}); r.added++; }
+      if (hit) { addPoint(hit.lat, hit.lng, hitLabel(hit), it.name || '', it.mins ?? null, hitStreet(hit)); r.added++; }
       else if (it.q && canvass()) r.skipped++;        // a door that can't be found is left out and counted
       else if (it.q) { addFlagged(it.q, it.name || '', it.mins ?? null, err); r.miss++; }
       if (lookupGap && i < items.length - 1) await new Promise(res => setTimeout(res, lookupGap));
@@ -1407,6 +1448,7 @@ $('importBtn').onclick = () => $('csvFile').click();
 $('csvFile').onchange = async () => {
   const file = $('csvFile').files[0];
   if (!file) return;
+  if (terrImport) { terrImport = false; $('csvFile').value = ''; return importJobs(file); }      // the day's jobs for the Territories screen
   const items = csvStops(await file.text());
   $('csvFile').value = '';
   const msg = t => { $('addMsg').textContent = t; $('addMsg').hidden = false; };
@@ -1693,6 +1735,7 @@ async function fastestLive(candidates, home) {
 // checked off, and on a round trip back to the start. Stops that are checked off are never moved.
 // Nothing is routed while an address is still flagged.
 async function buildRoute(optimize, { auto = false } = {}) {
+  if (terrOn()) return;
   if (canvass()) return buildWalk({ auto });
   clearTimeout(redrawTimer); redrawTimer = null;
   if (!canRoute()) { renderPlan(); return; }
@@ -1778,6 +1821,7 @@ const day0 = x => new Date(x).setHours(0, 0, 0, 0);
 // Before a route exists this is the scheduler's "Build route" screen. After that it is the tech's "Today's route".
 // In manager view it is "<driver>'s route", marked View only.
 function renderHeader() {
+  if (terrOn()) return renderTerr();
   if (canvass()) return renderWalkPlan();
   const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep), mgr = isManager();
   const ahead = Math.round((day0(d) - day0(Date.now())) / 864e5), date = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1801,6 +1845,7 @@ function renderAction() {
   $('abNote').hidden = !$('abNote').textContent;
   $('fixNote').textContent = fix; $('fixNote').hidden = !fix;
   $('abRow').hidden = mgr; $('viewOnlyNote').hidden = !mgr;
+  $('viewOnlyNote').textContent = "View only. Managers can see stops and notes but can't change them.";
   $('dayInfo').hidden = !on;
   // Undo: only the last check-off, and only until another stop is checked off.
   const u = !mgr && lastCheck ? points.find(p => p.id === lastCheck.id && finished(p)) : null;
@@ -1827,6 +1872,7 @@ function dayCard(sim, finish) {
     <div class="tiles lt two"><div><span>Remaining drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Finish around</span><strong>${sim.est ? '~' : ''}${fmtClock(finish)}</strong>${was}</div></div></div>`;
 }
 function renderPlan() {
+  if (terrOn()) return renderTerr();
   if (canvass()) return renderWalkPlan();
   $('sideBtn').textContent = 'Add stop';
   renderHeader(); renderAction();
@@ -1938,6 +1984,7 @@ function departChanged() {
 // The black button. Before a route: build it. With a route: "Start route" starts the day, so stops can be checked off.
 // During the day: "Navigate to next" shows the next stop on the map, with a link for directions.
 $('mainBtn').onclick = () => {
+  if (terrOn()) { openMove(); return; }
   if (isManager()) return;
   if (canvass()) { if (!walk) buildWalk(); else if (walk.stops[0]) selectStop(walk.stops[0].inn, { show: true }); return; }
   if (dayOn()) { const n = nextStop(); if (n) selectStop(n, { show: true }); }
@@ -1945,6 +1992,7 @@ $('mainBtn').onclick = () => {
   else { startDay(); renderPoints(); renderPlan(); showHover("Route started. Tap a stop's number to check it off.", 3200); }
 };
 $('sideBtn').onclick = () => {
+  if (terrOn()) { if (phoneMQ.matches) setView('list'); else if (view === 'map') setView('both'); if ($('streetList')) $('streetList').scrollIntoView({ block: 'start' }); return; }     // "Street list"
   if (canvass() && walk) { if (phoneMQ.matches) setView('list'); else if (view === 'map') setView('both'); $('stopsSec').scrollIntoView({ block: 'start' }); return; }     // "Door order"
   openSheet('addSheet'); $('addr').focus();
 };
@@ -2257,6 +2305,7 @@ function renderWalkPlan() {
   $('abNote').textContent = mgr ? '' : !P ? 'Add where you parked, then the doors.' : walk ? '' : `${plural(onList.length, 'street')} · ${plural(nDoors, 'door')}`;
   $('abNote').hidden = !$('abNote').textContent;
   $('abRow').hidden = mgr; $('viewOnlyNote').hidden = !mgr;
+  $('viewOnlyNote').textContent = "View only. Managers can see the walk but can't change it.";
   $('undoBar').hidden = true; $('dayInfo').hidden = true; $('fixNote').hidden = true;
   // banner and totals
   let ban = '';
@@ -2287,9 +2336,312 @@ function renderWalkPlan() {
     : 'Distance, walking time and steep stretches show here once the walk is built.';
 }
 
-// ---------- Drive route / Canvass (walk) ----------
+// ---------- Territories: the day's jobs split between techs (SCRUM-40) ----------
+// A territory is a set of whole streets for one tech for one day. Work time is the jobs' time on site plus the driving
+// (shop → jobs in the best order found → shop). No tech's day should be more than 30 minutes longer than another's.
+// Managers build and change the split. A tech sees only their own territory and can't change it.
+const BALANCE_MIN = 30;                                  // the most one day may be longer than another, in minutes
+const TERR_COLORS = [['#DCE3EA', '#5E7387'], ['#EFE5CF', '#A8894A'], ['#DFE8D9', '#6E8B60'], ['#E8DDE6', '#8A6A84'], ['#E3E3DC', '#77776F'], ['#DDE8E8', '#5F8686']];   // muted fill, darker dot: slate, sand, sage…
+let terr = store.get('ct-territories', null) || { techs: ['Sam O.', 'Priya K.', 'Marcus L.'].map(name => ({ id: newId(), name })), jobs: [], shop: null, assign: {}, moved: {} };
+let terrM = null, terrRough = false, terrBusy = false, terrMsg = '';    // drive seconds between the shop and every job; rough: a straight-line estimate
+const terrLayer = L.layerGroup().addTo(map);
+const saveTerr = () => store.set('ct-territories', terr);
+// Pickup days: rows shipped in data/pickup-days.js (empty until someone fills it in) plus rows entered here by a manager.
+let pickupRows = store.get('ct-pickup', []);
+const allPickup = () => [...(window.PICKUP_DAYS || []), ...pickupRows];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const sameText = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+// The street of a stop: saved with it, or read from its address ("…, 50 South Main Street, West Hartford").
+function streetOfStop(p) {
+  if (p.street) return p.street;
+  const parts = String(p.label || '').split(',').map(s => s.trim()), hit = parts.find(s => /^\d+[A-Za-z]?\s+\S/.test(s));
+  return hit ? hit.replace(/^\d+[A-Za-z]?\s+/, '') : parts[0] || 'Unnamed street';
+}
+const jobKey = j => `${j.street}|${j.town}`;             // a street, in its town
+const techOf = id => terr.techs.find(t => t.id === id);
+const myTech = () => terr.techs.find(t => sameText(t.name, driverName())) || null;      // in Tech view: the tech with the driver's name
+function terrStreets(assign = terr.assign) {
+  const by = new Map();
+  terr.jobs.forEach(j => { const k = jobKey(j); if (!by.has(k)) by.set(k, { key: k, street: j.street, town: j.town, jobs: [], tech: assign[k] }); by.get(k).jobs.push(j); });
+  return [...by.values()];
+}
+// One tech's day: stops, minutes on the jobs, driving seconds and the total, for a given split.
+function techWork(id, assign = terr.assign) {
+  const idx = terr.jobs.map((j, i) => (assign[jobKey(j)] === id ? i + 1 : 0)).filter(Boolean);
+  if (!idx.length || !terrM) return { n: idx.length, mins: idx.reduce((a, i) => a + terr.jobs[i - 1].mins, 0), drive: 0, work: idx.reduce((a, i) => a + terr.jobs[i - 1].mins * 60, 0) };
+  const nodes = [0, ...idx], M = nodes.map(a => nodes.map(b => terrM[a][b]));
+  const drive = tourCost(solveOrder(M, true), M, true), mins = idx.reduce((a, i) => a + terr.jobs[i - 1].mins, 0);
+  return { n: idx.length, mins, drive, work: mins * 60 + drive };
+}
+function balance(assign = terr.assign) {
+  const rows = terr.techs.map(t => ({ tech: t, ...techWork(t.id, assign) })), work = rows.map(r => r.work);
+  const hi = rows[work.indexOf(Math.max(...work))], lo = rows[work.indexOf(Math.min(...work))];
+  return { rows, hi, lo, gap: rows.length > 1 ? Math.round((hi.work - lo.work) / 60) : 0 };
+}
+// Drive times between the shop and every job, from the routing service. If it does not answer, a straight-line estimate.
+async function loadTerrMatrix() {
+  if (!terr.shop || !terr.jobs.length) { terrM = null; return; }
+  const pts = [terr.shop, ...terr.jobs];
+  terrBusy = true; renderTerr();
+  try {
+    const t = await (await fetch(`${OSRM}/table/v1/driving/${coordStr(pts)}?annotations=duration`)).json();
+    if (t.code !== 'Ok' || t.durations.some(r => r.some(v => v === null))) throw new Error(t.message || t.code);
+    terrM = t.durations; terrRough = false;
+  } catch {
+    terrM = pts.map(a => pts.map(b => (a === b ? 0 : map.distance([a.lat, a.lng], [b.lat, b.lng]) * 1.3 / 12 + 45))); terrRough = true;
+  }
+  terrBusy = false;
+}
+// The first split: each town goes to the nearest tech's area, then streets move from the longest day to a shorter one
+// while that brings the days closer together.
+function firstSplit() {
+  const k = terr.techs.length, towns = new Map();
+  if (!k || !terr.jobs.length) return;
+  terr.jobs.forEach(j => { if (!towns.has(j.town)) towns.set(j.town, []); towns.get(j.town).push(j); });
+  const centre = jobs => [jobs.reduce((a, j) => a + j.lat, 0) / jobs.length, jobs.reduce((a, j) => a + j.lng, 0) / jobs.length];
+  const tc = [...towns.entries()].map(([town, jobs]) => ({ town, jobs, c: centre(jobs) }));
+  // k areas spread across the towns: start with the town farthest from the shop, then keep adding the town farthest from those chosen
+  const seeds = [tc.slice().sort((a, b) => map.distance(b.c, [terr.shop.lat, terr.shop.lng]) - map.distance(a.c, [terr.shop.lat, terr.shop.lng]))[0]];
+  while (seeds.length < Math.min(k, tc.length)) seeds.push(tc.filter(t => !seeds.includes(t)).sort((a, b) => Math.min(...seeds.map(s => map.distance(b.c, s.c))) - Math.min(...seeds.map(s => map.distance(a.c, s.c))))[0]);
+  const assign = {};
+  tc.forEach(t => { const s = seeds.slice().sort((a, b) => map.distance(t.c, a.c) - map.distance(t.c, b.c))[0]; t.jobs.forEach(j => { assign[jobKey(j)] = terr.techs[seeds.indexOf(s)].id; }); });
+  for (let step = 0; step < 80; step++) {                 // balance greedily by work time
+    const now = balance(assign);
+    if (now.gap <= BALANCE_MIN) break;
+    let best = null;
+    for (const s of terrStreets(assign).filter(s => s.tech === now.hi.tech.id)) for (const t of terr.techs) {
+      if (t.id === now.hi.tech.id) continue;
+      const trial = { ...assign, [s.key]: t.id }, gap = balance(trial).gap;
+      if (gap < now.gap && (!best || gap < best.gap)) best = { gap, trial };
+    }
+    if (!best) break;
+    Object.assign(assign, best.trial);
+  }
+  terr.assign = assign; terr.moved = {}; saveTerr();
+}
+// Set the day's jobs: places with a street and minutes on site. The first split follows at once.
+async function setJobs(shop, jobs, from) {
+  terr.shop = { lat: shop.lat, lng: shop.lng, label: shop.label };
+  terr.jobs = jobs.map(j => ({ id: newId(), name: j.name || '', label: j.label, lat: j.lat, lng: j.lng, town: j.town, street: streetOfStop(j), mins: j.mins ?? dwellMin() }));
+  terr.from = from; terr.assign = {}; terr.moved = {};
+  await loadTerrMatrix();
+  firstSplit(); saveTerr(); renderTerr(); fitTerr();
+}
+function fitTerr() { if (terr.jobs.length) { userMoved = true; fitMap(L.latLngBounds([terr.shop, ...terr.jobs].map(p => [p.lat, p.lng])), { padding: [36, 36] }); } }
+// Pickup day: is this street's trash and recycling picked up on the day in question? Only streets with an entry are flagged.
+function pickupFor(street, town) {
+  const rows = allPickup().filter(r => sameText(r.town, town));
+  return rows.find(r => sameText(r.street, street)) || rows.find(r => sameText(r.street, 'all') || !r.street) || null;
+}
+const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function pickupToday(row, ms) {
+  if (!row) return null;
+  const day = ymd(ms), shifts = row.shifts || [], to = shifts.find(s => s.to === day), from = shifts.find(s => s.from === day);
+  if (to) return { today: true, shifted: true };                                 // moved onto this day for a holiday
+  if (from) return { today: false, movedTo: from.to };                           // moved off this day for a holiday
+  return { today: WEEKDAYS[new Date(ms).getDay()] === row.weekday };
+}
+const terrDay = () => (isNaN(departMs()) ? Date.now() : departMs());
+const niceDate = s => new Date(s + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+
+// The Territories screen: header, banner, work-time bars, techs, streets, jobs, pickup data, and the map.
+function renderTerr() {
+  const mgr = isManager(), me = myTech(), d = new Date(terrDay());
+  document.body.classList.toggle('manager', mgr);
+  $('viewOnly').hidden = true;
+  $('hdWho').textContent = mgr ? 'Manager view' : `${driverName()} · Tech view`;
+  $('hdTraffic').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  $('hdTitle').textContent = mgr ? 'Territories' : 'My territory';
+  $('hdCount').textContent = mgr ? plural(terr.techs.length, 'tech') : '';
+  $('undoBar').hidden = true; $('dayInfo').hidden = true; $('fixNote').hidden = true; $('walkInfo').hidden = true; $('tapHint').hidden = true;
+  $('listCount').textContent = ''; $('doneCount').textContent = ''; $('editBtn').hidden = true;
+  const has = terr.jobs.length > 0, bal = has ? balance() : null, streets = terrStreets();
+  // buttons
+  $('abRow').hidden = !mgr; $('viewOnlyNote').hidden = mgr;
+  $('viewOnlyNote').textContent = 'This is your territory for the day. Only managers can change territories.';
+  $('sideBtn').textContent = 'Street list'; $('mainBtn').textContent = 'Move a street';
+  $('mainBtn').disabled = !has || terrBusy || terr.techs.length < 2;
+  $('abNote').textContent = mgr && !has ? 'Bring in the day\'s jobs to split them between the techs.' : ''; $('abNote').hidden = !$('abNote').textContent;
+  const colour = id => TERR_COLORS[Math.max(0, terr.techs.findIndex(t => t.id === id)) % TERR_COLORS.length];
+  const townsOf = id => [...new Set(streets.filter(s => s.tech === id).map(s => s.town))];
+  // banner
+  let ban = terrMsg ? `<p class="imp">${esc(terrMsg)}</p>` : '';
+  if (terrRough && has) ban += `<div class="banner warn"><b>${WARN}Drive times are rough</b>The routing service did not answer, so driving is estimated from straight-line distance.</div>`;
+  if (mgr && bal && terr.techs.length > 1) {
+    ban += bal.gap > BALANCE_MIN
+      ? `<div class="banner warn" id="balBanner"><b>${WARN}Not balanced · ${bal.gap} min gap</b>${esc(bal.hi.tech.name)}'s day is ${bal.gap} min longer than ${esc(bal.lo.tech.name)}'s. The limit is ${BALANCE_MIN} min. Move a street to balance.</div>`
+      : `<div class="banner ok" id="balBanner"><b>✓ Balanced · ${bal.gap} min gap</b>No tech's day is more than ${BALANCE_MIN} min longer than another's.</div>`;
+  }
+  $('banners').innerHTML = ban;
+  // work time bars (manager), or my day (tech)
+  const bars = (b, over = true) => { const top = Math.max(...b.rows.map(r => r.work), 1); return b.rows.map(r => `<div class="tbar"><span>${esc(r.tech.name)}</span><div><i class="${over && b.gap > BALANCE_MIN && r === b.hi ? 'over' : ''}" style="width:${Math.max(18, r.work / top * 100)}%">${fmtHM(r.work)}</i></div></div>`).join(''); };
+  let sum = '';
+  if (!has) sum = `<p class="hint lead">${mgr ? 'No jobs yet. Use today\'s stop list or import a file, and the jobs are split between the techs.' : 'No territory has been set for today.'}</p>`;
+  else if (mgr) sum = `<div class="walkcard" id="workCard"><div class="cardhead"><b>Work time per tech</b><span>jobs + driving</span></div>${bars(bal)}
+      <p class="hint">Each tech: up to ${MAX_STOPS} stops · ${bal.rows.map(r => `${esc(r.tech.name.split(' ')[0])} ${r.n}`).join(' · ')}${bal.rows.some(r => r.n > MAX_STOPS) ? ' · <b class="cf">over the limit</b>' : ''}</p></div>`;
+  else if (me) { const w = techWork(me.id); sum = `<div class="walkcard" id="workCard"><div class="cardhead"><b>${esc(me.name)}</b><span>${esc(townsOf(me.id).join(', '))}</span></div><div class="tiles lt"><div><span>Stops</span><strong>${w.n}</strong></div><div><span>On the jobs</span><strong>${fmtHM(w.mins * 60)}</strong></div><div><span>Work time</span><strong>${fmtHM(w.work)}</strong></div></div></div>`; }
+  else sum = `<p class="hint lead">There is no territory under the name ${esc(driverName())} today. The driver name in Settings decides whose territory shows here.</p>`;
+  $('summary').classList.remove('stale'); $('summary').innerHTML = sum;
+  // the list: techs, streets, jobs, pickup data
+  const box = $('pts'); box.innerHTML = ''; rows.clear();
+  const sec = (title, html, id) => { const d = document.createElement('div'); d.className = 'tsec'; if (id) d.id = id; d.innerHTML = `<div class="listbar sub"><span>${title}</span></div>${html}`; box.append(d); return d; };
+  const mine = mgr ? streets : streets.filter(s => me && s.tech === me.id);
+  if (has) {
+    const list = sec(mgr ? 'Street list' : 'My streets', `<div class="streets">${mine.map((s, i) => { const pk = pickupToday(pickupFor(s.street, s.town), terrDay()); return `<button class="strow sbtn" data-i="${i}"><i class="tdot" style="background:${colour(s.tech)[1]}"></i><span>${esc(s.street)}<small>${esc(s.town)} · ${plural(s.jobs.length, 'stop')}${mgr ? ' · ' + esc((techOf(s.tech) || {}).name || 'no one') : ''}</small></span>${pk && pk.today ? '<em class="tag wx">Pickup day</em>' : ''}<b>›</b></button>`; }).join('') || '<div class="empty">No streets.</div>'}</div>`, 'streetList');
+    list.querySelectorAll('.sbtn').forEach(b => { b.onclick = () => openStreet(mine[+b.dataset.i].key); });
+  }
+  if (mgr) {
+    const tl = sec('Techs', `<div class="streets">${terr.techs.map((t, i) => `<div class="strow"><i class="tdot" style="background:${colour(t.id)[1]}"></i><input type="text" class="tname" data-i="${i}" value="${esc(t.name)}" aria-label="Tech name" maxlength="30"><button class="trm" data-i="${i}" ${terr.techs.length < 2 ? 'disabled' : ''} title="Remove this tech">Remove</button></div>`).join('')}</div>
+      <button id="addTech" style="margin-top:8px">+ Add a tech</button><p class="hint">Demo names. Changing the techs splits the jobs again.</p>`, 'techList');
+    tl.querySelectorAll('.tname').forEach(inp => { inp.onchange = () => { terr.techs[+inp.dataset.i].name = inp.value.trim() || `Tech ${+inp.dataset.i + 1}`; saveTerr(); renderTerr(); }; });
+    tl.querySelectorAll('.trm').forEach(b => { b.onclick = () => { terr.techs.splice(+b.dataset.i, 1); firstSplit(); saveTerr(); renderTerr(); }; });
+    $('addTech').onclick = () => { terr.techs.push({ id: newId(), name: `Tech ${terr.techs.length + 1}` }); firstSplit(); saveTerr(); renderTerr(); };
+    const drive = store.get('ct-stops', []).filter(p => p.on !== false && p.check !== 'notfound');
+    const js = sec('The day\'s jobs', `<p class="hint" style="margin-top:0">${has ? `${plural(terr.jobs.length, 'job')} on ${plural(streets.length, 'street')}${terr.from ? ', from ' + esc(terr.from) : ''}. The shop is ${esc(terr.shop.label.split(',')[0])}.` : 'Jobs come from today\'s stop list, or from a CSV file (name, address, minutes on site; the first row is the shop).'}</p>
+      <div class="row"><button id="jobsFromList" ${drive.length < 2 ? 'disabled' : ''}>Use today's stop list</button><button id="jobsImport">Import a file</button>${has ? '<button id="resplit">Split again</button>' : ''}</div>`, 'jobsSec');
+    $('jobsFromList').onclick = () => setJobs(drive[0], drive.slice(1), 'today\'s stop list');
+    $('jobsImport').onclick = () => { terrImport = true; $('csvFile').click(); };
+    if ($('resplit')) $('resplit').onclick = () => { firstSplit(); renderTerr(); };
+    const pk = sec('Pickup days', `<p class="hint" style="margin-top:0">Trash and recycling days are not in any free service, so they are entered here from each town's own schedule. Only streets with an entry are flagged.</p>
+      <div class="streets">${allPickup().map(r => `<div class="strow"><span>${esc(r.town)} · ${sameText(r.street, 'all') || !r.street ? 'all streets' : esc(r.street)}<small>${esc(r.weekday)}${r.holiday ? ' · ' + esc(r.holiday) : ''} · checked ${esc(r.lastChecked || 'never')}</small></span></div>`).join('') || '<div class="empty">No pickup days entered yet.</div>'}</div>
+      <button id="addPickup" style="margin-top:8px">+ Add pickup data</button>`, 'pickupSec');
+    $('addPickup').onclick = () => openPickupForm();
+  }
+  $('routeOut').className = 'hint';
+  $('routeOut').textContent = 'Work time is the time on site at each job plus the driving: from the shop, through the jobs in the best order found, and back.';
+  drawTerr(mgr ? null : me || { id: 'no one' });        // a tech with no territory sees nobody's
+}
+// The map: each town shaded for the tech who has most of its work, a dot per job in the tech's colour, and a label per tech.
+function drawTerr(only) {
+  terrLayer.clearLayers();
+  towns.eachLayer(l => l.setStyle(styleFor(l.feature.properties.name)));
+  if (!terr.jobs.length) return;
+  const streets = terrStreets(), colour = id => TERR_COLORS[Math.max(0, terr.techs.findIndex(t => t.id === id)) % TERR_COLORS.length];
+  const byTown = new Map();
+  terr.jobs.forEach(j => { const id = terr.assign[jobKey(j)]; if (only && id !== only.id) return; const m = byTown.get(j.town) || new Map(); m.set(id, (m.get(id) || 0) + j.mins); byTown.set(j.town, m); });
+  byTown.forEach((m, town) => { const id = [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; if (layersByName[town]) layersByName[town].setStyle({ fillColor: colour(id)[0], fillOpacity: 0.78, color: '#fff', weight: 2 }); });
+  terr.jobs.forEach(j => {
+    const id = terr.assign[jobKey(j)]; if (only && id !== only.id) return;
+    L.marker([j.lat, j.lng], { title: `${j.street}, ${j.town}`, icon: L.divIcon({ className: '', iconSize: [14, 14], iconAnchor: [7, 7], html: `<div class="tjob" style="background:${colour(id)[1]}"></div>` }) })
+      .on('click', () => (isManager() ? openMove(jobKey(j)) : openStreet(jobKey(j)))).addTo(terrLayer);
+  });
+  L.marker([terr.shop.lat, terr.shop.lng], { title: 'Shop', interactive: false, icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="pinwrap"><div class="pin start">${HOUSE}</div></div>` }) }).addTo(terrLayer);
+  terr.techs.forEach(t => {
+    if (only && t.id !== only.id) return;
+    const jobs = terr.jobs.filter(j => terr.assign[jobKey(j)] === t.id); if (!jobs.length) return;
+    // The label sits in the town where this tech has the most work, so labels keep apart.
+    const mins = {}; jobs.forEach(j => { mins[j.town] = (mins[j.town] || 0) + j.mins; });
+    const main = Object.keys(mins).sort((a, b) => mins[b] - mins[a]), inMain = jobs.filter(j => j.town === main[0]);
+    const c = layersByName[main[0]] ? layersByName[main[0]].getBounds().getCenter() : [inMain[0].lat, inMain[0].lng];
+    const townNames = main.slice(0, 3).join(', ');
+    L.marker(c, { interactive: false, zIndexOffset: 700, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="tlabel"><b>${esc(t.name)}</b><span>${esc(townNames)} · ${fmtHM(techWork(t.id).work)}</span></div>` }) }).addTo(terrLayer);
+  });
+}
+
+// ---------- Territory sheets: move a street, street details, pickup data ----------
+const closeTerrSheet = () => { $('terrSheet').hidden = true; };
+function openTerrSheet(title, html) { $('tsTitle').textContent = title; $('tsBody').innerHTML = html; $('terrSheet').hidden = false; $('terrSheet').querySelector('.modal-card').scrollTop = 0; }
+$('tsBack').onclick = closeTerrSheet;
+// Move a street: pick the street, pick the tech, see the balance after the move, then confirm.
+function openMove(key, toId) {
+  if (!isManager() || !terr.jobs.length) return;
+  const streets = terrStreets();
+  if (!key) {
+    openTerrSheet('Move a street', `<p class="hint" style="margin-top:0">Pick the street to move. You can also tap one of its stops on the map.</p>
+      <div class="streets">${streets.map((s, i) => `<button class="strow sbtn" data-i="${i}"><span>${esc(s.street)}<small>${esc(s.town)} · ${plural(s.jobs.length, 'stop')} · ${esc((techOf(s.tech) || {}).name || '')}</small></span><b>›</b></button>`).join('')}</div>`);
+    $('tsBody').querySelectorAll('.sbtn').forEach(b => { b.onclick = () => openMove(streets[+b.dataset.i].key); });
+    return;
+  }
+  const s = streets.find(x => x.key === key), from = techOf(s.tech), others = terr.techs.filter(t => t.id !== s.tech);
+  const to = others.find(t => t.id === toId) || others.slice().sort((a, b) => techWork(a.id).work - techWork(b.id).work)[0];       // by default, the tech with the shortest day
+  const after = balance({ ...terr.assign, [key]: to.id }), top = Math.max(...after.rows.map(r => r.work), 1);
+  openTerrSheet('Move a street', `<div class="walkcard" id="moveCard"><b class="mv-title">Move ${esc(s.street)} to ${esc(to.name)}?</b>
+      <p class="hint" style="margin:2px 0 10px">${esc(s.town)} · ${plural(s.jobs.length, 'stop')} · from ${esc(from.name)}</p>
+      <div class="seg tseg" style="grid-template-columns:repeat(${others.length}, 1fr)">${others.map(t => `<button data-id="${t.id}" aria-pressed="${t.id === to.id}">${esc(t.name)}</button>`).join('')}</div>
+      <div class="cardhead" style="margin-top:14px"><b>Balance after the move</b><span>updates as you choose</span></div>
+      ${after.rows.map(r => `<div class="tbar"><span>${esc(r.tech.name)}</span><div><i class="${after.gap > BALANCE_MIN && r === after.hi ? 'over' : ''}" style="width:${Math.max(18, r.work / top * 100)}%">${fmtHM(r.work)}</i></div></div>`).join('')}
+      <p class="hint" id="moveGap">Biggest gap: ${after.gap} min ${after.gap <= BALANCE_MIN ? `✓ within the ${BALANCE_MIN}-min limit` : `· over the ${BALANCE_MIN}-min limit`}</p>
+      <div class="fixrow"><button class="cta" id="moveGo">Move street</button><button id="moveCancel">Cancel</button></div></div>`);
+  $('tsBody').querySelectorAll('.tseg button').forEach(b => { b.onclick = () => openMove(key, b.dataset.id); });
+  $('moveCancel').onclick = closeTerrSheet;
+  $('moveGo').onclick = () => { terr.assign[key] = to.id; terr.moved[key] = Date.now(); saveTerr(); closeTerrSheet(); renderTerr(); };
+}
+// Street details: town, territory, stops today, pickup day, holiday shift, the pickup-day flag, and where the data came from.
+function openStreet(key) {
+  const s = terrStreets().find(x => x.key === key); if (!s) return;
+  const mgr = isManager(), row = pickupFor(s.street, s.town), pk = pickupToday(row, terrDay()), tech = techOf(s.tech);
+  const line = (k, v) => `<div class="drow"><span>${k}</span><b>${v}</b></div>`;
+  openTerrSheet(s.street, `<div class="walkcard" id="streetCard">
+      ${line('Town', esc(s.town))}
+      ${line('Territory', `${esc(tech ? tech.name : 'No one')}${terr.moved[key] ? ` <i>(moved ${fmtClock(terr.moved[key])})</i>` : ''}`)}
+      ${line('Stops today', s.jobs.length)}
+      ${line('Trash &amp; recycling day', row ? esc(row.weekday) : '<i>not entered</i>')}
+      ${line('Holiday shift', row && row.holiday ? esc(row.holiday) : row ? 'None entered' : '<i>not entered</i>')}</div>
+    ${pk && pk.today ? `<div class="banner warn" id="pickupFlag" style="margin-top:12px"><b>${WARN}Pickup day today</b>Trucks and bins can block driveways. Allow extra time on this street.${pk.shifted ? ' (Moved to today for the holiday.)' : ''}</div>`
+      : pk && pk.movedTo ? `<div class="banner info" id="pickupFlag" style="margin-top:12px"><b>No pickup today</b>The holiday moves this week's pickup to ${niceDate(pk.movedTo)}.</div>` : ''}
+    <div class="walkcard" id="sourceCard" style="margin-top:12px">${row ? line('Data source', row.sourceUrl ? `<a href="${esc(row.sourceUrl)}" target="_blank" rel="noopener">${esc(row.source || row.sourceUrl)}</a>` : esc(row.source || 'Not given')) + line('Last checked', esc(row.lastChecked ? new Date(row.lastChecked + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not given'))
+      : '<p class="hint" style="margin:0">No pickup data has been entered for this street or its town, so it is never flagged.</p>'}</div>
+    <p class="hint">Town data is public. Customer names and addresses stay private. Only managers can edit territories; techs see their own territory only.</p>
+    <div class="fixrow">${mgr ? `<button id="stPickup">${row ? 'Update data' : 'Add pickup data'}</button><button id="stMove">Move this street</button>` : ''}<button class="cta" id="stDone">Done</button></div>`);
+  $('stDone').onclick = closeTerrSheet;
+  if (mgr) { $('stPickup').onclick = () => openPickupForm(s, row); $('stMove').onclick = () => openMove(key); }
+}
+// A manager enters a pickup day from the town's own schedule. Nothing here is filled in by the app.
+function openPickupForm(s, row) {
+  if (!isManager()) return;
+  const v = row || {}, sh = (v.shifts || [])[0] || {};
+  openTerrSheet('Pickup data', `<div class="walkcard" id="pickupForm">
+      <label class="f">Town <select id="pkTown">${window.CT_TOWNS.features.map(f => f.properties.name).sort().map(n => `<option ${sameText(n, v.town || (s && s.town)) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="f" style="margin-top:8px">Street <input type="text" id="pkStreet" value="${esc(v.street || (s ? s.street : 'all'))}" placeholder="A street name, or all"></label>
+      <p class="hint" style="margin-top:4px">Write "all" when the whole town shares one day.</p>
+      <label class="f" style="margin-top:8px">Trash and recycling day <select id="pkDay">${WEEKDAYS.map(w => `<option ${w === (v.weekday || 'Monday') ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
+      <label class="f" style="margin-top:8px">Holiday rule <input type="text" id="pkHoliday" value="${esc(v.holiday || '')}" placeholder="e.g. Thanksgiving week: one day later"></label>
+      <div class="row" style="margin-top:8px"><label class="f">A pickup on <input type="text" id="pkFrom" value="${esc(sh.from || '')}" placeholder="2026-11-26"></label><label class="f">moves to <input type="text" id="pkTo" value="${esc(sh.to || '')}" placeholder="2026-11-27"></label></div>
+      <label class="f" style="margin-top:8px">Data source <input type="text" id="pkSource" value="${esc(v.source || '')}" placeholder="Who publishes the schedule"></label>
+      <label class="f" style="margin-top:8px">Source link <input type="text" id="pkUrl" value="${esc(v.sourceUrl || '')}" placeholder="https://"></label>
+      <label class="f" style="margin-top:8px">Last checked <input type="text" id="pkChecked" value="${esc(v.lastChecked || ymd(Date.now()))}" placeholder="2026-11-12"></label>
+      <p class="fixerr" id="pkErr" hidden></p>
+      <div class="fixrow"><button class="cta" id="pkSave">Save</button><button id="pkCancel">Cancel</button></div></div>`);
+  $('pkCancel').onclick = () => (s ? openStreet(s.key) : closeTerrSheet());
+  $('pickupForm').oninput = () => { $('pkErr').hidden = true; };
+  $('pkSave').onclick = () => {
+    const date = x => /^\d{4}-\d{2}-\d{2}$/.test(x), from = $('pkFrom').value.trim(), to = $('pkTo').value.trim(), checked = $('pkChecked').value.trim();
+    const bad = msg => { $('pkErr').textContent = msg; $('pkErr').hidden = false; };
+    if (!$('pkSource').value.trim()) return bad('Say where this schedule comes from.');
+    if ((from || to) && !(date(from) && date(to))) return bad('Write both holiday dates as year-month-day, like 2026-11-26.');
+    if (!date(checked)) return bad('Write the last-checked date as year-month-day, like 2026-11-12.');
+    const entry = { town: $('pkTown').value, street: $('pkStreet').value.trim() || 'all', weekday: $('pkDay').value, holiday: $('pkHoliday').value.trim(), shifts: from ? [{ from, to }] : [], source: $('pkSource').value.trim(), sourceUrl: $('pkUrl').value.trim(), lastChecked: checked };
+    pickupRows = pickupRows.filter(r => !(sameText(r.town, entry.town) && sameText(r.street, entry.street)));
+    pickupRows.push(entry); store.set('ct-pickup', pickupRows);
+    renderTerr();
+    if (s) openStreet(s.key); else closeTerrSheet();
+  };
+}
+let terrImport = false;        // the next file picked is the day's jobs for the territories
+
+// The day's jobs from a CSV file (name, address, minutes on site, and optionally lat and lng). The first row is the shop.
+async function importJobs(file) {
+  const items = csvStops(await file.text()), placed = [];
+  let skipped = 0;
+  terrBusy = true; terrMsg = 'Checking the addresses…'; renderTerr();
+  for (const it of items) {
+    let pt = null;
+    if (it.lat != null && it.lng != null) pt = { lat: it.lat, lng: it.lng, label: it.q, town: townAt(it.lat, it.lng), street: addressParts(it.q).street };
+    else {
+      try { const h = await findAddress(it.q); if (h) pt = { lat: h.lat, lng: h.lng, label: hitLabel(h), town: h.town, street: hitStreet(h).street }; } catch {}
+      if (lookupGap) await new Promise(res => setTimeout(res, lookupGap));
+    }
+    if (pt && pt.town) placed.push({ ...pt, name: it.name, mins: it.mins }); else skipped++;
+  }
+  terrBusy = false;
+  if (placed.length < 2) { terrMsg = 'That file needs the shop on its first row and at least one job after it.'; return renderTerr(); }
+  terrMsg = `Imported ${plural(placed.length - 1, 'job')} from ${file.name} · ${fmtClock(Date.now())}` + (skipped ? `. ${skipped} couldn't be found and ${skipped > 1 ? 'were' : 'was'} left out.` : '');
+  await setJobs(placed[0], placed.slice(1), file.name);
+}
+
+// ---------- Drive route / Canvass (walk) / Territories ----------
 function setAppMode(m) {
-  m = m === 'canvass' ? 'canvass' : 'drive';
+  m = MODES.includes(m) ? m : 'drive';
   if (m !== appMode) {
     saveStops();                                   // the list being left
     appMode = m; store.set('ct-mode', m);
@@ -2299,16 +2651,20 @@ function setAppMode(m) {
     sel = null; fixing = null; allFound = null; importNote = null; dayNote = null; pendingAdd = []; movingPark = false;
     wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup);
     for (const [, mk] of markers) pinLayer.removeLayer(mk);
-    markers.clear(); routeLayer.clearLayers(); walkPins.clearLayers();
+    markers.clear(); routeLayer.clearLayers(); walkPins.clearLayers(); terrLayer.clearLayers();
+    towns.eachLayer(l => l.setStyle(styleFor(l.feature.properties.name)));
+    closeTerrSheet(); terrMsg = '';
     if (editing) setEditing(false);
   }
+  document.body.classList.toggle('terr', terrOn());
   document.body.classList.toggle('canvass', canvass());
   document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === appMode));
   $('addTitle').textContent = canvass() ? 'Add a door' : 'Add a stop';
   $('roundTrip').disabled = canvass() || isManager();          // a canvass walk always ends where it starts
   if (!canvass()) $('walkInfo').hidden = true;
   renderPoints(); renderPlan();
-  if (!canvass() && dayOn() && canRoute()) buildRoute(false);
+  if (terrOn()) { fitTerr(); if (terr.jobs.length && !terrM) loadTerrMatrix().then(renderTerr); }
+  else if (!canvass() && dayOn() && canRoute()) buildRoute(false);
   else { const pts = points.filter(located); if (pts.length) fitMap(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 16 }); }
 }
 document.querySelectorAll('#modes button').forEach(b => { b.onclick = () => setAppMode(b.dataset.mode); });
