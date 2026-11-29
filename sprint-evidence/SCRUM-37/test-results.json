@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-37",
   "title": "Traffic-aware daily route",
-  "runAt": "2026-11-29T05:01:35.851Z",
+  "runAt": "2026-11-29T05:23:52.648Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "tomtom",
@@ -206,10 +206,41 @@
     },
     "AC5": {
       "text": "Remaining stops re-order when a new stop is added mid-day.",
-      "checks": [],
-      "shots": [],
-      "pending": true,
-      "pass": false
+      "checks": [
+        {
+          "name": "A stop added after the day has started is tagged NEW",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The stops still to do are put in a new best order, starting from the last finished stop",
+          "pass": true,
+          "detail": "Rivera Dental → Nguyen residence → Lopez Auto Body → Greene residence → Kim residence → Walsh residence → Main St Bakery"
+        },
+        {
+          "name": "The new stop is slotted into the route, not left at the end",
+          "pass": true,
+          "detail": "now stop 3 of 8"
+        },
+        {
+          "name": "The finished stop did not move",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A \"Route updated\" card says what was added and when",
+          "pass": true,
+          "detail": "Route updated Nguyen residence was added at 11:58 AM. Your remaining stops were re-ordered using"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC5-reordered-after-a-new-stop.png",
+          "caption": "A stop added at 11:58 AM: the remaining stops are re-ordered and the new one is tagged NEW."
+        }
+      ],
+      "pending": false,
+      "pass": true
     }
   },
   "pass": true

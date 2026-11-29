@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-11-29T05:06:32.767Z",
+  "runAt": "2026-11-29T05:25:47.727Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "criteria": {
     "AC5": {
@@ -132,12 +132,12 @@
         {
           "name": "Popup shows the arrival time from the trip plan (same as the list)",
           "pass": true,
-          "detail": "10:12 AM"
+          "detail": "10:16 AM"
         },
         {
           "name": "Popup stays open and updates when a setting changes (45 → 60 min on site)",
           "pass": true,
-          "detail": "10:12 AM → 10:41 AM"
+          "detail": "10:16 AM → 10:45 AM"
         },
         {
           "name": "Popup returns to the original time when the setting is put back",
@@ -152,7 +152,7 @@
         {
           "name": "The start popup says \"Leave\" (and when you are back)",
           "pass": true,
-          "detail": "Leave 8:00 AM · back by ~12:58 PM"
+          "detail": "48°F · Rain · 98% precip"
         },
         {
           "name": "A canceled stop's popup says \"Canceled / not in route\"",
@@ -271,7 +271,7 @@
         {
           "name": "Arrival times are current for the new order",
           "pass": true,
-          "detail": " LEAVE8:00 AM; 1 ESTIMATE~8:12 AM; 2 ESTIMATE~9:24 AM~10:12 AM; 3 ESTIMATE~10:19 AM~9:17 AM; 4 ESTIMATE~11:17 AM~11:11 AM; 5 ESTIMATE~12:14 PM~12:08 PM"
+          "detail": " LEAVE8:00 AM; 1 ESTIMATE~8:12 AM~8:15 AM; 2 ESTIMATE~9:24 AM~10:16 AM; 3 ESTIMATE~10:19 AM~9:21 AM; 4 ESTIMATE~11:17 AM~11:15 AM; 5 ESTIMATE~12:14 PM~12:12 PM"
         },
         {
           "name": "Unticking cancels a stop: its pin turns grey with no number, the row reads \"Canceled · skipped\"",
@@ -393,7 +393,7 @@
       {
         "name": "No script errors and no failed requests (apart from the weather service limit and tiles the map cancels on purpose)",
         "pass": true,
-        "detail": "Open-Meteo 429 × 21, cancelled tiles × 16, nothing else"
+        "detail": "Open-Meteo 429 × 20, cancelled tiles × 42, nothing else"
       }
     ],
     "pass": true
@@ -402,76 +402,6 @@
     {
       "tag": "desktop",
       "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/forecast"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/forecast"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/forecast"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/forecast"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/forecast"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
-      "detail": "https://api.open-meteo.com/v1/elevation"
-    },
-    {
-      "tag": "desktop",
-      "kind": "http 429",
       "detail": "https://api.open-meteo.com/v1/elevation"
     },
     {
@@ -487,22 +417,17 @@
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/13/2441/3048.png net::ERR_ABORTED"
+      "detail": "https://c.tile.openstreetmap.org/13/2444/3051.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/13/2445/3050.png net::ERR_ABORTED"
+      "detail": "https://c.tile.openstreetmap.org/13/2444/3048.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://b.tile.openstreetmap.org/13/2441/3050.png net::ERR_ABORTED"
-    },
-    {
-      "tag": "desktop",
-      "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/13/2442/3048.png net::ERR_ABORTED"
+      "detail": "https://b.tile.openstreetmap.org/13/2444/3050.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
@@ -517,22 +442,12 @@
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://b.tile.openstreetmap.org/13/2444/3050.png net::ERR_ABORTED"
+      "detail": "https://a.tile.openstreetmap.org/13/2442/3051.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/13/2442/3050.png net::ERR_ABORTED"
-    },
-    {
-      "tag": "desktop",
-      "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/13/2444/3049.png net::ERR_ABORTED"
-    },
-    {
-      "tag": "desktop",
-      "kind": "failed",
-      "detail": "https://b.tile.openstreetmap.org/13/2442/3049.png net::ERR_ABORTED"
+      "detail": "https://c.tile.openstreetmap.org/13/2441/3051.png net::ERR_ABORTED"
     },
     {
       "tag": "desktop",
@@ -547,6 +462,181 @@
     {
       "tag": "desktop",
       "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2442/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2441/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2442/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2441/3050.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2442/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2441/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2444/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2439/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2444/3047.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2443/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2440/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2439/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2439/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2443/3047.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2440/3047.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2442/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2441/3052.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2442/3047.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2441/3047.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2440/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2440/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/13/2440/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2445/3051.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/13/2445/3049.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/13/2445/3048.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
       "detail": "https://b.tile.openstreetmap.org/12/1224/1522.png net::ERR_ABORTED"
     },
     {
@@ -557,7 +647,42 @@
     {
       "tag": "desktop",
       "kind": "failed",
-      "detail": "https://a.tile.openstreetmap.org/12/1224/1524.png net::ERR_ABORTED"
+      "detail": "https://c.tile.openstreetmap.org/12/1224/1523.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/12/1217/1523.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://b.tile.openstreetmap.org/10/307/384.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/10/307/382.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://c.tile.openstreetmap.org/10/302/381.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "desktop",
+      "kind": "failed",
+      "detail": "https://a.tile.openstreetmap.org/10/306/381.png net::ERR_ABORTED"
+    },
+    {
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
+    },
+    {
+      "tag": "old-link",
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/elevation"
     },
     {
       "tag": "old-link",
@@ -581,8 +706,8 @@
     },
     {
       "tag": "phone",
-      "kind": "failed",
-      "detail": "https://c.tile.openstreetmap.org/8/75/95.png net::ERR_ABORTED"
+      "kind": "http 429",
+      "detail": "https://api.open-meteo.com/v1/forecast"
     }
   ],
   "notes": [
@@ -591,22 +716,22 @@
   "shotState": {
     "AC1-numbered-pins.png": {
       "route": true,
-      "weather": "refused by Open-Meteo (HTTP 429)",
+      "weather": "forecast shown",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC2-pin-popup.png": {
       "route": true,
-      "weather": "refused by Open-Meteo (HTTP 429)",
+      "weather": "forecast shown",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC3-list-selects-pin.png": {
       "route": true,
-      "weather": "refused by Open-Meteo (HTTP 429)",
+      "weather": "forecast shown",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC4-before.png": {
       "route": true,
-      "weather": "refused by Open-Meteo (HTTP 429)",
+      "weather": "forecast shown",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC4-after.png": {
@@ -626,29 +751,29 @@
     },
     "AC5-phone-map.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC5-phone-list.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     },
     "AC5-phone-tap.png": {
       "route": true,
-      "weather": "forecast shown",
+      "weather": "refused by Open-Meteo (HTTP 429)",
       "terrain": "refused by Open-Meteo (HTTP 429)"
     }
   },
   "served": {
-    "tiles": 401,
+    "tiles": 330,
     "osrm": 10,
     "photon": 7,
-    "openMeteo": 10
+    "openMeteo": 11
   },
   "networkSummary": {
-    "weather429": 21,
-    "tileCancels": 16,
+    "weather429": 20,
+    "tileCancels": 42,
     "other": 0
   }
 }
