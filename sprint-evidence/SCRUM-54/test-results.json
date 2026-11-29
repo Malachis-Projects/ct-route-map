@@ -1,0 +1,161 @@
+{
+  "story": "SCRUM-54",
+  "title": "Re-order remaining stops with live data when a stop is added",
+  "runAt": "2026-11-29T05:25:27.087Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "tomtom",
+    "weather"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Completed stops are never re-ordered.",
+      "checks": [
+        {
+          "name": "Before the change: three stops are Done and the fourth is \"In progress · locked\"",
+          "pass": true,
+          "detail": "3 done · 1 in progress"
+        },
+        {
+          "name": "The Add a stop sheet says \"Finished stops stay put. Only your remaining stops get re-ordered.\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The three Done stops are exactly where they were",
+          "pass": true,
+          "detail": "Patel residence, Rivera Dental, Greene residence"
+        },
+        {
+          "name": "Their check-off times did not change",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The stop in progress stays put too, still \"In progress · locked\"",
+          "pass": true,
+          "detail": "Lopez Auto Body"
+        },
+        {
+          "name": "Only the stops not yet done changed places: the new stop moved up from the end of the list",
+          "pass": true,
+          "detail": "now: Nguyen residence → Kim residence → Walsh residence → Main St Bakery"
+        },
+        {
+          "name": "The re-ordered route begins at the stop the tech is at and still ends back at the shop",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-finished-stops-stay-put.png",
+          "caption": "After adding a stop at 11:58 AM: the Route updated card, with the Done stops and the stop in progress unchanged."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "The new order uses live traffic and weather at the time of the change.",
+      "checks": [
+        {
+          "name": "A \"Route updated\" card says what was added, when, and that current traffic and weather were used",
+          "pass": true,
+          "detail": "Route updated Nguyen residence was added at 11:58 AM. Your remaining stops were re-ordered using current traffic and weather. Remaining drive 1h 14m Finish around 4:47 PM was 4:10 PM"
+        },
+        {
+          "name": "The card shows Remaining drive and Finish around",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The weather was asked for again at the moment of the change, for the stops still to do (the new one included)",
+          "pass": true,
+          "detail": "2 forecast request(s)"
+        },
+        {
+          "name": "Live traffic was asked for again at that moment: the candidate orders are timed for \"now\"",
+          "pass": true,
+          "detail": "3 request(s): two orders compared for now, then the new route"
+        },
+        {
+          "name": "In the re-order, every drive is weighed by the traffic level now and the weather now at the stop it leads to",
+          "pass": true,
+          "detail": "drives into the snowy stop cost 30% more (traffic factor 1.05)"
+        },
+        {
+          "name": "The new times start from now, at the stop in progress, and use the live drive times",
+          "pass": true,
+          "detail": "leaves Lopez Auto Body at 12:34 PM"
+        },
+        {
+          "name": "The weather at the time shows in the new times: the snowy stop is tagged with its delay",
+          "pass": true,
+          "detail": "Snow +4 min"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-reordered-with-traffic-and-weather.png",
+          "caption": "The remaining stops in their new order, with the new stop slotted in and the live traffic and weather tags."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "New stops keep the NEW tag.",
+      "checks": [
+        {
+          "name": "The stop added during the day is tagged NEW on its card",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Its pin carries the NEW flag",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The tag stays after another stop is checked off",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The tag stays after the remaining stops are optimized again",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The tag is still there after the page is reloaded",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The tag is cleared only when a new day is started",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-new-flag-on-the-pin.png",
+          "caption": "On the map: the new stop's pin carries the NEW flag."
+        },
+        {
+          "file": "AC3-new-tag-on-the-card.png",
+          "caption": "In the list: the NEW tag on the added stop."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
