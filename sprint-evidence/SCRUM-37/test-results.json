@@ -1,0 +1,216 @@
+{
+  "story": "SCRUM-37",
+  "title": "Traffic-aware daily route",
+  "runAt": "2026-11-29T05:01:35.851Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "tomtom",
+    "weather"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Up to 15 stops can be entered or imported for the day.",
+      "checks": [
+        {
+          "name": "Stops can be imported from a CSV file (name, address, minutes on site)",
+          "pass": true,
+          "detail": "15 stops and the start from thursday-stops.csv"
+        },
+        {
+          "name": "The day stops at 15: the 16th line of the file is left out",
+          "pass": true,
+          "detail": "Added 16. A day holds up to 15 stops. 1 was left out."
+        },
+        {
+          "name": "The list counts them: \"15 of 15 stops\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Minutes on site come from the file; a blank uses the 45-minute default",
+          "pass": true,
+          "detail": "Rivera Dental 60, Lopez Auto Body 30, Patel residence blank → 45"
+        },
+        {
+          "name": "A 16th stop typed by hand is turned away with \"A day holds up to 15 stops.\"",
+          "pass": true,
+          "detail": "A day holds up to 15 stops."
+        },
+        {
+          "name": "Canceling a stop frees a place",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A stop entered by hand takes the free place",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Putting the canceled stop back is refused while the day is full",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Time on site can be changed on a stop's card",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC1-fifteen-of-fifteen.png",
+          "caption": "A CSV file with 16 stops: 15 are in, counted at the top of the list."
+        },
+        {
+          "file": "AC1-sixteenth-turned-away.png",
+          "caption": "Typing a 16th stop: it is not added, and the message says why."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "Route shows stops in order with an arrival time for each.",
+      "checks": [
+        {
+          "name": "The start comes first with its leaving time",
+          "pass": true,
+          "detail": "LEAVE 8:00 AM"
+        },
+        {
+          "name": "Stops are numbered 1 to 15 in route order",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every stop shows an arrival time",
+          "pass": true,
+          "detail": "1 ~8:12 AM, 2 ~8:59 AM, 3 ~10:15 AM …"
+        },
+        {
+          "name": "Arrival times run in order through the day",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each arrival is the one before, plus the time on site there, plus the drive",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The time on screen is the planned arrival",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "A drive time shows between each pair of cards",
+          "pass": true,
+          "detail": "12 min driveusual traffic · +3 min on Capitol Avenue | 2 min driveusual traffic · +1 min | 16 min driveusual traffic"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-stops-in-order.png",
+          "caption": "The route in order: leaving time, then each stop with its arrival time and the drive before it."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "Drive times based on current traffic, not just distance.",
+      "checks": [
+        {
+          "name": "Drive time includes traffic: more than the clear-road time for the same roads",
+          "pass": true,
+          "detail": "243 min on clear roads, 273 min in traffic"
+        },
+        {
+          "name": "The summary shows what traffic adds",
+          "pass": true,
+          "detail": "Traffic adds +29 min"
+        },
+        {
+          "name": "Without a live key the screen says the times are estimates from usual traffic",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each drive carries a traffic tag",
+          "pass": true,
+          "detail": "12 min driveusual traffic · +3 min on Capitol Avenue"
+        },
+        {
+          "name": "The same route, same distance, takes longer in the 8 AM rush than at 11 AM",
+          "pass": true,
+          "detail": "8 AM 273 min, 11 AM 266 min"
+        },
+        {
+          "name": "With a live traffic key the drive times come from live traffic (a stub stands in for TomTom here)",
+          "pass": true,
+          "detail": "1 request(s) to the traffic service"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-traffic-in-drive-times.png",
+          "caption": "Leaving at 8:00 AM on a Thursday: the summary shows what traffic adds, and each drive has a traffic tag."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC4": {
+      "text": "Total drive time shown against the original order.",
+      "checks": [
+        {
+          "name": "Build route puts the stops in the best order found",
+          "pass": true,
+          "detail": "saves 52 min of driving"
+        },
+        {
+          "name": "The summary shows \"Optimized order\" beside \"Your original order\"",
+          "pass": true,
+          "detail": "Optimized order 1h 09m · Your original order 2h 01m"
+        },
+        {
+          "name": "The original order's drive time is struck through and is the longer one",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "It says how much driving the best order saves",
+          "pass": true,
+          "detail": "Best order saves you 52 min of driving Optimized"
+        },
+        {
+          "name": "The totals are there too: Total drive, Traffic adds, Finish around",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC4-optimized-against-original.png",
+          "caption": "After Build route: the optimized order against the original order, and the saving."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC5": {
+      "text": "Remaining stops re-order when a new stop is added mid-day.",
+      "checks": [],
+      "shots": [],
+      "pending": true,
+      "pass": false
+    }
+  },
+  "pass": true
+}
