@@ -167,6 +167,61 @@
   .wxb .pair span { background: rgba(255, 255, 255, .6); border-radius: 8px; padding: 6px 8px; text-align: center; font-size: 12.5px; }
   .leg { margin-left: 26px; border-left: 2px solid var(--conn); padding: 7px 0 7px 14px; min-height: 12px; font-size: 12.5px; color: var(--m2); display: flex; align-items: center; gap: 8px; }
   .endcard .nm { font-weight: 600; font-size: 15px; }
+  /* The working day: finished stops, the stop in progress, check-off buttons, notes */
+  #doneCount { font-size: 12.5px; color: var(--m1); }
+  #tapHint { margin: -3px 0 9px; }
+  .pt.fin { background: var(--done); border-color: var(--done); }
+  .pt.fin .num { background: #c9c9c4; color: var(--ink); }
+  .pt.fin .num.bad { background: var(--warn-tag); color: var(--warn-tag-ink); font-size: 14px; }
+  .pt.fin .addr { display: none; }
+  .pt.fin .meta { color: var(--m1); }
+  .pt.fin.sel { border-color: var(--ink); }
+  .pt .cf { color: var(--warn-tag-ink); font-weight: 600; }
+  .pt.cur { border: 2px solid var(--ink); padding: 11px 12px; }
+  .eta .time.at { font-size: 13.5px; color: #333; margin-top: 5px; }
+  .num.tap { cursor: pointer; transition: transform .08s; }
+  .num.tap:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+  .num.tap:active { transform: scale(.9); }
+  .acts2 { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 11px; }
+  .acts2 button { flex: 1; height: 42px; border-radius: 9px; font-weight: 600; }
+  .notebox { margin-top: 7px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 12.5px; color: #333; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tag.next { background: none; padding: 0; color: var(--ink); font-size: 10.5px; letter-spacing: .08em; }
+  .banner.upd { margin-bottom: 0; }
+  .banner.upd b .ic { margin-right: 6px; }
+  .tiles.lt div { background: var(--done); }
+  .tiles.lt span { color: var(--m1); }
+  .tiles.lt strong { color: var(--ink); }
+  .tiles.lt s { display: block; font-size: 11px; color: var(--m3); }
+  .banner.info { background: #fff; border-color: var(--line); color: var(--m1); }
+  .banner.info b { color: var(--ink); }
+  .infocard { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin: 10px 0 14px; font-size: 12.5px; color: var(--m1); }
+  .infocard svg { flex: none; color: var(--ink); margin-top: 1px; }
+  .infocard b { display: block; color: var(--ink); font-size: 13.5px; }
+  #viewOnly { font-size: 11.5px; font-weight: 600; border: 1px solid var(--edge); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+  body.manager #addSheet, body.manager #clearPts, body.manager #shareBtn { display: none !important; }
+  body.manager .pt .cust { pointer-events: none; }
+  .pp-dir { display: inline-block; margin-top: 8px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  /* The Couldn't finish and Note sheet */
+  .modal { position: fixed; inset: 0; z-index: 2100; background: rgba(17, 17, 17, .45); display: grid; place-items: center; padding: 20px; }
+  .modal-card { background: var(--page); width: min(430px, 100%); max-height: 100%; overflow-y: auto; border-radius: 14px; }
+  .modal-head { display: flex; gap: 8px; align-items: center; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 16px; border-radius: 14px 14px 0 0; }
+  .modal-head .back { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 6px 3px 0; }
+  .modal-head b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .modal-head small { color: var(--m1); font-size: 12.5px; }
+  .modal-body { padding: 14px 16px 18px; }
+  .lab { display: block; font-weight: 600; font-size: 13px; margin: 0 0 6px; }
+  .lab span { font-weight: 400; color: var(--m2); }
+  .radio { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; margin-bottom: 7px; cursor: pointer; font-size: 14px; }
+  .radio:has(input:checked) { border: 2px solid var(--ink); padding: 10px 11px; }
+  .radio input { accent-color: var(--ink); width: 17px; height: 17px; margin: 0; }
+  .count { text-align: right; font-size: 12px; color: var(--m2); margin-top: 4px; }
+  #ckSave { width: 100%; height: 48px; border-radius: 10px; font-size: 15px; }
+  #ckCancel { display: block; margin: 12px auto 0; }
+  #undoBar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12.5px; color: var(--m1); }
+  #undoText { flex: 1; min-width: 0; }
+  #undoText b { display: block; color: var(--ink); font-size: 13.5px; }
+  #undoBtn { height: 38px; padding: 0 14px; font-weight: 600; border-radius: 9px; }
+  #viewOnlyNote { margin: 2px 0; text-align: center; font-size: 13px; color: var(--m1); }
   /* Move / skip / remove controls: shown while editing */
   .pt .tools { display: none; grid-column: 1 / -1; align-items: center; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--done); }
   body.editing .pt .tools { display: flex; flex-wrap: wrap; }
@@ -284,6 +339,9 @@
     .sheet-head button.back { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 6px 3px 0; }
     .sheet-head b { flex: 1; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
     .sheet-head button.done { padding: 7px 14px; }
+    .modal { padding: 0; }
+    .modal-card { width: 100%; height: 100%; border-radius: 0; }
+    .modal-head { border-radius: 0; }
     #toast { bottom: 10px; }
     .tools button { min-width: 40px; height: 36px; font-size: 13px; }
     /* The map stays clean like the mockups: layers move to Settings, pinch to zoom */
@@ -299,6 +357,7 @@
     <div class="hd-title">
       <h1 id="hdTitle">Today's route</h1>
       <span id="hdCount"></span>
+      <span id="viewOnly" hidden>View only</span>
       <button id="settingsBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </div>
@@ -315,7 +374,8 @@
   <div id="summary"></div>
 
   <div id="stopsSec">
-    <div class="listbar"><span id="listCount"></span><button id="clearPts" title="Remove every stop">Clear all</button><button id="editBtn" aria-pressed="false" title="Move, skip or remove stops">Edit</button></div>
+    <div class="listbar"><span id="listCount"></span><span id="doneCount"></span><button id="clearPts" title="Remove every stop">Clear all</button><button id="editBtn" aria-pressed="false" title="Move, skip or remove stops">Edit</button></div>
+    <p class="hint" id="tapHint" hidden>Tap a stop's number to check it off.</p>
     <div id="pts"></div>
     <p class="hint" id="editHint">Use ▲ ▼ to change the order. Untick a stop to cancel or skip it.</p>
   </div>
@@ -342,6 +402,7 @@
         <select id="addMins"><option value="">Default</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 hours</option></select>
       </label>
       <p class="hint" id="addMsg" role="status" hidden></p>
+      <div class="infocard" id="dayInfo" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Finished stops stay put</b>Only your remaining stops get re-ordered.</div></div>
       <div class="seg" style="margin-top:12px">
         <button id="modeTown" aria-pressed="true">Click selects towns</button>
         <button id="modePoint" aria-pressed="false">Click drops a stop</button>
@@ -382,6 +443,14 @@
       </div>
     </section>
 
+    <section class="box" id="roleBox">
+      <h2>View as</h2>
+      <div class="seg"><button id="roleTech" aria-pressed="true">Tech</button><button id="roleMgr" aria-pressed="false">Manager</button></div>
+      <p class="hint">A demo switch, not real accounts. A manager sees every stop's status, check-off time and notes, and can't change anything.</p>
+      <button id="newDay" style="margin-top:10px">Start a new day</button>
+      <p class="hint" style="margin-top:6px">Puts every stop back to Not started and clears notes and NEW tags.</p>
+    </section>
+
     <section class="box">
       <h2>Map</h2>
       <label class="f">Map layer
@@ -409,10 +478,35 @@
   <div id="toast" class="banner dark" role="status" hidden></div>
 </div>
 
+<div class="modal" id="checkSheet" hidden>
+  <div class="modal-card" role="dialog" aria-labelledby="ckTitle">
+    <div class="modal-head"><button class="back" id="ckBack" aria-label="Back">‹</button><div><b id="ckTitle">Couldn't finish</b><small id="ckSub"></small></div></div>
+    <div class="modal-body">
+      <div id="ckReasons">
+        <span class="lab">Reason</span>
+        <label class="radio"><input type="radio" name="reason" value="Customer not home"> Customer not home</label>
+        <label class="radio"><input type="radio" name="reason" value="Needs parts"> Needs parts</label>
+        <label class="radio"><input type="radio" name="reason" value="Needs a return visit"> Needs a return visit</label>
+        <label class="radio"><input type="radio" name="reason" value="Other"> Other</label>
+        <p class="hint" style="margin:2px 0 14px">If you pick Other, add a note.</p>
+      </div>
+      <label class="lab" for="ckNote">Note <span>(optional)</span></label>
+      <textarea id="ckNote" maxlength="250" placeholder="What happened, or what the next visit needs"></textarea>
+      <div class="count" id="ckCount">0 / 250</div>
+      <div class="infocard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Notes stay inside the company</b>Customers never see them.</div></div>
+      <p class="fixerr" id="ckErr" style="margin:0 0 10px" hidden></p>
+      <button class="cta" id="ckSave">Save and update route</button>
+      <button class="link" id="ckCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <footer id="actionBar">
   <div class="ab-in">
     <p id="abNote" hidden></p>
-    <div class="ab-row">
+    <div id="undoBar" hidden><div id="undoText"></div><button id="undoBtn">↶ Undo</button></div>
+    <p id="viewOnlyNote" hidden>View only. Managers can see stops and notes but can't change them.</p>
+    <div class="ab-row" id="abRow">
       <button id="sideBtn">Add stop</button>
       <button id="mainBtn" class="cta">Build route</button>
     </div>
@@ -558,7 +652,6 @@ const active = () => points.filter(p => p.on);
 const located = p => p.check !== 'notfound';                      // has a place on the map (its address was found)
 const flagged = () => points.filter(p => p.on && !located(p));    // addresses to fix before the route can be built
 const roomFor = (n = 1) => active().length + n <= MAX_STOPS + 1;  // + 1: the start is not counted as a stop
-const canRoute = () => active().length >= 2 && !flagged().length;
 const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 const fmtHM = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };   // 2h 05m
@@ -578,6 +671,33 @@ let fixing = null;           // the flagged stop whose "Fix address" box is open
 let allFound = null;         // the address that was just fixed, when that cleared the last flag
 let importNote = null;       // { n, file, at } for the last imported file
 const checking = new Set();  // flagged stops being checked again right now
+// The working day (SCRUM-41, SCRUM-54)
+let day = store.get('ct-day', null);                 // { startedAt, leave } once "Start route" was tapped
+let lastCheck = store.get('ct-last-check', null);    // { id, noted }: the last check-off, the only one that can be undone
+let role = store.get('ct-role', 'tech') === 'manager' ? 'manager' : 'tech';     // "View as" in Settings: a demo switch, not real accounts
+let dayNote = null;          // what the "Route updated" card is about: a check-off or a stop added during the day
+let pendingAdd = [];         // stops added during the day, waiting for the remaining stops to be re-ordered
+let lastFinish = null;       // the finish time last shown, to say how far a change moved it
+const finished = p => p.status === 'done' || p.status === 'failed';      // Done, or Couldn't finish
+const locked = p => finished(p) || !!p.arrivedAt;                        // checked off or being worked on: it stays put
+const dayOn = () => !!day || points.some(finished);
+const isManager = () => role === 'manager';
+const CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const homeStop = () => active().filter(located)[0] || null;              // the start of the list: the shop
+// The route still to drive: where it begins, then the stops not yet checked off, in list order. It begins at the start
+// of the list. Once the day is under way it begins at the stop being worked on, or at the last stop checked off.
+function routeStops() {
+  const act = active().filter(located), todo = act.filter(p => !finished(p));
+  const done = act.filter(finished).sort((a, b) => b.doneAt - a.doneAt), cur = todo.find(p => p.arrivedAt);
+  if (!done.length && !cur) return act;
+  const origin = cur || done[0];
+  return [origin, ...todo.filter(p => p !== origin && p !== act[0])];
+}
+function canRoute() {
+  if (flagged().length) return false;
+  const s = routeStops();
+  return s.length >= 2 || (s.length === 1 && s[0] !== homeStop() && $('roundTrip').checked);    // at least one drive left
+}
 let redrawTimer = null, buildSeq = 0, building = 0, holdRedraw = false, redrawHeld = false;
 const markers = new Map();   // stop -> its pin (kept between renders so an open popup stays open)
 const rows = new Map();      // stop -> its row in the list
@@ -609,14 +729,15 @@ function pushStop(fields, name, mins) {
   if (mins === undefined) { mins = $('addMins').value === '' ? null : +$('addMins').value; $('addMins').value = ''; }
   const p = { id: newId(), on: true, name, ...fields };
   if (mins != null && !isNaN(mins)) p.mins = Math.max(0, Math.min(480, Math.round(mins)));
-  if (routeOn) p.isNew = true;                             // added after the route was built: carries the NEW tag
+  if (dayOn()) { p.isNew = true; p.addedAt = Date.now(); pendingAdd.push(p); }      // added during the day: tagged NEW for the rest of the day
   points.push(p);
   $('addMsg').hidden = true;
-  if (!holdRedraw) { const k = active().indexOf(p); noteChange(`${stopName(p)} added as ${k ? `stop ${k} (NEW)` : 'the start'}`); }
+  if (!holdRedraw) { const k = active().indexOf(p); noteChange(`${stopName(p)} added as ${k ? `stop ${k}${p.isNew ? ' (NEW)' : ''}` : 'the start'}`); }
   stopsChanged();
   return p;
 }
 function addPoint(lat, lng, label, name, mins) {
+  if (isManager()) return false;                           // managers can look but not change
   const town = townAt(lat, lng);
   if (!town) { say('That spot is outside Connecticut'); return false; }
   if (!roomFor()) { say(FULL_MSG); return false; }
@@ -625,6 +746,7 @@ function addPoint(lat, lng, label, name, mins) {
 }
 // An address that could not be found goes in the list with a flag and no pin, to be fixed before the route is built.
 function addFlagged(raw, name, mins, err) {
+  if (isManager()) return false;
   if (!roomFor()) { say(FULL_MSG); return false; }
   pushStop({ lat: null, lng: null, town: '', label: raw, check: 'notfound', tried: [{ q: raw, at: Date.now(), err: !!err }] }, name, mins);
   return true;
@@ -632,19 +754,23 @@ function addFlagged(raw, name, mins, err) {
 
 // Any change to the stop list (add, remove, cancel, reorder): pins renumber at once.
 // If a route is already drawn, it is redrawn in list order shortly after, so arrival times stay current.
-// While an address is flagged, nothing is routed.
-function stopsChanged() {
+// While an address is flagged, nothing is routed. A stop added during the day re-orders the stops still to do.
+// now: redraw at once (a check-off), instead of waiting a moment for more changes.
+function stopsChanged({ now = false } = {}) {
   if (plan) wasAt = new Map(shown);                        // remember the times on screen, to show what moved
   plan = null; weather = null; buildSeq++; buildErr = '';  // drop any route still being worked out for the old list
   clearTimeout(redrawTimer); redrawTimer = null;
   if (flagged().length) allFound = null;
   if (fixing && (!points.includes(fixing) || located(fixing))) fixing = null;
-  if (routeOn && active().length >= 2) {
+  pendingAdd = pendingAdd.filter(p => points.includes(p) && p.on && located(p));
+  const go = () => { redrawTimer = null; buildRoute(dayOn() && pendingAdd.length > 0, { auto: true }); };
+  if (routeOn && canRoute()) {
     routeLayer.eachLayer(l => l.setStyle({ opacity: 0.3 }));   // the old line stays, faded, until the new one is in
-    if (!canRoute()) {}                                        // an address needs fixing first
-    else if (holdRedraw) redrawHeld = true;
-    else redrawTimer = setTimeout(() => { redrawTimer = null; buildRoute(false, { auto: true }); }, 600);
-  } else routeLayer.clearLayers();
+    if (holdRedraw) redrawHeld = true;
+    else if (now) go();
+    else redrawTimer = setTimeout(go, 600);
+  } else if (routeOn && flagged().length) routeLayer.eachLayer(l => l.setStyle({ opacity: 0.3 }));   // an address needs fixing first
+  else routeLayer.clearLayers();
   if (sel && !points.includes(sel)) sel = null;
   renderPoints(); renderPlan();
 }
@@ -679,9 +805,11 @@ function trafficTag(leg, est) {
   return pct < 0.10 ? '<span class="tag">Light</span>' : pct <= 0.35 ? `<span class="tag mod">Moderate${more}</span>` : `<span class="tag heavy">Heavy${more}</span>`;
 }
 // The line between two cards: "14 min drive" and a traffic tag once a route is drawn.
-function legEl(leg, est) {
+// For a drive already made (to a stop that is checked off), only the minutes are kept.
+function legEl(leg, est, mins) {
   const d = document.createElement('div'); d.className = 'leg';
   if (leg) d.innerHTML = `<span>${Math.max(1, Math.round(leg.drive / 60))} min drive</span>${trafficTag(leg, est)}`;
+  else if (mins) d.innerHTML = `<span>${mins} min drive</span>`;
   return d;
 }
 
@@ -691,38 +819,55 @@ function renderPoints() {
   // If this re-render lands while someone is typing a customer name, keep them in the box.
   const ae = document.activeElement, typing = ae && ae.classList.contains('cust') ? { p: ae._stop, a: ae.selectionStart, b: ae.selectionEnd } : null;
   const box = $('pts'), act = active(), stops = Math.max(0, act.length - 1), off = points.length - act.length;
+  const on = dayOn(), mgr = isManager(), nDone = act.filter(finished).length, cur = currentStop(), next = on ? nextStop() : null;
   $('listCount').textContent = `${stops} of ${MAX_STOPS} stops` + (off ? ` · ${off} canceled` : '');
-  if (!points.length && editing) setEditing(false);       // nothing left to edit
-  $('editBtn').hidden = !points.length;
+  $('doneCount').textContent = !on ? '' : mgr ? `${nDone} checked off` : `${nDone} done` + (cur ? ' · 1 in progress' : '');
+  $('tapHint').hidden = !(on && !mgr && next);
+  if ((!points.length || mgr) && editing) setEditing(false);       // nothing to edit, or not allowed to
+  $('editBtn').hidden = !points.length || mgr;
   box.innerHTML = points.length ? '' : '<div class="empty">No stops yet. Add the start first (your shop), then the day\'s stops.</div>';
   rows.clear();
   points.forEach((p, i) => {
-    const k = num.get(p), isStart = k === 0, ok = located(p), t = sim ? sim.at.get(p) : undefined, leg = sim && sim.legTo.get(p);
-    if (p.on && k > 0) box.append(legEl(leg, sim && sim.est));
+    const k = num.get(p), isStart = k === 0, ok = located(p), fin = finished(p), lk = locked(p), t = sim ? sim.at.get(p) : undefined, leg = sim && sim.legTo.get(p);
+    if (leg) p.drv = Math.max(1, Math.round(leg.drive / 60));      // remembered, so a finished stop still shows the drive that led to it
+    if (p.on && k > 0) box.append(legEl(leg, sim && sim.est, lk ? p.drv : null));
+    const canTap = on && !mgr && p.on && ok && !fin && !isStart;    // during the day, a stop's number checks it off
+    const showActs = canTap && !editing && (p === next || p === sel);
     const row = document.createElement('div');
-    row.className = 'pt' + (p.on ? '' : ' off') + (ok ? '' : ' nf') + (p === sel ? ' sel' : '');
+    row.className = 'pt' + (p.on ? '' : ' off') + (ok ? '' : ' nf') + (p === sel ? ' sel' : '') + (fin ? ' fin' : '') + (p === cur ? ' cur' : '');
     if (p === sel) row.setAttribute('aria-current', 'true');
-    row.innerHTML = `<b class="num${isStart ? ' start' : ''}">${isStart ? HOUSE : p.on ? k : ''}</b>
-      <div class="body"><div class="nm">${isStart ? '<span class="pre">Start:</span>' : ''}<input type="text" class="cust" placeholder="${isStart ? 'Shop' : 'Add customer name'}" aria-label="Customer name" autocomplete="off">${p.on && p.isNew ? '<span class="tag new">NEW</span>' : ''}</div>
-        <span class="addr"></span><small class="meta"></small><div class="tags"></div></div>
+    row.innerHTML = `<b class="num${isStart ? ' start' : ''}${canTap ? ' tap' : ''}${p.status === 'failed' ? ' bad' : ''}"${canTap ? ` role="button" tabindex="0" title="Mark done" aria-label="Mark stop ${k} done"` : ''}>${isStart ? HOUSE : !p.on ? '' : p.status === 'done' ? CHECK : p.status === 'failed' ? '!' : k}</b>
+      <div class="body"><div class="nm">${isStart ? '<span class="pre">Start:</span>' : ''}<input type="text" class="cust" placeholder="${isStart ? 'Shop' : 'Add customer name'}" aria-label="Customer name" autocomplete="off" ${mgr ? 'readonly tabindex="-1"' : ''}>${p.on && p.isNew ? '<span class="tag new">NEW</span>' : ''}</div>
+        <span class="addr"></span><small class="meta"></small><div class="tags"></div>${p.note ? '<div class="notebox"></div>' : ''}</div>
       <div class="eta"></div>
-      <div class="tools"><label class="keepl"><input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"> In today's route</label>
-        <button class="up" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 ? 'disabled' : ''}>▼</button>
+      ${showActs ? '<div class="acts2"><button class="cta mk-done">✓ Mark done</button><button class="mk-fail">Couldn\'t finish</button></div>' : ''}
+      ${lk || mgr ? '' : `<div class="tools"><label class="keepl"><input type="checkbox" class="keep" ${p.on ? 'checked' : ''} title="Untick to cancel or skip this stop" aria-label="Keep this stop in the route (untick to cancel or skip)"> In today's route</label>
+        <button class="up" title="Move up" aria-label="Move up" ${i === 0 || locked(points[i - 1]) ? 'disabled' : ''}>▲</button><button class="down" title="Move down" aria-label="Move down" ${i === points.length - 1 || locked(points[i + 1]) ? 'disabled' : ''}>▼</button>
         <button class="rm" title="Remove stop" aria-label="Remove stop">Remove</button>
-        ${isStart ? '' : `<label class="minl">Time on site <input type="number" class="mins" min="0" max="480" step="5" placeholder="${dwellMin()}" aria-label="Minutes on site"> min <span>(blank uses the default)</span></label>`}</div>`;
+        ${isStart ? '' : `<label class="minl">Time on site <input type="number" class="mins" min="0" max="480" step="5" placeholder="${dwellMin()}" aria-label="Minutes on site"> min <span>(blank uses the default)</span></label>`}</div>`}`;
     const cust = row.querySelector('.cust');
     cust.value = p.name || ''; cust._stop = p;
     cust.oninput = () => { p.name = cust.value; store.set('ct-stops', points); refreshPopup(); };
     cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; store.set('ct-stops', points); refreshPopup(); };
     cust.onkeydown = e => { if (e.key === 'Enter') cust.blur(); };
     row.querySelector('.addr').textContent = ok ? fullAddr(p) : p.label;
+    if (p.note) row.querySelector('.notebox').textContent = p.note;
     const eta = row.querySelector('.eta'), meta = [], tags = [];
-    if (p.on && !isStart && ok) meta.push(`${dwellOf(p)} min on site`);
+    if (fin) meta.push((p.status === 'done' ? 'Done' : `<b class="cf">Couldn't finish: ${esc(p.reason || 'no reason given')}</b>`) + (mgr ? '' : ' · locked'));
+    else if (p.on && !isStart && ok && p !== cur) meta.push(`${dwellOf(p)} min on site`);
     if (!p.on) { tags.push('<span class="tag gone">Canceled · skipped</span>'); shown.delete(p); }
     else if (!ok) {
       const last = (p.tried || [])[(p.tried || []).length - 1];
       eta.innerHTML = `<span class="tag nf">${last && last.err ? '! Not checked' : '! Not found'}</span>`;      // not checked: the lookup service did not answer
-      if (fixing !== p) meta.push('<button class="link fixlink">Fix address</button>');
+      if (fixing !== p && !mgr) meta.push('<button class="link fixlink">Fix address</button>');
+    } else if (fin) {
+      eta.innerHTML = `<span class="time at">${fmtClock(p.doneAt)}</span>`;                  // the check-off time
+      shown.delete(p);
+      if (mgr && p.status === 'failed') tags.push('<span class="tag wx">Needs rescheduling</span>');
+    } else if (p === cur) {
+      eta.innerHTML = `<span class="lbl">ARRIVED</span><span class="time">${fmtClock(p.arrivedAt)}</span>`;
+      tags.push(`<span class="tag locked">In progress${mgr ? '' : ' · locked'}</span>`);
+      shown.delete(p);
     } else if (t !== undefined) {
       const w = wxAt(p, t), was = wasAt.get(p), dry = sim.dry && sim.dry.at.get(p), est = sim.est && !isStart;
       // The old time under the new one: what it was before the last change, or what it would be without the weather.
@@ -733,33 +878,43 @@ function renderPoints() {
       if (w) meta.push(wxText(w));
       if (leg && leg.wx >= 60) tags.push(`<span class="tag wx">${leg.kind} +${Math.round(leg.wx / 60)} min</span>`);
       if (w && w.gust >= 40) tags.push(`<span class="tag wx">${Math.round(w.gust)} mph gusts</span>`);
-    } else if (updating()) eta.innerHTML = '<span class="soft">Updating…</span>';
+    } else if (isStart && on) eta.innerHTML = `<span class="lbl">LEFT</span><span class="time">${fmtClock((day && day.leave) || departMs())}</span>`;
+    else if (updating()) eta.innerHTML = '<span class="soft">Updating…</span>';
     else eta.innerHTML = '<span class="tag found">✓ Found</span>';            // checked, waiting for the route to be built
-    if (ok && p.on && p.fixedAt && !plan) meta.push(`Fixed · checked again ${Date.now() - p.fixedAt < 120000 ? 'just now' : 'at ' + fmtClock(p.fixedAt)}`);
+    if (mgr && p === next && p !== cur) tags.push('<span class="tag next">NEXT</span>');
+    if (ok && p.on && p.fixedAt && !plan && !on) meta.push(`Fixed · checked again ${Date.now() - p.fixedAt < 120000 ? 'just now' : 'at ' + fmtClock(p.fixedAt)}`);
+    if (fin && !mgr) meta.push(`<button class="link notebtn">${p.note ? 'Edit note' : 'Add note'}</button>`);
+    if (canTap && p === next && p !== cur && !editing) meta.push('<button class="link arrivebtn">I\'ve arrived</button>');
     if (p === sel && ok) meta.push('<button class="link showmap">Show on map</button>');
     row.querySelector('.meta').innerHTML = meta.join(' · ');
     row.querySelector('.tags').innerHTML = tags.join('');
-    if (fixing === p && !ok) row.append(fixBox(p));
+    if (fixing === p && !ok && !mgr) row.append(fixBox(p));
     const mins = row.querySelector('.mins');
     if (mins) { mins.value = p.mins ?? ''; mins.onchange = () => { const v = mins.value.trim(); if (v === '' || isNaN(+v)) delete p.mins; else p.mins = Math.max(0, Math.min(480, Math.round(+v))); wasAt.clear(); renderPoints(); renderPlan(); }; }
-    row.querySelector('.keep').onchange = e => {
+    const on_ = (sel_, fn) => { const el = row.querySelector(sel_); if (el) el.onclick = e => { e.stopPropagation(); fn(e); }; };
+    if (canTap) { on_('.num', () => checkOff(p, 'done')); row.querySelector('.num').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); checkOff(p, 'done'); } }; }
+    on_('.mk-done', () => checkOff(p, 'done'));
+    on_('.mk-fail', () => openCheck(p, 'fail'));
+    on_('.notebtn', () => openCheck(p, 'note'));
+    on_('.arrivebtn', () => arrive(p));
+    on_('.showmap', () => selectStop(p, { show: true }));
+    on_('.fixlink', () => { fixing = p; sel = p; renderPoints(); });
+    on_('.up', () => moveStop(i, -1));
+    on_('.down', () => moveStop(i, 1));
+    on_('.rm', () => { points.splice(i, 1); noteChange(`${stopName(p)} removed`); stopsChanged(); });
+    const keep = row.querySelector('.keep');
+    if (keep) keep.onchange = e => {
       if (e.target.checked && !roomFor()) { e.target.checked = false; say(FULL_MSG); return; }
       p.on = e.target.checked; noteChange(`${stopName(p)} ${p.on ? 'back in the route' : 'canceled'}`); stopsChanged();
     };
-    row.onclick = e => {
-      if (e.target.closest('.fixlink')) { fixing = p; sel = p; renderPoints(); return; }
-      if (!e.target.closest('input, label, .tools, .fix')) selectStop(p);
-    };
-    row.querySelector('.up').onclick = () => moveStop(i, -1);
-    row.querySelector('.down').onclick = () => moveStop(i, 1);
-    row.querySelector('.rm').onclick = () => { points.splice(i, 1); noteChange(`${stopName(p)} removed`); stopsChanged(); };
+    row.onclick = e => { if (!e.target.closest('input, label, button, .tools, .fix')) selectStop(p); };
     rows.set(p, row);
     box.append(row);
   });
   // Round trip: one more drive, back to the start.
   if (sim && sim.back) {
     box.append(legEl(sim.back, sim.est));
-    const end = document.createElement('div'), home = plan.stops[0];
+    const end = document.createElement('div'), home = plan.home;
     end.className = 'endcard';                // styled like a card, but not one of the stops
     end.innerHTML = `<b class="num start">${HOUSE}</b><div class="body"><div class="nm">Back at ${esc(home.name || 'the shop')}</div><span class="addr">${esc(fullAddr(home))}</span></div>
       <div class="eta"><span class="lbl">${sim.est ? 'ESTIMATE' : 'ARRIVE'}</span><span class="time">${sim.est ? '~' : ''}${fmtClock(sim.end)}</span></div>`;
@@ -769,6 +924,95 @@ function renderPoints() {
   renderPins(num);
   refreshPopup();
 }
+
+// ---------- The working day: check off stops, notes, undo ----------
+// Every stop starts as Not started and can become Done or Couldn't finish (with a reason). A checked-off stop is locked:
+// it can't be moved, removed or canceled. Arrival times for the stops left are worked out again from the check-off time.
+// Only check-off times are saved. The app never asks for the device's location.
+const currentStop = () => active().find(p => p.arrivedAt && !finished(p)) || null;        // "In progress": the tech tapped I've arrived
+function nextStop() {                                                                    // the stop to do next
+  const cur = currentStop(), home = homeStop();
+  if (cur) return cur;
+  if (plan) return plan.stops.find((p, i) => i > 0 && !finished(p)) || null;
+  return active().find(p => p !== home && located(p) && !finished(p)) || null;
+}
+function startDay() {
+  if (isManager() || day) return;
+  day = { startedAt: Date.now(), leave: departMs() }; store.set('ct-day', day);
+}
+function checkOff(p, status, reason, note) {
+  if (isManager() || finished(p) || !p.on || !located(p) || p === homeStop()) return;
+  startDay();
+  Object.assign(p, { status, doneAt: Date.now() });
+  if (reason) p.reason = reason;
+  if (note) p.note = note.slice(0, 250);
+  lastCheck = { id: p.id, noted: !!note }; store.set('ct-last-check', lastCheck);      // only this one can be undone
+  dayNote = { kind: 'check', id: p.id, was: lastFinish };
+  if (sel === p) sel = null;
+  stopsChanged({ now: true });
+}
+// Undo the last check-off. It stays possible until another stop is checked off.
+function undoCheck() {
+  const p = lastCheck && points.find(x => x.id === lastCheck.id);
+  if (!p || isManager()) return;
+  if (lastCheck.noted) delete p.note;
+  delete p.status; delete p.doneAt; delete p.reason;
+  lastCheck = null; store.set('ct-last-check', null); dayNote = null;
+  stopsChanged({ now: true });
+}
+function arrive(p) {
+  if (isManager() || locked(p) || !p.on || !located(p)) return;
+  startDay();
+  p.arrivedAt = Date.now();
+  stopsChanged({ now: true });
+}
+// A new day: every stop goes back to Not started, and NEW tags and notes are cleared.
+function newDay() {
+  if (isManager()) return;
+  points.forEach(p => { delete p.status; delete p.doneAt; delete p.reason; delete p.note; delete p.arrivedAt; delete p.isNew; delete p.drv; delete p.addedAt; });
+  day = null; lastCheck = null; dayNote = null; pendingAdd = [];
+  store.set('ct-day', null); store.set('ct-last-check', null);
+  wasAt.clear(); stopsChanged({ now: true });
+}
+// The "Couldn't finish" sheet (reason, optional note) and the note sheet for a finished stop.
+let checkFor = null;         // { p, mode: 'fail' | 'note' }
+function openCheck(p, mode) {
+  if (isManager()) return;
+  checkFor = { p, mode };
+  $('ckTitle').textContent = mode === 'fail' ? "Couldn't finish" : 'Note';
+  $('ckSub').textContent = `${fmtClock(Date.now())} · ${stopName(p)}`;
+  $('ckReasons').hidden = mode !== 'fail';
+  document.querySelectorAll('#ckReasons input').forEach(r => { r.checked = false; });
+  $('ckNote').value = mode === 'note' ? p.note || '' : '';
+  $('ckSave').textContent = mode === 'fail' ? 'Save and update route' : 'Save note';
+  $('ckErr').hidden = true;
+  countNote();
+  $('checkSheet').hidden = false;
+  if (mode === 'note') $('ckNote').focus();
+}
+function closeCheck() { $('checkSheet').hidden = true; checkFor = null; }
+function countNote() {
+  if ($('ckNote').value.length > 250) $('ckNote').value = $('ckNote').value.slice(0, 250);
+  $('ckCount').textContent = `${$('ckNote').value.length} / 250`;
+}
+$('ckNote').oninput = countNote;
+$('ckCancel').onclick = $('ckBack').onclick = closeCheck;
+$('ckSave').onclick = () => {
+  if (!checkFor) return;
+  const { p, mode } = checkFor, note = $('ckNote').value.trim().slice(0, 250);
+  const fail = msg => { $('ckErr').textContent = msg; $('ckErr').hidden = false; };
+  if (mode === 'fail') {
+    const reason = (document.querySelector('#ckReasons input:checked') || {}).value;
+    if (!reason) return fail('Pick a reason.');
+    if (reason === 'Other' && !note) return fail('For Other, add a note that says why.');
+    closeCheck(); checkOff(p, 'failed', reason, note);
+  } else {
+    if (note) p.note = note; else delete p.note;
+    closeCheck(); renderPoints();
+  }
+};
+$('undoBtn').onclick = undoCheck;
+
 // The box under a flagged stop: type the address again, and it is checked right away.
 function fixBox(p) {
   const fx = document.createElement('div'); fx.className = 'fix';
@@ -839,6 +1083,8 @@ function popupHtml(p, num, sim) {
   const k = num.get(p), isStart = k === 0, t = sim ? sim.at.get(p) : undefined;
   let when, wx = '';
   if (!p.on) when = '<span class="gone">Canceled / not in route</span>';
+  else if (finished(p)) when = `${p.status === 'done' ? 'Done' : "Couldn't finish"} <b>${fmtClock(p.doneAt)}</b>` + (p.reason ? ` · ${esc(p.reason)}` : '');
+  else if (p.arrivedAt) when = `Arrived <b>${fmtClock(p.arrivedAt)}</b> · in progress`;
   else if (t !== undefined) {
     const w = wxAt(p, t), tilde = sim.est ? '~' : '';
     when = isStart ? `Leave <b>${fmtClock(t)}</b>` + (sim.back ? ` · back by <b>${tilde}${fmtClock(sim.end)}</b>` : '') : `Arrive <b>${tilde}${fmtClock(t)}</b>`;
@@ -848,7 +1094,7 @@ function popupHtml(p, num, sim) {
   return `<div class="pp"><div class="pp-k">${!p.on ? 'CANCELED STOP' : isStart ? 'START' : `STOP ${k}`}</div>
     <div class="pp-name">${p.name ? esc(p.name) : isStart && p.on ? 'Shop' : '<span class="wait">No customer name</span>'}</div>
     <div class="pp-addr">${esc(fullAddr(p))}</div>
-    <div class="pp-when">${when}</div>${wx}</div>`;
+    <div class="pp-when">${when}</div>${wx}${dayOn() && !isManager() && p.on && !finished(p) && !isStart ? `<a class="pp-dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">Directions in Google Maps</a>` : ''}</div>`;
 }
 // Called on every re-render (plan, weather, settings, stop changes) so an open popup stays current.
 function refreshPopup() {
@@ -866,11 +1112,13 @@ function openPopupFor(p, autoPan) {
 }
 
 // Select a stop from the list (centre the map on it) or from its pin (scroll its row into view).
-function selectStop(p, { fromPin = false } = {}) {
+// show: go to the map even during the day ("Show on map", "Navigate to next").
+function selectStop(p, { fromPin = false, show = false } = {}) {
   sel = p;
   if (!located(p)) { renderPoints(); return; }           // no place on the map yet
-  const stay = !fromPin && view === 'list' && editing;   // while editing the list, stay in the list
-  if (!fromPin && view === 'list' && !editing) setView('map');       // in List view, tapping a stop goes to the map
+  // While editing, and during the working day, picking a stop in List view keeps you in the list (its card opens up).
+  const stay = !fromPin && !show && view === 'list' && (editing || dayOn());
+  if (!fromPin && view === 'list' && !stay) setView('map');           // otherwise, in List view, tapping a stop goes to the map
   renderPoints();
   if (stay) return;
   if (!fromPin) { userMoved = true; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 13)); }
@@ -878,7 +1126,9 @@ function selectStop(p, { fromPin = false } = {}) {
   if (fromPin) rows.get(p)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 $('clearPts').onclick = () => {
+  if (isManager()) return;
   points = []; routeOn = false; sel = null; fixing = null; allFound = null; importNote = null;
+  day = null; lastCheck = null; dayNote = null; pendingAdd = []; store.set('ct-day', null); store.set('ct-last-check', null);
   wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup); stopsChanged();
 };
 
@@ -933,11 +1183,13 @@ function matchesQuery(q, hit) {
   return parts.slice(1).every(part => wordsOf(part).every(w => placeWords.has(w)));
 }
 // Look an address up and accept only a real match. Returns the hit, or null when it could not be found.
-// The free lookup service drops a request now and then, so a failed request is tried again twice before giving up.
+// The free lookup service drops a request now and then, so a failed request is tried again (up to four more times,
+// waiting a little longer each time) before giving up.
+const RETRY_WAITS = [700, 1500, 3000, 5000];
 async function findAddress(q) {
   for (let attempt = 0; ; attempt++) {
     try { return (await geocode(q, 5)).find(h => matchesQuery(q, h)) || null; }
-    catch (err) { if (attempt >= 2) throw err; await new Promise(res => setTimeout(res, 900 * (attempt + 1))); }
+    catch (err) { if (attempt >= RETRY_WAITS.length) throw err; await new Promise(res => setTimeout(res, RETRY_WAITS[attempt])); }
   }
 }
 
@@ -975,7 +1227,7 @@ async function addTyped() {
   else if (r.added) { $('addMsg').hidden = true; if (phoneMQ.matches) closeSheets(); }
 }
 $('custName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('addr').focus(); } };
-async function lookup(retry = true) {
+async function lookup(tries = 0) {
   const q = $('addr').value.trim(), seq = ++acSeq;
   if (q.length < 3) { showHits([]); return; }
   try {
@@ -983,7 +1235,7 @@ async function lookup(retry = true) {
     if (seq === acSeq) showHits(hits, hits.length ? '' : 'No Connecticut match yet. Try adding the town name, or press Enter to add it and fix it later.');
   } catch {
     if (seq !== acSeq) return;
-    if (retry) { acTimer = setTimeout(() => lookup(false), 900); return; }      // the free service drops a request now and then: ask once more
+    if (tries < 3) { acTimer = setTimeout(() => lookup(tries + 1), RETRY_WAITS[tries]); return; }      // the free service drops a request now and then: ask again
     showHits([], 'Lookup failed. Check your connection.');
   }
 }
@@ -1181,8 +1433,9 @@ async function loadWeather(stops) {
   const hourly = (Array.isArray(data) ? data : [data]).map(d => d.hourly);
   return new Map(stops.map((p, i) => [p, hourly[i]]));       // stop -> its hourly forecast
 }
-function wxAt(p, ms) {
-  const h = weather && weather.get(p); if (!h) return null;
+const wxAt = (p, ms) => wxFrom(weather && weather.get(p), ms);
+function wxFrom(h, ms) {            // one hourly forecast, at one moment
+  if (!h) return null;
   const i = Math.floor((ms / 1000 - h.time[0]) / 3600);
   if (i < 0 || i >= h.time.length) return null;
   return { temp: h.temperature_2m[i], pp: h.precipitation_probability[i] ?? 0, rain: h.precipitation[i] || 0, snow: h.snowfall[i] || 0, code: h.weather_code[i], gust: h.wind_gusts_10m[i] || 0 };
@@ -1219,19 +1472,26 @@ async function loadClimb(latlngs) {
 
 // ---------- Trip simulation: walk the legs from a departure time ----------
 // plan.stops is the route in order (the first one is where it begins); plan.legs[i] is the drive from stop i to stop i + 1,
-// and on a round trip the last leg drives back to the first stop.
+// and on a round trip the last leg drives back to plan.home (the start of the list).
 // Returns the arrival time at each stop (at), the drive that reaches each stop (legTo), every leg with its drive time,
 // clear-road time, traffic delay and weather delay, the totals, and when it all ends.
 // live: use live traffic if we have it. wx: count the weather.
 const departMs = () => new Date($('depart').value).getTime();
-const tripStart = () => departMs();
+// When the route still to drive begins: the leaving time, or during the day the last check-off
+// (or, at a stop being worked on, when the time on site is up).
+function tripStart(stops = plan ? plan.stops : routeStops()) {
+  const o = stops[0];
+  if (o && finished(o)) return o.doneAt;
+  if (o && o.arrivedAt) return Math.max(o.arrivedAt + dwellOf(o) * 60000, Date.now());
+  return departMs();
+}
 const topKey = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || null;
 function simulate(t0, { live = true, wx = true } = {}) {
   const lv = live && plan.traffic && plan.traffic.source === 'live' ? plan.traffic.legs : null, n = plan.stops.length;
   let t = t0, drive = 0, free = 0, traf = 0, wxAll = 0;
   const at = new Map([[plan.stops[0], t0]]), legTo = new Map(), legs = [], kinds = {};
   plan.legs.forEach((leg, i) => {
-    const to = plan.stops[(i + 1) % n], back = plan.loop && i === plan.legs.length - 1;
+    const back = plan.loop && i === plan.legs.length - 1, to = back ? plan.home : plan.stops[i + 1];
     const base = lv ? lv[i].free : leg.dur, liveMult = lv ? lv[i].dur / Math.max(1, lv[i].free) : null;
     let left = base, d = 0, tr = 0, wxSec = 0; const byKind = {};
     while (left > 0) {                         // 10-minute slices so long legs cross rush hour or a snow band correctly
@@ -1315,32 +1575,70 @@ async function fetchMainRoadRoute(path) {
   return { latlngs: r.trip.legs.flatMap(l => decodePolyline6(l.shape)), legs, dist: legs.reduce((a, l) => a + l.dist, 0) };
 }
 
-// optimize: reorder the stops after the start first. auto: a redraw after the stop list changed (keeps the order, does not re-zoom).
+// Driving costs as they stand right now: every drive is weighed by the traffic level at this moment and by the weather
+// at this moment at the stop it leads to. dest[j] is the stop that column j drives to; w is the forecast per stop (or null).
+function costNow(M, dest, w, now) {
+  const tm = trafficMult(now);
+  return M.map(row => row.map((v, j) => v * tm * (w ? wxEffect(wxFrom(w.get(dest[j]), now))[0] : 1)));
+}
+// Which candidate order is fastest in live traffic right now? Used when stops are re-ordered during the day and a
+// traffic key is saved. Each candidate is a list of stops that begins where the tech is.
+async function fastestLive(candidates, home) {
+  const key = trafficKey();
+  let best = candidates[0], bestSec = Infinity;
+  for (const stops of candidates) {
+    const path = home ? stops.concat(home) : stops;
+    const legs = path.slice(1).map((b, i) => ({ from: [path[i].lat, path[i].lng], to: [b.lat, b.lng] }));
+    try { const sec = (await fetchTomTom(legs, Date.now(), key)).reduce((a, l) => a + l.dur, 0); if (sec < bestSec - 30) { best = stops; bestSec = sec; } }
+    catch { return candidates[0]; }
+  }
+  return best;
+}
+// optimize: put the stops still to do in the best order first. auto: a redraw after the stop list changed (does not re-zoom).
+// The route runs from routeStops()[0] (the start, or during the day the stop the tech is at) through the stops not yet
+// checked off, and on a round trip back to the start. Stops that are checked off are never moved.
 // Nothing is routed while an address is still flagged.
 async function buildRoute(optimize, { auto = false } = {}) {
   clearTimeout(redrawTimer); redrawTimer = null;
   if (!canRoute()) { renderPlan(); return; }
-  const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq;
+  const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq, mid = dayOn(), home = homeStop();
+  const adding = mid ? pendingAdd.splice(0) : [];
   building++;
   buildErr = '';
   if (!auto) { wasAt.clear(); clearChanges(); }             // built by hand: a fresh plan, nothing to compare with
   renderPlan();
   try {
-    let saved = null;
-    if (optimize && active().length > 2) {
-      const act = active();
-      const t = await (await fetch(`${OSRM}/table/v1/driving/${coordStr(act)}?annotations=duration,distance`)).json();
+    let saved = null, stops = routeStops();
+    if (optimize && stops.length > 2) {
+      const n = stops.length, endHome = loop && stops[0] !== home;        // the trip ends at home, which is not where it begins
+      const nodes = endHome ? stops.concat(home) : stops;
+      const t = await (await fetch(`${OSRM}/table/v1/driving/${coordStr(nodes)}?annotations=duration,distance`)).json();
       if (seq !== buildSeq) return;              // the stop list changed meanwhile
       if (t.code !== 'Ok') throw new Error(t.message || t.code);
-      const M = goal === 'dist' ? t.distances : t.durations;
+      // Cost from stop i to stop j. On a round trip "back to the first stop" means back home.
+      const cost = T => stops.map((_, i) => stops.map((_, j) => T[i][j === 0 && endHome ? n : j]));
+      const D = cost(t.durations), X = cost(t.distances);
+      let M = goal === 'dist' ? X : D;
       if (M.some(r => r.some(v => v === null))) throw new Error('a stop cannot be reached by road');
-      const before = act.map((_, i) => i), order = solveOrder(M, loop);
-      const b = { sec: tourCost(before, t.durations, loop), m: tourCost(before, t.distances, loop) }, a = { sec: tourCost(order, t.durations, loop), m: tourCost(order, t.distances, loop) };
+      if (mid) {
+        // Re-ordering during the day uses the conditions at this moment: every drive is weighed by the traffic level now
+        // and by the weather now at the stop it leads to.
+        let w = null; try { w = await loadWeather(nodes); } catch {}
+        if (seq !== buildSeq) return;
+        M = costNow(M, stops.map((p, j) => (j === 0 && endHome ? home : p)), w, Date.now());
+      }
+      const before = stops.map((_, i) => i), order = solveOrder(M, loop);
+      const b = { sec: tourCost(before, D, loop), m: tourCost(before, X, loop) }, a = { sec: tourCost(order, D, loop), m: tourCost(order, X, loop) };
       saved = { sec: b.sec - a.sec, m: b.m - a.m, before: b, after: a };   // clear-road drive time and distance, your order against the best found
-      points = order.map(i => act[i]).concat(points.filter(p => !p.on));
+      let best = order.map(i => stops[i]);
+      if (mid && trafficKey() && best.some((p, i) => p !== stops[i])) { best = await fastestLive([best, stops], loop ? home : null); if (seq !== buildSeq) return; }
+      // Put the new order into the list. Only the stops still to do change places; the start, canceled and checked-off stops stay put.
+      const todo = new Set(stops.slice(1)); let k = 1;
+      points = points.map(p => (todo.has(p) ? best[k++] : p));
+      stops = best;
     }
-    if (optimize) points.forEach(p => { delete p.isNew; });   // re-optimized: every stop is in its place, nothing is NEW
-    const stops = active(), path = loop ? stops.concat(stops[0]) : stops;
+    if (optimize && !mid) points.forEach(p => { delete p.isNew; });
+    const path = loop && (stops.length < 2 || stops[stops.length - 1] !== home) ? stops.concat(home) : stops;
     let route, fellBack = false;
     if ($('mainRoads').checked) { try { route = await fetchMainRoadRoute(path); } catch { fellBack = true; } }
     if (!route) route = await fetchOsrmRoute(path);
@@ -1349,10 +1647,11 @@ async function buildRoute(optimize, { auto = false } = {}) {
       l.from = [path[i].lat, path[i].lng]; l.to = [path[i + 1].lat, path[i + 1].lng];
       l.stay = i < route.legs.length - 1 ? dwellOf(path[i + 1]) : 0;
     });
-    const t0 = tripStart(), traffic = await getLegTraffic(route.legs, isNaN(t0) ? Date.now() : t0);
+    const t0 = tripStart(stops), traffic = await getLegTraffic(route.legs, isNaN(t0) ? Date.now() : t0);
     if (seq !== buildSeq) return;
-    plan = { ...route, stops, loop, traffic, saved, goal, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
+    plan = { ...route, stops, home: loop ? home : null, loop, traffic, saved, goal, optimized: optimize, mainRoads: $('mainRoads').checked && !fellBack, fellBack, climb: null };
     weather = null; routeOn = true; allFound = null;
+    if (adding.length) dayNote = { kind: 'add', ids: adding.map(p => p.id), at: adding[0].addedAt || Date.now(), was: lastFinish };
     routeLayer.clearLayers();
     L.polyline(plan.latlngs, { color: '#fff', weight: 8, opacity: .95, interactive: false }).addTo(routeLayer);     // white casing
     const line = L.polyline(plan.latlngs, { color: '#111', weight: 4, interactive: false }).addTo(routeLayer);
@@ -1360,10 +1659,11 @@ async function buildRoute(optimize, { auto = false } = {}) {
     renderPoints(); renderPlan();
     // Weather and terrain load after the line is up; the plan refreshes as each arrives.
     const mine = plan;
-    loadWeather(stops).then(w => { if (plan === mine) { weather = w; renderPoints(); renderPlan(); } }).catch(() => { if (plan === mine) { plan.wxFailed = true; renderPlan(); } });
+    loadWeather([...new Set(path)]).then(w => { if (plan === mine) { weather = w; renderPoints(); renderPlan(); } }).catch(() => { if (plan === mine) { plan.wxFailed = true; renderPlan(); } });
     loadClimb(plan.latlngs).then(c => { if (plan === mine) { plan.climb = c; renderPlan(); } }).catch(() => { if (plan === mine) { plan.climbFailed = true; renderPlan(); } });
   } catch (err) {
     if (seq !== buildSeq) return;
+    pendingAdd.unshift(...adding);
     routeLayer.clearLayers();
     buildErr = err.message || 'the routing service did not answer';
   } finally {
@@ -1381,36 +1681,66 @@ function daySlots() {
 const driverName = () => $('driver').value.trim() || 'Sam O.';
 const day0 = x => new Date(x).setHours(0, 0, 0, 0);
 // Before a route exists this is the scheduler's "Build route" screen. After that it is the tech's "Today's route".
+// In manager view it is "<driver>'s route", marked View only.
 function renderHeader() {
-  const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep);
+  const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep), mgr = isManager();
   const ahead = Math.round((day0(d) - day0(Date.now())) / 864e5), date = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  $('hdWho').textContent = routeOn ? `${driverName()} · ${date}` : `Dispatch · Route for ${driverName()}`;
-  $('hdTraffic').innerHTML = routeOn ? trafficStatus() : date;
-  $('hdTitle').textContent = !routeOn ? 'Build route' : ahead === 0 ? "Today's route" : ahead === 1 ? "Tomorrow's route" : 'Planned route';
+  document.body.classList.toggle('manager', mgr);
+  $('viewOnly').hidden = !mgr;
+  $('hdWho').textContent = mgr ? `Manager view · ${date}` : routeOn ? `${driverName()} · ${date}` : `Dispatch · Route for ${driverName()}`;
+  $('hdTraffic').innerHTML = routeOn ? trafficStatus() : mgr ? '' : date;
+  $('hdTitle').textContent = mgr ? `${driverName()}'s route` : !routeOn ? 'Build route' : ahead === 0 ? "Today's route" : ahead === 1 ? "Tomorrow's route" : 'Planned route';
   const n = Math.max(0, active().length - 1);
   $('hdCount').textContent = `${n} stop${n === 1 ? '' : 's'}`;
 }
-// The black button: "Build route" until there is a route, then "Start route". The outline button adds a stop.
-// Building is off while an address is flagged.
+// The black button: "Build route" until there is a route, "Start route" until the day starts, then "Navigate to next".
+// The outline button adds a stop. Building is off while an address is flagged. A manager sees no buttons at all.
 function renderAction() {
-  const n = active().length, nf = flagged().length, pending = building > 0 || updating();
+  const n = active().length, nf = flagged().length, pending = building > 0 || updating(), on = dayOn(), mgr = isManager(), next = on ? nextStop() : null;
   const fix = nf ? `Fix ${plural(nf, 'address', 'addresses')} to build the route.` : '';
-  $('mainBtn').textContent = !nf && (plan || (pending && routeOn)) ? 'Start route' : 'Build route';
-  $('mainBtn').disabled = pending || n < 2 || nf > 0;
-  $('optBtn').disabled = $('drawBtn').disabled = building > 0 || nf > 0;
-  $('abNote').textContent = fix || (n < 2 ? 'Add a start and at least one stop to build the route.' : '');
+  $('mainBtn').textContent = nf ? 'Build route' : on ? (next ? 'Navigate to next' : 'Day finished') : plan || (pending && routeOn) ? 'Start route' : 'Build route';
+  $('mainBtn').disabled = pending || nf > 0 || (on ? !next : n < 2);
+  $('optBtn').disabled = $('drawBtn').disabled = building > 0 || nf > 0 || mgr;
+  $('abNote').textContent = mgr ? '' : fix || (n < 2 ? 'Add a start and at least one stop to build the route.' : '');
   $('abNote').hidden = !$('abNote').textContent;
   $('fixNote').textContent = fix; $('fixNote').hidden = !fix;
+  $('abRow').hidden = mgr; $('viewOnlyNote').hidden = !mgr;
+  $('dayInfo').hidden = !on;
+  // Undo: only the last check-off, and only until another stop is checked off.
+  const u = !mgr && lastCheck ? points.find(p => p.id === lastCheck.id && finished(p)) : null;
+  $('undoBar').hidden = !u;
+  if (u) $('undoText').innerHTML = `<b>${esc(stopName(u))} saved</b>${u.status === 'done' ? 'Done' : `Couldn't finish · ${esc(u.reason || '')}`}${lastCheck.noted ? ' · note added' : ''}`;
+}
+const REFRESH = '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+// The "Route updated" card during the day: what changed, the driving left and the new finish time.
+function dayCard(sim, finish) {
+  let text;
+  if (dayNote.kind === 'add') {
+    const who = dayNote.ids.map(id => points.find(p => p.id === id)).filter(Boolean).map(stopName);
+    if (!who.length) return '';
+    text = `${who.length === 1 ? esc(who[0]) + ' was' : plural(who.length, 'stop') + ' were'} added at ${fmtClock(dayNote.at)}. Your remaining stops were re-ordered using current traffic and weather.`;
+  } else {
+    const p = points.find(x => x.id === dayNote.id);
+    if (!p || !finished(p)) return '';
+    const diff = dayNote.was ? Math.round((finish - dayNote.was) / 60000) : 0;
+    text = `${esc(stopName(p))} was saved as ${p.status === 'done' ? 'Done' : "Couldn't finish"}. `
+      + (Math.abs(diff) >= 1 ? `Your remaining stops moved ${Math.abs(diff)} min ${diff < 0 ? 'earlier' : 'later'}.` : 'Your remaining stops are on time.');
+  }
+  const was = dayNote.was && fmtClock(dayNote.was) !== fmtClock(finish) ? `<s>was ${fmtClock(dayNote.was)}</s>` : '';
+  return `<div class="banner ok upd" id="updCard"><b>${REFRESH}Route updated</b>${text}
+    <div class="tiles lt two"><div><span>Remaining drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Finish around</span><strong>${sim.est ? '~' : ''}${fmtClock(finish)}</strong>${was}</div></div></div>`;
 }
 function renderPlan() {
   renderHeader(); renderAction();
   const out = $('routeOut'), sum = $('summary'), n = active().length, nf = flagged().length;
+  const on = dayOn(), mgr = isManager();
   let ban = '';
+  if (mgr) ban += '<div class="banner info" id="mgrInfo"><b>Check-off times only</b>No live location is shown.</div>';
   if (importNote) ban += `<p class="imp">Imported ${plural(importNote.n, 'stop')} from <b>${esc(importNote.file)}</b> · ${fmtClock(importNote.at)}</p>`;
   if (buildErr) ban += `<div class="banner err"><b>The route couldn't be built</b>Something went wrong: ${esc(buildErr)}. Check your connection and try again.</div>`;
   if (nf) ban += `<div class="banner err" id="nfBanner"><b>${WARN}${plural(nf, 'address', 'addresses')} couldn't be found</b>Fix ${nf > 1 ? 'them' : 'it'} before the route can be built.</div>`;
   else if (allFound && !plan) ban += `<div class="banner ok" id="okBanner"><b>✓ All ${n} addresses found</b>${esc(allFound)} was checked again and found. The route is ready to build.</div>`;
-  if (changes.length && routeOn) ban += `<div class="banner dark"><b>Route updated</b>${changes.map(esc).join(', ')}. ${plan ? 'The route was redrawn in list order and arrival times were updated.' : nf ? 'The route will be redrawn when the address is fixed.' : 'Redrawing the route…'}
+  if (changes.length && routeOn && !on) ban += `<div class="banner dark"><b>Route updated</b>${changes.map(esc).join(', ')}. ${plan ? 'The route was redrawn in list order and arrival times were updated.' : nf ? 'The route will be redrawn when the address is fixed.' : 'Redrawing the route…'}
     <div class="acts"><button class="link" id="reopt">Optimize the order</button><button class="link" id="updClose">Dismiss</button></div></div>`;
   const wire = () => {
     $('banners').innerHTML = ban;
@@ -1422,14 +1752,14 @@ function renderPlan() {
     const stale = !plan && updating() && sum.querySelector('.sumcard');      // keep the old card, faded, while the route redraws
     sum.classList.toggle('stale', !!stale);
     if (!stale) sum.innerHTML = `<p class="hint lead">${plan ? 'Pick a leaving time in Settings.'
-      : nf ? '' : n < 2 ? 'The first stop you add is the start. Add at least one more stop, then build the route.'
+      : nf ? '' : on && !nextStop() ? 'Every stop is checked off.' : n < 2 ? 'The first stop you add is the start. Add at least one more stop, then build the route.'
       : building > 0 || updating() ? 'Working out the route…' : 'Press Build route to plan this trip.'}</p>`;
     out.className = 'hint'; out.textContent = 'Distance, gas, climbing and the best time to leave show here once the route is built.';
     wire(); return;
   }
   const sim = simulate(t0), f = fuel(sim);
   const last = plan.stops[plan.stops.length - 1];
-  const finish = plan.loop ? sim.end : sim.end + dwellOf(last) * 60000;       // back at the start, or done at the last stop
+  const finish = plan.loop || finished(last) ? sim.end : sim.end + dwellOf(last) * 60000;       // back at the start, or done at the last stop
   const delay = sim.drive - sim.free;
   const slots = daySlots().map(t => ({ t, past: t < Date.now() - 60000, drive: simulate(t, { live: false }).drive }));
   const open = slots.filter(s => !s.past);
@@ -1447,17 +1777,20 @@ function renderPlan() {
   if (gusts.length) ban += `<div class="banner warn"><b>Strong wind</b>Gusts of ${Math.round(Math.max(...gusts.map(([, w]) => w.gust)))} mph near ${esc(stopName(gusts[0][0]))} around ${fmtClock(sim.at.get(gusts[0][0]))}.</div>`;
   if (plan.fellBack) ban += `<div class="banner warn"><b>Main roads weren't available</b>This is the standard fastest route instead.</div>`;
 
-  // Summary card
+  // Summary card. During the day a "Route updated" card takes its place after a check-off or an added stop.
+  const card = on && dayNote ? dayCard(sim, finish) : '';
   let s = '<div class="sumcard">';
-  if (plan.optimized && plan.saved) {
+  if (!on && plan.optimized && plan.saved) {
     const sv = plan.saved, byDist = plan.goal === 'dist';
     if (byDist ? sv.m > 300 : sv.sec > 30) s += `<div class="k">Best order saves you</div><div class="big">${byDist ? mi(sv.m) : fmtDur(sv.sec)} of driving</div>
       <div class="tiles two"><div><span>Optimized order</span><strong>${byDist ? mi(sv.after.m) : fmtHM(sv.after.sec)}</strong></div><div><span>Your original order</span><strong><s>${byDist ? mi(sv.before.m) : fmtHM(sv.before.sec)}</s></strong></div></div>`;
     else s += '<div class="k">Your order was already the best found</div>';
+    if (!sim.est) s += '<div class="k" style="margin-top:10px">Drive times from live traffic</div>';
   } else s += `<div class="k">${sim.est ? 'Estimates from usual traffic' : 'Drive times from live traffic'}</div>`;
-  if (plan.optimized && plan.saved && !sim.est) s += '<div class="k" style="margin-top:10px">Drive times from live traffic</div>';
-  s += `<div class="tiles"><div><span>Total drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Traffic adds</span><strong>+${Math.round(sim.traf / 60)} min</strong></div><div><span>Finish around</span><strong>${fmtClock(finish)}</strong></div></div></div>`;
-  sum.classList.remove('stale'); sum.innerHTML = s;
+  s += on ? `<div class="tiles two"><div><span>Remaining drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Finish around</span><strong>${sim.est ? '~' : ''}${fmtClock(finish)}</strong></div></div></div>`
+    : `<div class="tiles"><div><span>Total drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Traffic adds</span><strong>+${Math.round(sim.traf / 60)} min</strong></div><div><span>Finish around</span><strong>${fmtClock(finish)}</strong></div></div></div>`;
+  sum.classList.remove('stale'); sum.innerHTML = card || s;
+  lastFinish = finish;
 
   // Trip details
   let h = `<div class="stats">
@@ -1504,8 +1837,14 @@ function departChanged() {
   renderPoints(); renderPlan();
   if (plan && trafficKey()) refreshTraffic();
 }
-// "Start route" shows the first stop on the map. (Checking stops off through the day comes with a later story.)
-$('mainBtn').onclick = () => { if (!plan) buildRoute(true); else if (plan.stops[1]) selectStop(plan.stops[1]); };
+// The black button. Before a route: build it. With a route: "Start route" starts the day, so stops can be checked off.
+// During the day: "Navigate to next" shows the next stop on the map, with a link for directions.
+$('mainBtn').onclick = () => {
+  if (isManager()) return;
+  if (dayOn()) { const n = nextStop(); if (n) selectStop(n, { show: true }); }
+  else if (!plan) buildRoute(true);
+  else { startDay(); renderPoints(); renderPlan(); showHover("Route started. Tap a stop's number to check it off.", 3200); }
+};
 $('sideBtn').onclick = () => { openSheet('addSheet'); $('addr').focus(); };
 
 // ---------- Sheets: Add a stop and Settings ----------
@@ -1533,6 +1872,17 @@ $('depart').onchange = departChanged;
 // Live traffic key (optional). It is kept in this browser only and never goes into a share link.
 $('trafficKey').value = trafficKey();
 $('trafficKey').onchange = () => { store.set('ct-traffic-key', $('trafficKey').value.trim()); renderHeader(); if (plan) refreshTraffic(); };
+// View as: Tech or Manager. A demo switch to show the two views; there are no accounts behind it.
+function setRole(r) {
+  role = r === 'manager' ? 'manager' : 'tech'; store.set('ct-role', role);
+  $('roleTech').setAttribute('aria-pressed', role === 'tech'); $('roleMgr').setAttribute('aria-pressed', role === 'manager');
+  ['driver', 'depart', 'dwell', 'mpg', 'gas', 'goal', 'mainRoads', 'roundTrip', 'trafficKey', 'newDay'].forEach(id => { $(id).disabled = role === 'manager'; });
+  closeCheck(); fixing = null;
+  renderPoints(); renderPlan();
+}
+$('roleTech').onclick = () => setRole('tech');
+$('roleMgr').onclick = () => setRole('manager');
+$('newDay').onclick = () => { newDay(); if (phoneMQ.matches) closeSheets(); showHover('A new day: every stop is back to Not started', 2600); };
 $('optBtn').onclick = () => buildRoute(true);
 $('drawBtn').onclick = () => buildRoute(false);
 ['roundTrip', 'mainRoads', 'goal'].forEach(id => $(id).onchange = () => { if (plan) buildRoute(plan.optimized); });
@@ -1612,9 +1962,9 @@ new ResizeObserver(() => {
 }).observe($('map'));
 
 renderTowns();
-renderPoints();
-renderPlan();
+setRole(role);            // also draws the list and the plan
 if (fromLink) buildRoute(false);   // a shared link keeps its stop order
+else if (dayOn() && canRoute()) buildRoute(false);     // the page was reloaded during the day: draw what is left of the route again
 </script>
 </body>
 </html>
