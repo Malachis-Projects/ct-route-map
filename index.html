@@ -50,6 +50,7 @@
   button { font: inherit; font-weight: 500; cursor: pointer; border: 1px solid var(--edge); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 11px; }
   button:hover { background: var(--page); }
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button, input, label, a { -webkit-tap-highlight-color: transparent; }
   button:disabled { opacity: .5; cursor: default; }
   button.primary, button.cta { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
   button.primary:hover, button.cta:hover { background: #2b2b29; }
@@ -81,6 +82,45 @@
   .list li:hover { background: var(--page); }
   .list li.on { background: var(--done); font-weight: 600; }
   .list small { margin-left: auto; color: var(--m2); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Drive route / Canvass (walk) ---------- */
+  .modes { display: flex; gap: 14px; margin: -3px 0 7px; }
+  .modes button { border: 0; background: none; padding: 0 0 3px; border-radius: 0; font-size: 12px; font-weight: 600; color: var(--m3); border-bottom: 2px solid transparent; }
+  .modes button:hover { background: none; color: var(--ink); }
+  .modes button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
+  .streets { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 2px 13px; }
+  .strow { display: flex; align-items: center; gap: 11px; padding: 11px 0; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+  .strow + .strow, .doorchips + .strow { border-top: 1px solid var(--done); }
+  .strow span { flex: 1; min-width: 0; }
+  .strow small { color: var(--m1); font-size: 13px; font-weight: 400; }
+  .strow.out span { color: var(--m3); }
+  .strow input { width: 19px; height: 19px; }
+  .doorchips { padding: 0 0 10px 30px; }
+  .pt.park, .pt.grp { cursor: pointer; }
+  .pt.park { margin-top: 10px; }
+  .num.start:not(:has(svg)) { font-size: 12.5px; font-weight: 800; }
+  .listbar.sub { margin: 16px 0 8px; font-weight: 600; font-size: 13.5px; }
+  .tag.steep { background: var(--warn-tag); color: var(--warn-tag-ink); }
+  .tag.steep.very { background: var(--err-bg); color: var(--err-ink); box-shadow: inset 0 0 0 1px var(--err-line); }
+  .wleg { flex-wrap: wrap; row-gap: 4px; }
+  .walkcard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .walkcard .tiles { margin-top: 0; }
+  .wlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--m1); }
+  .wlegend i { display: inline-block; width: 20px; height: 0; border-top: 3px solid var(--ink); vertical-align: middle; margin-right: 6px; }
+  .wlegend .l-flat { border-top-style: dotted; }
+  .wlegend .l-avoid { border-top-color: var(--err); }
+  .wlegend .l-only { border-top-color: var(--steep); }
+  #walkInfo { position: absolute; z-index: 600; left: 10px; right: 10px; bottom: 26px; background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: var(--m1); display: grid; gap: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+  #walkInfo b { color: var(--ink); font-size: 13.5px; }
+  .door { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 2px solid #fff; box-shadow: 0 0 2px rgba(0, 0, 0, .4); }
+  .door.out { background: #b5b5b0; }
+  .door.sel { box-shadow: 0 0 0 2.5px var(--ink); }
+  .pin.park { background: #fff; color: var(--ink); border: 2px solid var(--ink); font-weight: 800; width: 28px; height: 28px; }
+  .steep-lbl { border: 0; border-radius: 5px; padding: 1px 7px; font: 600 11px var(--sans); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); white-space: nowrap; }
+  .steep-lbl::before { display: none; }
+  .steep-lbl.avoided { background: var(--err); color: #fff; }
+  .steep-lbl.onlyway { background: var(--steep); color: #2b1f00; }
+  body.canvass #optBtn, body.canvass #drawBtn, body.canvass #addMinsWrap, body.canvass #shareBtn, body.canvass #roleBox #newDay, body.canvass #roleBox #newDay + .hint { display: none; }
 
   /* ---------- Banners ---------- */
   .banner { border: 1px solid; border-radius: 10px; padding: 11px 13px; font-size: 13px; margin-bottom: 12px; }
@@ -311,6 +351,7 @@
     body.view-list #hdr, body.view-list aside, body.view-list #actionBar { border-right: 0; }
     body.view-list aside > *, body.view-list .hd-in, body.view-list .ab-in { max-width: 760px; margin-inline: auto; }
     body.view-list #actionBar { padding-bottom: 88px; }       /* room for the floating switch */
+    #walkInfo { left: auto; right: 12px; bottom: 30px; width: 330px; }
     .sheet > section.box:first-of-type { margin-top: 14px; }
   }
 
@@ -319,6 +360,8 @@
     body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
     #hdr { grid-row: 1; border-right: 0; }
     .hd-meta { font-size: 11.5px; gap: 8px; }
+    body.canvass h1 { font-size: 22px; white-space: nowrap; }
+    body.canvass #hdCount { font-size: 12px; }
     #settingsBtn { display: grid; }
     #viewBar { position: static; transform: none; grid-column: 1; grid-row: 2; margin: 12px 14px; padding: 3px; border: 0; border-radius: 10px; background: #e9e9e6; box-shadow: none; }
     #viewBar button { flex: 1; border-radius: 8px; min-height: 40px; font-size: 15px; }
@@ -343,6 +386,7 @@
     .modal-card { width: 100%; height: 100%; border-radius: 0; }
     .modal-head { border-radius: 0; }
     #toast { bottom: 10px; }
+    #walkInfo { bottom: 22px; }
     .tools button { min-width: 40px; height: 36px; font-size: 13px; }
     /* The map stays clean like the mockups: layers move to Settings, pinch to zoom */
     .leaflet-control-zoom, .leaflet-control-layers, .leaflet-control-scale { display: none; }
@@ -353,6 +397,7 @@
 <body>
 <header id="hdr">
   <div class="hd-in">
+    <div class="modes" id="modes" role="group" aria-label="Drive route or canvass walk"><button data-mode="drive" aria-pressed="true">Drive route</button><button data-mode="canvass" aria-pressed="false">Canvass (walk)</button></div>
     <div class="hd-meta"><span id="hdWho"></span><span id="hdTraffic"></span></div>
     <div class="hd-title">
       <h1 id="hdTitle">Today's route</h1>
@@ -383,7 +428,7 @@
   <div class="sheet" id="addSheet">
     <div class="sheet-head"><button class="back" data-close aria-label="Back">‹</button><b>Add a stop</b><button class="done" data-close>Done</button></div>
     <section class="box">
-      <h2>Add a stop <span class="h2acts"><button class="link" id="importBtn" title="A CSV file with the columns name, address, minutes on site">Import a file</button><button class="link" id="bulkToggle">Paste a list</button></span></h2>
+      <h2><span id="addTitle">Add a stop</span> <span class="h2acts"><button class="link" id="importBtn" title="A CSV file with the columns name, address, minutes on site">Import a file</button><button class="link" id="bulkToggle">Paste a list</button></span></h2>
       <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden>
       <label class="f" id="custWrap">Customer
         <input type="text" id="custName" placeholder="e.g. Alvarez residence" autocomplete="off">
@@ -398,7 +443,7 @@
         <textarea id="bulkText" placeholder="One stop per line. Add a customer name before a | bar:&#10;Alvarez residence | 165 Capitol Ave, Hartford&#10;250 Temple St, New Haven"></textarea>
         <div class="row" style="margin-top:6px"><span class="hint" id="bulkMsg" style="margin:0;align-self:center"></span><button class="primary" id="bulkGo">Add all</button></div>
       </div>
-      <label class="f" style="margin-top:8px">Time on site
+      <label class="f" id="addMinsWrap" style="margin-top:8px">Time on site
         <select id="addMins"><option value="">Default</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 hours</option></select>
       </label>
       <p class="hint" id="addMsg" role="status" hidden></p>
@@ -476,6 +521,7 @@
   <div id="map"></div>
   <div id="hover"></div>
   <div id="toast" class="banner dark" role="status" hidden></div>
+  <div id="walkInfo" hidden></div>
 </div>
 
 <div class="modal" id="checkSheet" hidden>
@@ -597,6 +643,7 @@ function toggleTown(name, zoom) {
     fitMap(layersByName[name].getBounds(), { padding: [40, 40] });
   }
   renderTowns();
+  if (canvass()) doorsChanged();                 // in canvass mode the towns picked are the area
 }
 function renderTowns() {
   const q = $('townFilter').value.trim().toLowerCase();
@@ -621,7 +668,7 @@ function renderTowns() {
   });
 }
 $('townFilter').oninput = renderTowns;
-$('clearSel').onclick = () => { [...selected].forEach(n => { selected.delete(n); layersByName[n].setStyle(styleFor(n)); }); renderTowns(); };
+$('clearSel').onclick = () => { [...selected].forEach(n => { selected.delete(n); layersByName[n].setStyle(styleFor(n)); }); renderTowns(); if (canvass()) doorsChanged(); };
 
 // ---------- Which town is a point in? (ray casting) ----------
 function inRing(lng, lat, ring) {
@@ -646,12 +693,18 @@ const MAX_STOPS = 15;        // stops in one day, not counting the start (backlo
 const FULL_MSG = `A day holds up to ${MAX_STOPS} stops.`;
 let lookupGap = 500;         // pause between lookups when a list is checked, to go easy on the free address service
 const newId = () => Math.random().toString(36).slice(2, 9);
+// Two modes, each with its own saved list: the drive route (stops) and the canvass walk (where you parked, then doors).
+let appMode = store.get('ct-mode', 'drive') === 'canvass' ? 'canvass' : 'drive';
+const canvass = () => appMode === 'canvass';
+const stopsKey = () => (canvass() ? 'ct-canvass' : 'ct-stops');
 // Saved stops from older versions load with defaults for the newer fields.
-let points = store.get('ct-stops', []).map(p => ({ on: true, name: '', ...p, id: p.id || newId() }));
+const loadStops = () => store.get(stopsKey(), []).map(p => ({ on: true, name: '', ...p, id: p.id || newId() }));
+const saveStops = () => store.set(stopsKey(), points);
+let points = loadStops();
 const active = () => points.filter(p => p.on);
 const located = p => p.check !== 'notfound';                      // has a place on the map (its address was found)
 const flagged = () => points.filter(p => p.on && !located(p));    // addresses to fix before the route can be built
-const roomFor = (n = 1) => active().length + n <= MAX_STOPS + 1;  // + 1: the start is not counted as a stop
+const roomFor = (n = 1) => (canvass() ? points.length + n <= 400 : active().length + n <= MAX_STOPS + 1);   // + 1: the start is not counted as a stop. The day's limit is for drive routes
 const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDur = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 const fmtHM = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };   // 2h 05m
@@ -680,7 +733,7 @@ let pendingAdd = [];         // stops added during the day, waiting for the rema
 let lastFinish = null;       // the finish time last shown, to say how far a change moved it
 const finished = p => p.status === 'done' || p.status === 'failed';      // Done, or Couldn't finish
 const locked = p => finished(p) || !!p.arrivedAt;                        // checked off or being worked on: it stays put
-const dayOn = () => !!day || points.some(finished);
+const dayOn = () => !canvass() && (!!day || points.some(finished));
 const isManager = () => role === 'manager';
 const CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const homeStop = () => active().filter(located)[0] || null;              // the start of the list: the shop
@@ -711,7 +764,7 @@ map.on('popupclose', e => { if (e.popup === pinPopup) popupStop = null; });
 // and the "Route updated" card above the list.
 let changes = [], toastTimer;
 function noteChange(text) {
-  if (!routeOn) return;
+  if (!routeOn || canvass()) return;
   changes.push(text); if (changes.length > 3) changes.shift();
   const t = $('toast');
   t.innerHTML = `<b>Pins updated:</b> ${changes.map(esc).join(', ')}, stops renumbered.`;
@@ -736,12 +789,20 @@ function pushStop(fields, name, mins) {
   stopsChanged();
   return p;
 }
-function addPoint(lat, lng, label, name, mins) {
+// extra: more fields for the stop (in canvass mode, the street and house number of a door).
+function addPoint(lat, lng, label, name, mins, extra = {}) {
   if (isManager()) return false;                           // managers can look but not change
   const town = townAt(lat, lng);
   if (!town) { say('That spot is outside Connecticut'); return false; }
-  if (!roomFor()) { say(FULL_MSG); return false; }
-  pushStop({ lat, lng, town, label: label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`, check: 'found' }, name, mins);
+  if (canvass() && movingPark && points[0]) {               // "Change" on the parking card: the next spot picked is where you parked
+    Object.assign(points[0], { lat, lng, town, label: label || 'Parking spot', street: '', num: '', ...extra });
+    movingPark = false; setMode('town');
+    if (label) doorsChanged(); else fillStreet(points[0]);
+    return true;
+  }
+  if (!roomFor()) { say(canvass() ? 'That is as many doors as one walk can hold.' : FULL_MSG); return false; }
+  const p = pushStop({ lat, lng, town, label: label || (canvass() ? (points.length ? 'Door' : 'Parking spot') : `${lat.toFixed(5)}, ${lng.toFixed(5)}`), check: 'found', ...extra }, name, mins);
+  if (canvass() && !label) fillStreet(p);                   // dropped on the map: find out which street it is on
   return true;
 }
 // An address that could not be found goes in the list with a flag and no pin, to be fixed before the route is built.
@@ -757,6 +818,7 @@ function addFlagged(raw, name, mins, err) {
 // While an address is flagged, nothing is routed. A stop added during the day re-orders the stops still to do.
 // now: redraw at once (a check-off), instead of waiting a moment for more changes.
 function stopsChanged({ now = false } = {}) {
+  if (canvass()) return doorsChanged();
   if (plan) wasAt = new Map(shown);                        // remember the times on screen, to show what moved
   plan = null; weather = null; buildSeq++; buildErr = '';  // drop any route still being worked out for the old list
   clearTimeout(redrawTimer); redrawTimer = null;
@@ -814,7 +876,8 @@ function legEl(leg, est, mins) {
 }
 
 function renderPoints() {
-  store.set('ct-stops', points);
+  if (canvass()) return renderDoors();
+  saveStops();
   const { num, sim } = tripNow();
   // If this re-render lands while someone is typing a customer name, keep them in the box.
   const ae = document.activeElement, typing = ae && ae.classList.contains('cust') ? { p: ae._stop, a: ae.selectionStart, b: ae.selectionEnd } : null;
@@ -847,8 +910,8 @@ function renderPoints() {
         ${isStart ? '' : `<label class="minl">Time on site <input type="number" class="mins" min="0" max="480" step="5" placeholder="${dwellMin()}" aria-label="Minutes on site"> min <span>(blank uses the default)</span></label>`}</div>`}`;
     const cust = row.querySelector('.cust');
     cust.value = p.name || ''; cust._stop = p;
-    cust.oninput = () => { p.name = cust.value; store.set('ct-stops', points); refreshPopup(); };
-    cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; store.set('ct-stops', points); refreshPopup(); };
+    cust.oninput = () => { p.name = cust.value; saveStops(); refreshPopup(); };
+    cust.onchange = () => { p.name = cust.value.trim(); cust.value = p.name; saveStops(); refreshPopup(); };
     cust.onkeydown = e => { if (e.key === 'Enter') cust.blur(); };
     row.querySelector('.addr').textContent = ok ? fullAddr(p) : p.label;
     if (p.note) row.querySelector('.notebox').textContent = p.note;
@@ -1054,6 +1117,7 @@ function setEditing(on) {
   document.body.classList.toggle('editing', on);
   $('editBtn').textContent = on ? 'Done' : 'Edit';
   $('editBtn').setAttribute('aria-pressed', on);
+  if (canvass()) renderPoints();          // in canvass mode Edit shows each door, to remove
 }
 $('editBtn').onclick = () => setEditing(!editing);
 
@@ -1080,6 +1144,7 @@ function renderPins(num) {
 
 // Pin popup: "STOP 3", the customer name, the address, then the arrival time from the trip plan.
 function popupHtml(p, num, sim) {
+  if (canvass()) return doorPopup(p);
   const k = num.get(p), isStart = k === 0, t = sim ? sim.at.get(p) : undefined;
   let when, wx = '';
   if (!p.on) when = '<span class="gone">Canceled / not in route</span>';
@@ -1127,6 +1192,7 @@ function selectStop(p, { fromPin = false, show = false } = {}) {
 }
 $('clearPts').onclick = () => {
   if (isManager()) return;
+  if (canvass()) { walk = null; walkOn = false; offStreets.clear(); store.set('ct-canvass-off', []); }
   points = []; routeOn = false; sel = null; fixing = null; allFound = null; importNote = null;
   day = null; lastCheck = null; dayNote = null; pendingAdd = []; store.set('ct-day', null); store.set('ct-last-check', null);
   wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup); stopsChanged();
@@ -1207,9 +1273,10 @@ function showHits(hits, msg) {
   });
 }
 const hitLabel = h => h.title + (h.place ? `, ${h.place.replace(/ \d{5}$/, '')}` : '');
+const hitStreet = h => ({ street: h.p.street || (h.p.osm_key === 'highway' ? h.p.name : '') || '', num: h.p.housenumber || '' });    // for doors, which are grouped by street
 function pickHit(i) {
   const h = acHits[i]; if (!h) return;
-  if (!addPoint(h.lat, h.lng, hitLabel(h))) return;
+  if (!addPoint(h.lat, h.lng, hitLabel(h), undefined, undefined, canvass() ? hitStreet(h) : {})) return;
   map.setView([h.lat, h.lng], 15); userMoved = true;
   $('addr').value = ''; showHits([]);
   if (phoneMQ.matches) { $('addr').blur(); closeSheets(); }
@@ -1254,15 +1321,20 @@ $('addr').onblur = () => setTimeout(() => showHits([]), 150);
 // Check a list of { name, q, mins } one address at a time. Found: a stop with a pin. Not found: a flagged stop to fix.
 // Stops past the day's limit are left out. Used by Paste a list, Import a file and a typed address.
 async function addChecked(items, progress = () => {}) {
-  const r = { added: 0, miss: 0, left: 0 };
+  const r = { added: 0, miss: 0, left: 0, skipped: 0 };
   holdRedraw = true;                 // one route redraw at the end, not one per line
   try {
     for (let i = 0; i < items.length; i++) {
       if (!roomFor()) { r.left = items.length - i; break; }
       progress(`Checking ${i + 1} of ${items.length}…`);
       const it = items[i]; let hit = null, err = false;
+      if (it.lat != null && it.lng != null) {        // the file gave the place itself: nothing to look up
+        if (addPoint(it.lat, it.lng, it.q, it.name || '', it.mins ?? null, canvass() ? addressParts(it.q) : {})) r.added++; else r.skipped++;
+        continue;
+      }
       try { hit = it.q ? await findAddress(it.q) : null; } catch { err = true; }
-      if (hit) { addPoint(hit.lat, hit.lng, hitLabel(hit), it.name || '', it.mins ?? null); r.added++; }
+      if (hit) { addPoint(hit.lat, hit.lng, hitLabel(hit), it.name || '', it.mins ?? null, canvass() ? hitStreet(hit) : {}); r.added++; }
+      else if (it.q && canvass()) r.skipped++;        // a door that can't be found is left out and counted
       else if (it.q) { addFlagged(it.q, it.name || '', it.mins ?? null, err); r.miss++; }
       if (lookupGap && i < items.length - 1) await new Promise(res => setTimeout(res, lookupGap));
     }
@@ -1275,7 +1347,8 @@ async function addChecked(items, progress = () => {}) {
   return r;
 }
 const checkedMsg = r => `Added ${r.added + r.miss}.` + (r.miss ? ` ${plural(r.miss, 'address', 'addresses')} couldn't be found. Fix ${r.miss > 1 ? 'them' : 'it'} in the list.` : '')
-  + (r.left ? ` ${FULL_MSG} ${r.left} ${r.left > 1 ? 'were' : 'was'} left out.` : '');
+  + (r.left ? ` ${FULL_MSG} ${r.left} ${r.left > 1 ? 'were' : 'was'} left out.` : '')
+  + (r.skipped ? ` ${r.skipped} couldn't be found or placed and ${r.skipped > 1 ? 'were' : 'was'} left out.` : '');
 function fitStops() {
   const pts = active().filter(located);
   if (pts.length) { userMoved = true; fitMap(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 14 }); }
@@ -1300,6 +1373,7 @@ $('bulkGo').onclick = async () => {
 };
 
 // Import stops from a CSV file. Columns: name, address, minutes on site (minutes is optional). A header row is fine.
+// With a header row the file may also have lat and lng columns; a row that has them is placed there with no lookup.
 function parseCsv(text) {
   const rows = []; let row = [], cell = '', quoted = false;
   for (let i = 0; i < text.length; i++) {
@@ -1320,13 +1394,13 @@ function csvStops(text) {
   const head = rows[0].map(c => c.toLowerCase());
   if (head.some(c => /address/.test(c))) {                 // a header row: find the columns by name
     const find = re => head.findIndex(c => re.test(c));
-    col = { name: find(/name|customer/), q: find(/address/), mins: find(/min|time/) };
+    col = { name: find(/name|customer/), q: find(/address/), mins: find(/min|time/), lat: find(/^lat/), lng: find(/^(lng|lon)/) };
     rows.shift();
   }
   return rows.map(r => {
     if (r.length === 1) return { name: '', q: r[0] };       // a line with only an address
-    const m = col.mins >= 0 ? parseFloat(r[col.mins]) : NaN;
-    return { name: col.name >= 0 ? r[col.name] || '' : '', q: r[col.q] || '', mins: isNaN(m) ? null : m };
+    const m = col.mins >= 0 ? parseFloat(r[col.mins]) : NaN, lat = col.lat >= 0 ? parseFloat(r[col.lat]) : NaN, lng = col.lng >= 0 ? parseFloat(r[col.lng]) : NaN;
+    return { name: col.name >= 0 ? r[col.name] || '' : '', q: r[col.q] || '', mins: isNaN(m) ? null : m, ...(isNaN(lat) || isNaN(lng) ? {} : { lat, lng }) };
   }).filter(it => it.q);
 }
 $('importBtn').onclick = () => $('csvFile').click();
@@ -1455,17 +1529,37 @@ function wxEffect(w) {
 }
 
 // ---------- Terrain (elevation sampled along the route) ----------
+// Heights in metres for a list of [lat, lng] points. Two free sources: Open-Meteo and the walking router's height service.
+// If the first one asked does not answer, the other is tried.
+async function openMeteoElev(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length; i += 100) {
+    const c = pts.slice(i, i + 100);
+    const url = 'https://api.open-meteo.com/v1/elevation?' + new URLSearchParams({ latitude: c.map(p => p[0].toFixed(5)).join(','), longitude: c.map(p => p[1].toFixed(5)).join(',') });
+    const r = await (await fetch(url)).json();
+    if (!Array.isArray(r.elevation)) throw new Error(r.reason || 'elevation unavailable');
+    out.push(...r.elevation);
+  }
+  return out;
+}
+async function valhallaElev(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length; i += 400) {
+    const r = await vPost('height', { shape: pts.slice(i, i + 400).map(p => ({ lat: +p[0].toFixed(6), lon: +p[1].toFixed(6) })) });
+    if (!Array.isArray(r.height) || r.height.some(h => h == null)) throw new Error('elevation unavailable');
+    out.push(...r.height);
+  }
+  return out;
+}
+async function loadElev(pts, first = 'valhalla') {
+  const order = first === 'valhalla' ? [valhallaElev, openMeteoElev] : [openMeteoElev, valhallaElev];
+  try { return await order[0](pts); } catch { return order[1](pts); }
+}
 async function loadClimb(latlngs) {
   const N = Math.min(300, latlngs.length), pick = [];
   for (let i = 0; i < N; i++) pick.push(latlngs[Math.round(i * (latlngs.length - 1) / (N - 1))]);
-  const chunks = []; for (let i = 0; i < pick.length; i += 100) chunks.push(pick.slice(i, i + 100));
-  const parts = await Promise.all(chunks.map(async c => {
-    const url = 'https://api.open-meteo.com/v1/elevation?' + new URLSearchParams({ latitude: c.map(p => p[0].toFixed(4)).join(','), longitude: c.map(p => p[1].toFixed(4)).join(',') });
-    const r = await (await fetch(url)).json();
-    if (!Array.isArray(r.elevation)) throw new Error(r.reason || 'elevation unavailable');
-    return r.elevation;
-  }));
-  const el = parts.flat(); let gain = 0, ref = el[0];
+  const el = await loadElev(pick, 'open-meteo');
+  let gain = 0, ref = el[0];
   for (const e of el) { if (e - ref > 3) { gain += e - ref; ref = e; } else if (e < ref) ref = e; }
   return { gain, high: Math.max(...el) };
 }
@@ -1599,6 +1693,7 @@ async function fastestLive(candidates, home) {
 // checked off, and on a round trip back to the start. Stops that are checked off are never moved.
 // Nothing is routed while an address is still flagged.
 async function buildRoute(optimize, { auto = false } = {}) {
+  if (canvass()) return buildWalk({ auto });
   clearTimeout(redrawTimer); redrawTimer = null;
   if (!canRoute()) { renderPlan(); return; }
   const loop = $('roundTrip').checked, goal = $('goal').value, seq = ++buildSeq, mid = dayOn(), home = homeStop();
@@ -1683,6 +1778,7 @@ const day0 = x => new Date(x).setHours(0, 0, 0, 0);
 // Before a route exists this is the scheduler's "Build route" screen. After that it is the tech's "Today's route".
 // In manager view it is "<driver>'s route", marked View only.
 function renderHeader() {
+  if (canvass()) return renderWalkPlan();
   const dep = departMs(), d = isNaN(dep) ? new Date() : new Date(dep), mgr = isManager();
   const ahead = Math.round((day0(d) - day0(Date.now())) / 864e5), date = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   document.body.classList.toggle('manager', mgr);
@@ -1731,6 +1827,8 @@ function dayCard(sim, finish) {
     <div class="tiles lt two"><div><span>Remaining drive</span><strong>${fmtHM(sim.drive)}</strong></div><div><span>Finish around</span><strong>${sim.est ? '~' : ''}${fmtClock(finish)}</strong>${was}</div></div></div>`;
 }
 function renderPlan() {
+  if (canvass()) return renderWalkPlan();
+  $('sideBtn').textContent = 'Add stop';
   renderHeader(); renderAction();
   const out = $('routeOut'), sum = $('summary'), n = active().length, nf = flagged().length;
   const on = dayOn(), mgr = isManager();
@@ -1841,11 +1939,379 @@ function departChanged() {
 // During the day: "Navigate to next" shows the next stop on the map, with a link for directions.
 $('mainBtn').onclick = () => {
   if (isManager()) return;
+  if (canvass()) { if (!walk) buildWalk(); else if (walk.stops[0]) selectStop(walk.stops[0].inn, { show: true }); return; }
   if (dayOn()) { const n = nextStop(); if (n) selectStop(n, { show: true }); }
   else if (!plan) buildRoute(true);
   else { startDay(); renderPoints(); renderPlan(); showHover("Route started. Tap a stop's number to check it off.", 3200); }
 };
-$('sideBtn').onclick = () => { openSheet('addSheet'); $('addr').focus(); };
+$('sideBtn').onclick = () => {
+  if (canvass() && walk) { if (phoneMQ.matches) setView('list'); else if (view === 'map') setView('both'); $('stopsSec').scrollIntoView({ block: 'start' }); return; }     // "Door order"
+  openSheet('addSheet'); $('addr').focus();
+};
+
+// ---------- Canvass mode: a walking route through assigned streets (SCRUM-38) ----------
+// Canvass mode keeps its own saved list: where you parked first, then the doors. Doors are grouped by street, and a street
+// can be left out by unticking it. The walk starts and ends at the parking spot.
+// The walking router (Valhalla, pedestrian) routes it twice: once avoiding hills (use_hills 0) and once not minding them
+// (use_hills 1). Elevation is sampled along both. A stretch of 8% or more over about 50 m is steep. A steep stretch on the
+// second route that the first one skips was avoided; a steep stretch still on the route has no flatter way.
+const VALHALLA = 'https://valhalla1.openstreetmap.de';
+const STEEP = 8, VERY_STEEP = 10;                 // percent grade: Steep, and Very steep
+let walk = null;                                  // the walking route now drawn
+let walkOn = false, walkBusy = 0, walkErr = '', walkSeq = 0, walkTimer = null, movingPark = false;
+let offStreets = new Set(store.get('ct-canvass-off', []));       // streets unticked in the list
+const walkPins = L.layerGroup().addTo(map);
+const inArea = p => !selected.size || selected.has(p.town);     // towns picked on the map narrow the area
+const streetKey = p => `${p.street || 'Other doors'}|${p.town || ''}`;
+const feetOrMiles = m => (m < 120 ? `${Math.max(10, Math.round(m * 3.281 / 10) * 10)} ft` : `${(m / 1609.344).toFixed(1)} mi`);
+const near = (a, b) => map.distance(a, b);                      // metres between two [lat, lng] points
+// Every street that has doors, in the order first added, with whether it is in today's walk.
+function streetList() {
+  const by = new Map();
+  points.slice(1).filter(p => p.on && located(p)).forEach(p => {
+    const k = streetKey(p);
+    if (!by.has(k)) by.set(k, { key: k, name: p.street || 'Other doors', town: p.town, doors: [] });
+    by.get(k).doors.push(p);
+  });
+  return [...by.values()].map(g => ({ ...g, inArea: g.doors.filter(inArea), on: !offStreets.has(g.key) && g.doors.some(inArea) }));
+}
+// The street and house number of a typed address ("12 Center Street, Bristol").
+const addressParts = q => ({ num: (q.match(/^\s*(\d+[A-Za-z]?)\b/) || [])[1] || '', street: q.split(',')[0].replace(/^\s*\d+[A-Za-z]?\s+/, '').trim() });
+// A door dropped on the map has no street yet: ask the address service what is there.
+async function fillStreet(p) {
+  for (let attempt = 0; attempt <= RETRY_WAITS.length; attempt++) {
+    try {
+      const d = await (await fetch('https://photon.komoot.io/reverse?' + new URLSearchParams({ lat: p.lat, lon: p.lng, lang: 'en' }))).json();
+      const q = ((d.features || [])[0] || {}).properties;
+      // Only the street is kept. The nearest building's number may not be the door that was meant.
+      if (q) { p.street = q.street || (q.osm_key === 'highway' ? q.name : '') || ''; p.num = ''; if (p.street) p.label = p.street; }
+      break;
+    } catch { await new Promise(res => setTimeout(res, RETRY_WAITS[attempt] || 0)); }
+  }
+  if (points.includes(p)) doorsChanged();
+}
+async function vPost(path, body) {
+  const r = await (await fetch(`${VALHALLA}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+  if (r.error) throw new Error(r.error);
+  return r;
+}
+// A walking route through the points. hills 0 avoids hills, hills 1 does not mind them.
+// The public server takes at most 10 points a request, so a longer walk is asked for in pieces and joined.
+// names[i] is the street the route is on between points i and i + 1 of the line; each leg keeps where it starts and ends on the line.
+async function walkRoute(pts, hills) {
+  const out = { latlngs: [], legs: [], names: [], dist: 0, time: 0 };
+  for (let s = 0; s < pts.length - 1; s += 9) {
+    const r = await vPost('route', { locations: pts.slice(s, s + 10).map(p => ({ lat: p.lat, lon: p.lng })), costing: 'pedestrian', units: 'miles',
+      directions_type: 'maneuvers', costing_options: { pedestrian: { use_hills: hills } } });
+    for (const leg of r.trip.legs) {
+      const shape = decodePolyline6(leg.shape), names = Array(Math.max(0, shape.length - 1)).fill(''), joined = out.latlngs.length > 0, base = joined ? out.latlngs.length - 1 : 0;
+      (leg.maneuvers || []).forEach(m => { const nm = (m.street_names || [])[0]; if (nm) for (let i = m.begin_shape_index; i < m.end_shape_index && i < names.length; i++) if (!names[i]) names[i] = nm; });
+      if (joined) shape.shift();
+      out.legs.push({ dist: leg.summary.length * 1609.344, time: leg.summary.time, a: base, b: base + shape.length - (joined ? 0 : 1) });
+      out.latlngs.push(...shape); out.names.push(...names);
+      out.dist += leg.summary.length * 1609.344; out.time += leg.summary.time;
+    }
+  }
+  return out;
+}
+// Walking seconds between every pair of points. The public server answers at most 100 pairs a request,
+// so the rows are asked for a few at a time.
+async function walkMatrix(nodes) {
+  const loc = nodes.map(p => ({ lat: p.lat, lon: p.lng })), per = Math.max(1, Math.floor(100 / nodes.length)), out = [];
+  for (let i = 0; i < loc.length; i += per) {
+    const r = await vPost('sources_to_targets', { sources: loc.slice(i, i + per), targets: loc, costing: 'pedestrian' });
+    out.push(...r.sources_to_targets.map(row => row.map(c => (c.time == null ? 1e9 : c.time))));
+  }
+  return out;
+}
+// Points about every 25 m along a line: { ll, d (metres from the start), i (the line's point just before) }.
+function resample(latlngs) {
+  const cum = [0];
+  for (let i = 1; i < latlngs.length; i++) cum.push(cum[i - 1] + near(latlngs[i - 1], latlngs[i]));
+  const L = cum[cum.length - 1], step = Math.max(25, L / 320), out = [];
+  for (let d = 0, i = 0; d <= L + 0.01; d += step) {
+    while (i < cum.length - 2 && cum[i + 1] < d) i++;
+    const t = (d - cum[i]) / Math.max(1e-9, cum[i + 1] - cum[i]);
+    out.push({ ll: [latlngs[i][0] + (latlngs[i + 1][0] - latlngs[i][0]) * t, latlngs[i][1] + (latlngs[i + 1][1] - latlngs[i][1]) * t], d, i });
+  }
+  return out;
+}
+const nameNear = (names, i) => { for (let k = 0; k < 12; k++) { if (names[i - k]) return names[i - k]; if (names[i + k]) return names[i + k]; } return ''; };
+// Steep stretches of a sampled line: the grade over about 50 m (two samples) is 8% or more. Neighbouring ones are joined.
+function steepPieces(prof, names) {
+  const raw = []; let cur = null;
+  for (let k = 0; k + 2 < prof.length; k++) {
+    const g = Math.abs(prof[k + 2].e - prof[k].e) / Math.max(1, prof[k + 2].d - prof[k].d) * 100;
+    if (g >= STEEP) { if (cur && k <= cur.to) { cur.to = k + 2; cur.pct = Math.max(cur.pct, g); } else raw.push(cur = { from: k, to: k + 2, pct: g }); }
+  }
+  return raw.map(s => {
+    const pts = prof.slice(s.from, s.to + 1), mid = pts[Math.floor(pts.length / 2)];
+    return { pct: Math.round(s.pct), very: s.pct >= VERY_STEEP, latlngs: pts.map(p => p.ll), mid: mid.ll, at: mid.i, street: nameNear(names, mid.i), len: pts[pts.length - 1].d - pts[0].d };
+  });
+}
+
+async function buildWalk({ auto = false } = {}) {
+  clearTimeout(walkTimer); walkTimer = null;
+  const P = points[0], groups = streetList().filter(g => g.on).map(g => ({ ...g, doors: g.inArea }));
+  if (!P || !located(P) || !groups.length || isManager()) { renderPlan(); return; }
+  const seq = ++walkSeq;
+  walkBusy++; walkErr = ''; renderPlan();
+  try {
+    // 1. The two ends of each street: its two doors farthest apart.
+    groups.forEach(g => {
+      let best = [g.doors[0], g.doors[0]], far = -1;
+      for (const a of g.doors) for (const b of g.doors) { const d = near([a.lat, a.lng], [b.lat, b.lng]); if (d > far) { far = d; best = [a, b]; } }
+      [g.a, g.b] = best;
+    });
+    // 2. Walking times between the parking spot and every street end.
+    const nodes = [P, ...groups.flatMap(g => (g.a === g.b ? [g.a] : [g.a, g.b]))];
+    const T = await walkMatrix(nodes);
+    if (seq !== walkSeq) return;
+    const t = (a, b) => T[nodes.indexOf(a)][nodes.indexOf(b)];
+    // 3. The order of the streets: the same solver as the drive route, on street-to-street times (nearest ends),
+    //    out from the parking spot and back to it.
+    const ends = [[P], ...groups.map(g => [g.a, g.b])];
+    const G = ends.map((ei, i) => ends.map((ej, j) => (i === j ? 0 : Math.min(...ei.flatMap(a => ej.map(b => t(a, b)))))));
+    const order = solveOrder(G, true).slice(1).map(i => groups[i - 1]);
+    // 4. Which end to start each street from: try both ends of every street and keep the cheapest chain.
+    let chains = [{ cost: 0, at: P, path: [] }];
+    for (const g of order) {
+      chains = (g.a === g.b ? [[g.a, g.a]] : [[g.a, g.b], [g.b, g.a]]).map(([inn, out]) => {
+        let pick = null;
+        for (const c of chains) { const cost = c.cost + t(c.at, inn) + t(inn, out); if (!pick || cost < pick.cost) pick = { cost, at: out, path: [...c.path, [g, inn, out]] }; }
+        return pick;
+      });
+    }
+    const chain = chains.map(c => ({ ...c, cost: c.cost + t(c.at, P) })).sort((a, b) => a.cost - b.cost)[0].path;
+    const stops = chain.map(([g, inn, out]) => {
+      const ax = [out.lat - inn.lat, out.lng - inn.lng], pos = p => (p.lat - inn.lat) * ax[0] + (p.lng - inn.lng) * ax[1];
+      return { street: g.name, key: g.key, inn, out, doors: g.doors.slice().sort((p, q) => pos(p) - pos(q)) };       // doors in walking order
+    });
+    const way = [P, ...stops.flatMap(s => (s.inn === s.out ? [s.inn] : [s.inn, s.out])), P];
+    // 5. Route it twice: avoiding hills, and not minding them.
+    const flat = await walkRoute(way, 0), hilly = await walkRoute(way, 1);
+    if (seq !== walkSeq) return;
+    // 6. Elevation along both routes, and the steep stretches.
+    let steep = [], avoided = [], detours = [], elevFailed = false, climb = 0;
+    try {
+      const pf = resample(flat.latlngs), ph = resample(hilly.latlngs);
+      const el = await loadElev([...pf, ...ph].map(p => p.ll));
+      if (seq !== walkSeq) return;
+      pf.forEach((p, i) => { p.e = el[i]; }); ph.forEach((p, i) => { p.e = el[pf.length + i]; });
+      const offLine = (ll, prof) => !prof.some(q => near(ll, q.ll) < 35);
+      steep = steepPieces(pf, flat.names);                                       // still on the route: no flatter way
+      avoided = steepPieces(ph, hilly.names).filter(s => offLine(s.mid, pf));    // only on the hilly route: avoided
+      let run = null;                                                            // where the route goes around: the flatter way
+      pf.forEach(p => {
+        if (!offLine(p.ll, ph)) { run = null; return; }
+        if (!run) detours.push(run = { latlngs: [], names: [], at: p.i });
+        run.latlngs.push(p.ll);
+        const nm = nameNear(flat.names, p.i); if (nm && !run.names.includes(nm)) run.names.push(nm);
+      });
+      detours = detours.filter(d => d.latlngs.length >= 2);
+      for (let i = 1; i < pf.length; i++) climb += Math.max(0, pf[i].e - pf[i - 1].e);
+    } catch { elevFailed = true; }
+    // A hill walked twice (out and back) is one steep stretch: "first" marks the first time each one is met.
+    const firsts = list => list.forEach((s, i) => { s.first = !list.slice(0, i).some(o => near(o.mid, s.mid) < 60); });
+    firsts(steep); firsts(avoided);
+    let leg = 0, n = 0;
+    stops.forEach(s => { s.toLeg = leg++; s.alongLeg = s.inn === s.out ? -1 : leg++; s.first = n + 1; n += s.doors.length; s.last = n; });
+    const legAt = (list, route) => list.forEach(x => { x.leg = route.legs.findIndex(l => x.at >= l.a && x.at < l.b); });      // x.at is the line segment it is on
+    legAt(steep, flat); legAt(avoided, hilly); legAt(detours, flat);
+    walk = { park: P, stops, flat, hilly, steep, avoided, detours, backLeg: leg, doors: n, dist: flat.dist, time: flat.time, elevFailed, climb };
+    walkOn = true;
+    drawWalk(auto);
+  } catch (err) {
+    if (seq !== walkSeq) return;
+    walk = null; routeLayer.clearLayers(); walkPins.clearLayers();
+    walkErr = err.message || 'the walking router did not answer';
+  } finally {
+    walkBusy--;
+    if (seq === walkSeq) { renderPoints(); renderPlan(); }
+  }
+}
+// The walk on the map: the route in black, the flatter way dashed, steep stretches that were avoided in red and
+// steep stretches with no other way in amber, each with a small label.
+function drawWalk(auto) {
+  routeLayer.clearLayers(); walkPins.clearLayers();
+  if (!walk) return;
+  L.polyline(walk.flat.latlngs, { color: '#fff', weight: 8, opacity: .95, interactive: false }).addTo(routeLayer);
+  const line = L.polyline(walk.flat.latlngs, { color: '#111', weight: 4, interactive: false }).addTo(routeLayer);
+  walk.detours.forEach(d => { L.polyline(d.latlngs, { color: '#fff', weight: 5, interactive: false }).addTo(routeLayer); L.polyline(d.latlngs, { color: '#111', weight: 4, dashArray: '2 9', lineCap: 'round', interactive: false, className: 'flatter' }).addTo(routeLayer); });
+  const mark = (s, color, text, cls) => L.polyline(s.latlngs, { color, weight: 7, lineCap: 'butt', interactive: false, className: cls }).addTo(routeLayer)
+    .bindTooltip(text, { permanent: true, direction: 'top', className: 'steep-lbl ' + cls, interactive: false, offset: [0, -4] });
+  const lineOnly = (s, color, cls) => L.polyline(s.latlngs, { color, weight: 7, lineCap: 'butt', interactive: false, className: cls }).addTo(routeLayer);
+  walk.avoided.forEach(s => (s.first ? mark(s, '#c0392b', `${s.very ? 'Very steep' : 'Steep'} ${s.pct}% · avoided`, 'avoided') : lineOnly(s, '#c0392b', 'avoided')));
+  walk.steep.forEach(s => (s.first ? mark(s, '#E2A31B', `${s.very ? 'Very steep' : 'Steep'} ${s.pct}% · only way`, 'onlyway') : lineOnly(s, '#E2A31B', 'onlyway')));
+  walk.stops.forEach(s => {                       // a numbered pin where each street starts: the number of its first door
+    L.marker([s.inn.lat, s.inn.lng], { title: `${s.street}: doors ${s.first}–${s.last}`, zIndexOffset: 500,
+      icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="pinwrap"><div class="pin">${s.first}</div></div>` }) })
+      .on('click', () => selectStop(s.inn, { fromPin: true })).addTo(walkPins);
+  });
+  if (!auto) { userMoved = true; fitMap(line.getBounds(), { padding: [34, 34] }); }
+}
+// Doors or streets changed: the walk on screen is out of date. If one was built, build it again shortly.
+function doorsChanged() {
+  walk = null; walkSeq++; walkErr = '';
+  clearTimeout(walkTimer); walkTimer = null;
+  routeLayer.clearLayers(); walkPins.clearLayers();
+  if (sel && !points.includes(sel)) sel = null;
+  if (walkOn && !holdRedraw) walkTimer = setTimeout(() => buildWalk({ auto: true }), 700);
+  renderPoints(); renderPlan();
+}
+// Pins in canvass mode: P where you parked, and a small dot for every door (black when its street is in the walk).
+function renderDoorPins() {
+  for (const [p, m] of markers) if (!points.includes(p) || !located(p)) { pinLayer.removeLayer(m); markers.delete(p); }
+  const onKeys = new Set(streetList().filter(g => g.on).map(g => g.key));
+  points.filter(located).forEach((p, i) => {
+    const isPark = i === 0 && p === points[0], inWalk = isPark || (onKeys.has(streetKey(p)) && inArea(p)), size = isPark ? 28 : 12;
+    let m = markers.get(p);
+    if (!m) { m = L.marker([p.lat, p.lng]).addTo(pinLayer); m.on('click', () => selectStop(p, { fromPin: true })); markers.set(p, m); }
+    m.setLatLng([p.lat, p.lng]);
+    m.options.title = isPark ? 'Where you parked' : p.label;
+    m.setIcon(L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: isPark ? `<div class="pinwrap"><div class="pin park${p === sel ? ' sel' : ''}">P</div></div>` : `<div class="door${inWalk ? '' : ' out'}${p === sel ? ' sel' : ''}"></div>` }));
+    m.setZIndexOffset(isPark ? 900 : p === sel ? 800 : 0);
+  });
+}
+function doorPopup(p) {
+  const s = walk && walk.stops.find(x => x.doors.includes(p)), k = s ? s.first + s.doors.indexOf(p) : 0;
+  const head = p === points[0] ? 'PARKING' : s && p === s.inn ? `${esc(s.street).toUpperCase()} · DOORS ${s.first}–${s.last}` : k ? `DOOR ${k}` : 'DOOR';
+  return `<div class="pp"><div class="pp-k">${head}</div><div class="pp-name">${esc(p === points[0] ? 'Where you parked' : p.label.split(',')[0])}</div><div class="pp-addr">${esc(fullAddr(p))}</div></div>`;
+}
+// The list in canvass mode: the parking spot, the streets to tick, and (once a walk is built) the door order street by street.
+function renderDoors() {
+  saveStops();
+  const box = $('pts'), P = points[0], list = streetList(), mgr = isManager();
+  $('listCount').textContent = walk ? 'Door order' : 'Assigned streets';
+  $('doneCount').textContent = walk ? plural(walk.doors, 'door') : '';
+  $('tapHint').hidden = true;
+  if ((points.length < 2 || mgr) && editing) setEditing(false);
+  $('editBtn').hidden = points.length < 2 || mgr;
+  box.innerHTML = ''; rows.clear();
+  if (!P) { box.innerHTML = '<div class="empty">Add where you parked first, then the doors. The walk starts and ends at the parking spot.</div>'; renderDoorPins(); return; }
+  const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; box.append(d); return d; };
+  const legEl = i => {
+    const leg = walk.flat.legs[i], st = walk.steep.filter(s => s.leg === i), av = walk.avoided.filter(s => s.leg === i), dt = walk.detours.filter(d => d.leg === i && d.names.length);
+    return el('leg wleg', `<span>${feetOrMiles(leg.dist)} walk${av.length && dt.length ? ` via ${esc(dt[0].names.slice(0, 2).join(' & '))}` : ''}${walk.elevFailed ? '' : st.length ? ' · steep' : ' · flat'}</span>`
+      + st.slice(0, 1).map(s => `<span class="tag steep${s.very ? ' very' : ''}">${s.very ? 'Very steep' : 'Steep'} ${Math.max(...st.map(x => x.pct))}%${s.street ? ' on ' + esc(s.street) : ''}</span>`).join('')
+      + av.map(s => `<span class="tag nf">Skips ${esc(s.street || 'a')} hill ${s.pct}%</span>`).join(''));
+  };
+  if (walk) {
+    el('endcard', `<b class="num start">P</b><div class="body"><div class="nm">Start: ${esc(P.label)}</div><span class="addr">Where you parked</span></div>
+      <div class="eta"><span class="lbl">LEAVE</span><span class="time">${isNaN(departMs()) ? '' : fmtClock(departMs())}</span></div>`);
+    walk.stops.forEach(s => {
+      legEl(s.toLeg);
+      const st = s.alongLeg < 0 ? [] : walk.steep.filter(x => x.leg === s.alongLeg);            // steep stretches along this street itself
+      const row = el('pt grp' + (s.doors.includes(sel) ? ' sel' : ''), `<b class="num">${s.first}</b>
+        <div class="body"><div class="nm">${esc(s.street)}</div><span class="addr">${s.doors.some(p => p.num) ? esc(s.doors.map(p => p.num || '•').join(', ')) : plural(s.doors.length, 'door')}</span>
+          <div class="tags">${st.length ? `<span class="tag steep${st.some(x => x.very) ? ' very' : ''}">${st.some(x => x.very) ? 'Very steep' : 'Steep'} ${Math.max(...st.map(x => x.pct))}% · no flatter way</span>` : ''}</div></div>
+        <div class="eta"><span class="lbl">DOORS</span><span class="time">${s.first === s.last ? s.first : `${s.first}–${s.last}`}</span></div>`);
+      row.onclick = () => selectStop(s.inn, { show: true });
+      s.doors.forEach(p => rows.set(p, row));
+    });
+    legEl(walk.backLeg);
+    el('endcard', `<b class="num start">P</b><div class="body"><div class="nm">Back to where you parked</div>
+      <span class="addr">${(walk.dist / 1609.344).toFixed(1)} mi · ${Math.round(walk.time / 60)} min walking · ${plural(walk.doors, 'door')}</span></div><div class="eta"></div>`);
+    el('listbar sub', '<span>Assigned streets</span>');
+  }
+  // The streets, to tick or untick
+  const card = el('streets', list.length ? '' : '<div class="empty">No doors yet. Add them one by one, paste or import a list, or drop them on the map.</div>');
+  list.forEach(g => {
+    const row = document.createElement('label'); row.className = 'strow' + (g.on ? '' : ' out');
+    row.innerHTML = `<input type="checkbox" ${g.on ? 'checked' : ''} ${mgr || !g.inArea.length ? 'disabled' : ''}><span></span><small>${plural(g.doors.length, 'door')}${g.inArea.length < g.doors.length ? ' · outside the area' : ''}</small>`;
+    row.querySelector('span').textContent = g.name;
+    row.querySelector('input').onchange = e => { e.target.checked ? offStreets.delete(g.key) : offStreets.add(g.key); store.set('ct-canvass-off', [...offStreets]); doorsChanged(); };
+    card.append(row);
+    if (editing) {                               // while editing: each door, to remove
+      const chips = document.createElement('div'); chips.className = 'chips doorchips';
+      g.doors.forEach(p => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = `${p.num || p.label.split(',')[0]} ×`; b.title = 'Remove this door'; b.onclick = () => { points.splice(points.indexOf(p), 1); doorsChanged(); }; chips.append(b); });
+      card.append(chips);
+    }
+  });
+  if (selected.size) el('hint', `Area: ${esc([...selected].sort().join(', '))}. Only doors in these towns are in the walk. Tap a town on the map to change it.`);
+  // Where you parked
+  const pk = el('pt park', `<b class="num start">P</b><div class="body"><div class="nm">Start and end: ${esc(P.label)}</div><span class="addr">Where you parked</span></div>
+    <div class="eta">${mgr ? '' : '<button class="link" id="parkChange">Change</button>'}</div>`);
+  rows.set(P, pk);
+  pk.onclick = e => { if (!e.target.closest('button')) selectStop(P, { show: true }); };
+  if ($('parkChange')) $('parkChange').onclick = () => { movingPark = true; if (view === 'list') setView('map'); setMode('point'); showHover('Tap the map where you parked', 4000); };
+  renderDoorPins();
+  refreshPopup();
+}
+// Header text, buttons, banner, totals and the note on the map, in canvass mode.
+function renderWalkPlan() {
+  const list = streetList(), onList = list.filter(g => g.on), nDoors = onList.reduce((a, g) => a + g.inArea.length, 0), P = points[0], mgr = isManager();
+  const d = isNaN(departMs()) ? new Date() : new Date(departMs());
+  document.body.classList.toggle('manager', mgr);
+  $('viewOnly').hidden = !mgr;
+  $('hdWho').textContent = `${driverName()} · Canvasser`;
+  $('hdTraffic').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  $('hdTitle').textContent = !walk ? 'Choose your area' : view === 'list' ? 'Door order' : "Today's canvass";
+  $('hdCount').textContent = !walk ? '' : view === 'list' ? plural(walk.doors, 'door') : 'Starts and ends at P';
+  // buttons
+  const busy = walkBusy > 0 || walkTimer !== null;
+  $('sideBtn').textContent = walk ? 'Door order' : 'Add door';
+  $('mainBtn').textContent = walk || (busy && walkOn) ? 'Start route' : 'Build walking route';
+  $('mainBtn').disabled = busy || !P || !nDoors;
+  $('abNote').textContent = mgr ? '' : !P ? 'Add where you parked, then the doors.' : walk ? '' : `${plural(onList.length, 'street')} · ${plural(nDoors, 'door')}`;
+  $('abNote').hidden = !$('abNote').textContent;
+  $('abRow').hidden = mgr; $('viewOnlyNote').hidden = !mgr;
+  $('undoBar').hidden = true; $('dayInfo').hidden = true; $('fixNote').hidden = true;
+  // banner and totals
+  let ban = '';
+  if (importNote) ban += `<p class="imp">Imported ${plural(importNote.n, 'place')} from <b>${esc(importNote.file)}</b> · ${fmtClock(importNote.at)}</p>`;
+  if (walkErr) ban += `<div class="banner err"><b>The walking route couldn't be built</b>Something went wrong: ${esc(walkErr)}. Check your connection and try again.</div>`;
+  let steepLine = '';
+  if (walk) {
+    // Count each hill once, and name each street once with its steepest grade.
+    const on = walk.steep.filter(s => s.first), off = walk.avoided.filter(s => s.first), n = on.length + off.length;
+    const byStreet = list => [...new Set(list.map(s => s.street || 'a stretch with no name'))].map(st => `${esc(st)} (${Math.max(...list.filter(s => (s.street || 'a stretch with no name') === st).map(s => s.pct))}%)`);
+    steepLine = walk.elevFailed ? 'Hills could not be checked' : n ? `${plural(n, 'steep stretch', 'steep stretches')} flagged, ${off.length} avoided` : 'No steep stretches';
+    const via = [...new Set(walk.detours.flatMap(x => x.names))].slice(0, 3);
+    if (walk.elevFailed) ban += `<div class="banner warn" id="steepBanner"><b>${WARN}Hills could not be checked</b>The elevation service did not answer, so steep stretches are not marked on this walk.</div>`;
+    else if (n) ban += `<div class="banner warn" id="steepBanner"><b>${WARN}${steepLine}.</b>${[
+      off.length ? `The hill on ${byStreet(off).join(' and ')} is skipped by a flatter way${via.length ? ' on ' + esc(via.join(' and ')) : ''}.` : '',
+      on.length ? `${byStreet(on).join(', ')} ${byStreet(on).length > 1 ? 'have' : 'has'} no flatter way.` : ''].filter(Boolean).join(' ')}</div>`;
+    else ban += `<div class="banner ok" id="steepBanner"><b>✓ No steep stretches</b>Nothing on this walk is 8% or steeper.</div>`;
+  }
+  $('banners').innerHTML = ban;
+  const tiles = walk ? `<div class="tiles lt"><div><span>Distance</span><strong>${(walk.dist / 1609.344).toFixed(1)} mi</strong></div><div><span>Walking</span><strong>${Math.round(walk.time / 60)} min</strong></div><div><span>Doors</span><strong>${walk.doors}</strong></div></div>` : '';
+  $('summary').classList.remove('stale');
+  $('summary').innerHTML = walk ? `<div class="walkcard">${tiles}</div>` : `<p class="hint lead">${!P ? '' : busy ? 'Working out the walk…' : nDoors ? 'Tick the streets for today, then build the walking route.' : 'Add doors, then build the walking route.'}</p>`;
+  const legend = '<div class="wlegend"><span><i class="l-route"></i>Route</span><span><i class="l-flat"></i>Flatter way</span><span><i class="l-avoid"></i>Steep, avoided</span><span><i class="l-only"></i>Steep, no other way</span></div>';
+  $('walkInfo').hidden = !walk;
+  $('walkInfo').innerHTML = walk ? `<b>${(walk.dist / 1609.344).toFixed(1)} mi · ${Math.round(walk.time / 60)} min · ${plural(walk.doors, 'door')}</b><span>${steepLine}</span>${legend}` : '';
+  $('routeOut').className = 'hint';
+  $('routeOut').innerHTML = walk ? `${legend}<p class="hint">Walking time is for the walk itself, at the router's usual walking pace, with no time at the doors. The walk climbs about ${Math.round(walk.climb * 3.281)} ft in all. Steep means a grade of ${STEEP}% or more over about 50 m (very steep: ${VERY_STEEP}% or more), from elevation sampled about every 25 m.</p>`
+    : 'Distance, walking time and steep stretches show here once the walk is built.';
+}
+
+// ---------- Drive route / Canvass (walk) ----------
+function setAppMode(m) {
+  m = m === 'canvass' ? 'canvass' : 'drive';
+  if (m !== appMode) {
+    saveStops();                                   // the list being left
+    appMode = m; store.set('ct-mode', m);
+    points = loadStops();
+    plan = null; weather = null; routeOn = false; buildSeq++; walk = null; walkOn = false; walkSeq++; walkErr = ''; buildErr = '';
+    clearTimeout(redrawTimer); redrawTimer = null; clearTimeout(walkTimer); walkTimer = null;
+    sel = null; fixing = null; allFound = null; importNote = null; dayNote = null; pendingAdd = []; movingPark = false;
+    wasAt.clear(); shown.clear(); clearChanges(); map.closePopup(pinPopup);
+    for (const [, mk] of markers) pinLayer.removeLayer(mk);
+    markers.clear(); routeLayer.clearLayers(); walkPins.clearLayers();
+    if (editing) setEditing(false);
+  }
+  document.body.classList.toggle('canvass', canvass());
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === appMode));
+  $('addTitle').textContent = canvass() ? 'Add a door' : 'Add a stop';
+  $('roundTrip').disabled = canvass() || isManager();          // a canvass walk always ends where it starts
+  if (!canvass()) $('walkInfo').hidden = true;
+  renderPoints(); renderPlan();
+  if (!canvass() && dayOn() && canRoute()) buildRoute(false);
+  else { const pts = points.filter(located); if (pts.length) fitMap(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 16 }); }
+}
+document.querySelectorAll('#modes button').forEach(b => { b.onclick = () => setAppMode(b.dataset.mode); });
 
 // ---------- Sheets: Add a stop and Settings ----------
 // On a computer they are part of the side panel. On a phone they open over the screen, so the route screen stays clean.
@@ -1877,6 +2343,7 @@ function setRole(r) {
   role = r === 'manager' ? 'manager' : 'tech'; store.set('ct-role', role);
   $('roleTech').setAttribute('aria-pressed', role === 'tech'); $('roleMgr').setAttribute('aria-pressed', role === 'manager');
   ['driver', 'depart', 'dwell', 'mpg', 'gas', 'goal', 'mainRoads', 'roundTrip', 'trafficKey', 'newDay'].forEach(id => { $(id).disabled = role === 'manager'; });
+  if (canvass()) $('roundTrip').disabled = true;
   closeCheck(); fixing = null;
   renderPoints(); renderPlan();
 }
@@ -1904,6 +2371,8 @@ function loadLink() {
   if (!m) return false;
   try {
     const data = JSON.parse(unb64url(m[1]));
+    if (canvass()) { appMode = 'drive'; store.set('ct-mode', 'drive'); }        // a shared link is a drive route
+    day = null; lastCheck = null; store.set('ct-day', null); store.set('ct-last-check', null);
     points = data.s.map(([lat, lng, label, name, mins]) => ({ id: newId(), lat, lng, label, name: name || '', on: true, town: townAt(lat, lng) || '', check: 'found', ...(mins != null ? { mins } : {}) }));
     $('roundTrip').checked = !!data.rt; $('mainRoads').checked = !!data.mr;
     if (data.dw != null) $('dwell').value = data.dw;
@@ -1913,7 +2382,7 @@ function loadLink() {
   } catch { return false; }
 }
 $('shareBtn').onclick = () => {
-  if (active().length < 2) { showHover('Add at least two stops first', 1800); return; }
+  if (canvass() || active().length < 2) { showHover('Add at least two stops first', 1800); return; }
   const url = routeLink();
   navigator.clipboard.writeText(url).then(() => showHover('Link copied', 1500)).catch(() => prompt('Copy this link:', url));
 };
@@ -1927,7 +2396,7 @@ const mapShown = () => $('map').offsetWidth > 0;
 let savedMapView = null;      // centre and zoom when the map was last hidden
 // Zoom to fit, leaving room at the bottom so no stop hides under the floating switch or the "Pins updated" note.
 function fitMap(bounds, opts = {}) {
-  const pad = opts.padding || [0, 0], clear = phoneMQ.matches ? 80 : $('viewBar').offsetHeight + 54;
+  const pad = opts.padding || [0, 0], clear = phoneMQ.matches ? (canvass() ? 130 : 80) : $('viewBar').offsetHeight + (canvass() ? 150 : 54);
   opts = { ...opts, paddingTopLeft: pad, paddingBottomRight: [pad[0], pad[1] + clear] };
   if (mapShown()) map.fitBounds(bounds, opts); else pendingFit = [bounds, opts];
 }
@@ -1940,6 +2409,7 @@ function setView(v, remember = true) {
   document.body.classList.toggle('narrow', phone);
   ['both', 'map', 'list'].forEach(x => document.body.classList.toggle('view-' + x, x === v));
   document.querySelectorAll('#viewBar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  if (canvass()) renderWalkPlan();          // in canvass mode the title follows the view ("Today's canvass" / "Door order")
   if (remember) store.set(viewKey(), v);
   if (v !== 'list') {
     map.invalidateSize();     // the map's box changed size (or just reappeared): redraw tiles to fill it
@@ -1963,8 +2433,8 @@ new ResizeObserver(() => {
 
 renderTowns();
 setRole(role);            // also draws the list and the plan
-if (fromLink) buildRoute(false);   // a shared link keeps its stop order
-else if (dayOn() && canRoute()) buildRoute(false);     // the page was reloaded during the day: draw what is left of the route again
+setAppMode(appMode);      // and, if the page was reloaded during the day, draws what is left of the route again
+if (fromLink && !dayOn()) buildRoute(false);   // a shared link keeps its stop order
 </script>
 </body>
 </html>
