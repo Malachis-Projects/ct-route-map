@@ -1,10 +1,14 @@
 """Build the sprint evidence from a capture run.
 
-Reads sprint-evidence/test-results.json and the screenshots made by capture.js, then writes:
+SCRUM-53 (pins on a map): reads sprint-evidence/test-results.json and the screenshots made by capture.js, then writes:
   sprint-evidence/AC4-pins-update.png                (before / after)
   sprint-evidence/AC5-map-list-switch-desktop.png    (List view / Map view after tapping a stop)
   sprint-evidence/AC5-map-list-switch-phone.png      (phone: Map / List / tap a stop)
   sprint-evidence/route-map-sprint-evidence.pdf
+
+Every other story: reads sprint-evidence/SCRUM-xx/test-results.json and the AC screenshots beside it, then writes
+  sprint-evidence/SCRUM-xx/SCRUM-xx-evidence.pdf     (the story, then a page per criterion: Pass/Fail, screenshots, how it is met)
+The story titles, criteria and "how it is met" sentences are in tools/stories.json.
 
 Pass/Fail and check counts come straight from test-results.json.
 Run:  python3 sprint-evidence/tools/make_evidence.py
@@ -83,6 +87,11 @@ def composite(panels, out, panel_w, gap=36, pad=36):
     return out
 
 a4 = R['criteria']['AC4']['panels']
+d5, p5 = R['criteria']['AC5']['panels']['desktop'], R['criteria']['AC5']['panels']['phone']
+# The single panels come from a live SCRUM-53 run. Without them (only other stories were run) the composites are left as they are.
+HAVE_PANELS = all(os.path.exists(os.path.join(RAW, f)) for f in [a4['before'], a4['after'], *d5, *p5])
+if not HAVE_PANELS:
+    composite = lambda *a, **k: None
 composite([
     (os.path.join(RAW, a4['before']), 'BEFORE', 'Optimized route: the start (house pin) and 5 jobs, numbered in list order.'),
     (os.path.join(RAW, a4['after']), 'AFTER',
@@ -90,7 +99,6 @@ composite([
      "Pins renumbered at once and the route redrew by itself."),
 ], os.path.join(OUT, 'AC4-pins-update.png'), 1440)
 
-d5, p5 = R['criteria']['AC5']['panels']['desktop'], R['criteria']['AC5']['panels']['phone']
 composite([
     (os.path.join(RAW, d5[0]), 'LIST VIEW', 'Computer, List chosen on the floating switch: the full stop list, no map.'),
     (os.path.join(RAW, d5[1]), 'MAP VIEW', 'After tapping stop 3 in the list: Map view opens with that pin highlighted.'),
@@ -167,9 +175,9 @@ def place_image(c, path, x, y_top, max_w, max_h):
     c.setStrokeColor(HexColor(LINE)); c.setLineWidth(0.6); c.rect(xx, y_top - h, w, h)
     return h
 
-def footer(c, n):
+def footer(c, n, story='SCRUM-53'):
     c.setFont('Sans', 7.5); c.setFillColor(HexColor(MUTED))
-    c.drawString(M, 18, 'StreetDay · Connecticut Route Map · Sprint evidence (SCRUM-53)')
+    c.drawString(M, 18, f'StreetDay · Connecticut Route Map · Sprint evidence ({story})')
     c.drawRightString(PW - M, 18, f'Page {n}')
 
 run = datetime.fromisoformat(R['runAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('America/New_York'))
@@ -282,3 +290,119 @@ for f in sorted(os.listdir(OUT)):
     p = os.path.join(OUT, f)
     if os.path.isfile(p):
         print(f'{f:42s} {os.path.getsize(p) / 1e6:5.2f} MB', Image.open(p).size if f.endswith('.png') else '')
+
+
+# ---------------------------------------------------------------- one PDF per story (everything after SCRUM-53)
+STORIES = json.load(open(os.path.join(HERE, 'stories.json')))
+SERVICE = {'tiles': 'map tiles', 'photon': 'address lookup (Photon)', 'osrm': 'drive routing (OSRM)', 'valhalla': 'walking and main-road routing (Valhalla)',
+           'weather': 'weather forecast (Open-Meteo)', 'elevation': 'elevation (Open-Meteo)', 'tomtom': 'live traffic (TomTom)'}
+
+def state_badge(c, crit, x_right, y_top, size=15):
+    txt, col = ('PENDING', '#8c8c87') if crit.get('pending') else ('PASS', PASS_C) if crit['pass'] else ('FAIL', FAIL_C)
+    w = c.stringWidth(txt, 'Sans-Bold', size) + size * 1.6
+    h = size * 1.9
+    c.setFillColor(HexColor(col)); c.roundRect(x_right - w, y_top - h, w, h, h / 2, stroke=0, fill=1)
+    c.setFillColor(white); c.setFont('Sans-Bold', size); c.drawCentredString(x_right - w / 2, y_top - h / 2 - size * 0.36, txt)
+    return w
+
+def story_pdf(sid):
+    d = os.path.join(OUT, sid)
+    rp = os.path.join(d, 'test-results.json')
+    if not os.path.exists(rp):
+        return None
+    res, meta = json.load(open(rp)), STORIES[sid]
+    crit = res['criteria']
+    run = datetime.fromisoformat(res['runAt'].replace('Z', '+00:00')).astimezone(ZoneInfo('America/New_York'))
+    checks = [x for k in crit for x in crit[k]['checks']]
+    pdf = os.path.join(d, f'{sid}-evidence.pdf')
+    c = pdfcanvas.Canvas(pdf, pagesize=(PW, PH))
+    c.setTitle(f'{sid} {meta["title"]} – Sprint evidence'); c.setAuthor('StreetDay team')
+
+    # ---- title page
+    y = PH - M - 6
+    c.setFillColor(HexColor(ACCENT)); c.setFont('Sans-Bold', 10); c.drawString(M, y, f'SPRINT EVIDENCE · {sid}')
+    y -= 30
+    c.setFillColor(HexColor(INK)); c.setFont('Sans-Bold', 28); c.drawString(M, y, meta['title'])
+    y -= 22
+    c.setFont('Sans', 10.5); c.setFillColor(HexColor(MUTED))
+    c.drawString(M, y, f'StreetDay · Connecticut Route Map  ·  tested {run.strftime("%B %-d, %Y at %-I:%M %p")} ET  ·  automated with Playwright and headless Chromium')
+    y -= 24
+    box_w = PW - 2 * M
+    if meta.get('story'):
+        h = Paragraph(f'“{meta["story"]}”', style(14, INK, lead=1.4)).wrap(box_w - 40, 500)[1]
+        c.setFillColor(HexColor('#f4f4f2')); c.setStrokeColor(HexColor(LINE)); c.roundRect(M, y - h - 42, box_w, h + 42, 10, stroke=1, fill=1)
+        c.setFillColor(HexColor(ACCENT)); c.setFont('Sans-Bold', 9); c.drawString(M + 20, y - 18, 'USER STORY')
+        para(c, f'“{meta["story"]}”', style(14, INK, lead=1.4), M + 20, y - 26, box_w - 40)
+        y -= h + 60
+    c.setFillColor(HexColor(MUTED)); c.setFont('Sans-Bold', 9); c.drawString(M, y, 'ACCEPTANCE CRITERIA')
+    c.drawRightString(PW - M - 100, y, 'AUTOMATED CHECKS'); c.drawRightString(PW - M, y, 'RESULT')
+    y -= 8
+    for k, cr in crit.items():
+        c.setStrokeColor(HexColor(LINE)); c.setLineWidth(0.6); c.line(M, y, PW - M, y)
+        th = Paragraph(cr['text'], style(11, INK, lead=1.3)).wrap(PW - 2 * M - 44 - 230, 200)[1]
+        row = max(24, th + 10)
+        c.setFillColor(HexColor(INK)); c.setFont('Sans-Bold', 11); c.drawString(M, y - 17, k)
+        para(c, cr['text'], style(11, INK, lead=1.3), M + 44, y - 5, PW - 2 * M - 44 - 230)
+        n = cr['checks']; c.setFillColor(HexColor(MUTED)); c.setFont('Sans', 10)
+        c.drawRightString(PW - M - 100, y - 17, 'checked with a later story' if cr.get('pending') else f'{sum(x["pass"] for x in n)} of {len(n)} passed')
+        state_badge(c, cr, PW - M, y - 4, size=9.5)
+        y -= row + 2
+    c.line(M, y, PW - M, y)
+    y -= 16
+    stubbed = res.get('stubbed', [])
+    live = [v for k, v in SERVICE.items() if k not in stubbed and k not in ('valhalla', 'elevation')]
+    notes = (f'<b>How it was tested.</b> A script drove the real page at phone size (390 × 844), the way a person would: tapping, typing and '
+             f'importing files. The clock was fixed at Thursday, November 12, 2026, the day in the mockups, so the times on screen are the same '
+             f'on every run. Customer names are made up and the addresses are public buildings. {len(checks)} checks ran '
+             f'({sum(x["pass"] for x in checks)} passed).')
+    y -= para(c, notes, style(9.4, INK, lead=1.42), M, y, PW - 2 * M) + 6
+    svc = ('<b>Services.</b> ' + (f'Stubbed with fixed answers in this run: {", ".join(SERVICE[k] for k in SERVICE if k in stubbed)}. ' if stubbed else '')
+           + (f'Live: {", ".join(live)}. ' if live else 'Nothing was live apart from the page itself, Leaflet and the fonts. ')
+           + 'Live traffic is always a stub here, because no TomTom key is stored with the project. Where a story needs a particular forecast, the weather is a stub too.')
+    para(c, svc, style(9.4, INK, lead=1.42), M, y, PW - 2 * M)
+    footer(c, 1, sid); c.showPage()
+
+    # ---- one page per criterion
+    for i, (k, cr) in enumerate(crit.items(), start=2):
+        y = PH - M
+        c.setFillColor(HexColor(ACCENT)); c.setFont('Sans-Bold', 11); c.drawString(M, y - 10, f'{sid} · {k}')
+        bw = state_badge(c, cr, PW - M, y + 2, size=14)
+        th = para(c, cr['text'], style(16, INK, bold=True, lead=1.25), M, y - 20, PW - 2 * M - bw - 24)
+        top = y - 20 - th - 10
+        c.setFillColor(HexColor(MUTED)); c.setFont('Sans', 9.5)
+        n = cr['checks']
+        c.drawString(M, top, 'Checked with a later story.' if cr.get('pending') else f'Automated checks: {sum(x["pass"] for x in n)} of {len(n)} passed')
+        top -= 14
+        shots = cr.get('shots', [])
+        avail_h = top - 34
+        text_x, text_w = M, PW - 2 * M
+        if shots:
+            ims = [Image.open(os.path.join(d, sh['file'])).size for sh in shots]
+            cap_h = 34
+            img_h = avail_h - cap_h
+            per_w = min(img_h * ims[0][0] / ims[0][1], (PW - 2 * M) * 0.62 / len(shots) - 10)
+            x = M
+            for sh in shots:
+                hh = place_image(c, os.path.join(d, sh['file']), x, top, per_w, img_h)
+                para(c, sh.get('caption', ''), style(7.6, MUTED, lead=1.3), x, top - hh - 4, per_w)
+                x += per_w + 12
+            text_x, text_w = x + 8, PW - M - x - 8
+        ty = top
+        c.setFillColor(HexColor(MUTED)); c.setFont('Sans-Bold', 8.5); c.drawString(text_x, ty - 8, 'HOW IT IS MET')
+        ty -= 14
+        ty -= para(c, STORIES[sid]['criteria'][k]['how'], style(10.6, INK, lead=1.42), text_x, ty, text_w) + 14
+        if n:
+            c.setFillColor(HexColor(MUTED)); c.setFont('Sans-Bold', 8.5); c.drawString(text_x, ty - 8, 'CHECKS')
+            ty -= 15
+            fs = 8.4 if len(n) <= 10 else 7.6
+            for x_ in n:
+                mark = '<font color="#111111">✓</font>' if x_['pass'] else f'<font color="{FAIL_C}">✗</font>'
+                ty -= para(c, f'{mark}  {x_["name"]}', style(fs, INK if x_['pass'] else FAIL_C, lead=1.32), text_x, ty, text_w) + 2.5
+        footer(c, i, sid); c.showPage()
+    c.save()
+    return pdf
+
+for sid in STORIES:
+    out = story_pdf(sid)
+    if out:
+        print('wrote', out, f'{os.path.getsize(out) / 1e6:.2f} MB')

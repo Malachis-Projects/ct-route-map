@@ -1,16 +1,30 @@
-// Sprint evidence: drives the real page in headless Chromium, checks every acceptance criterion,
-// and saves screenshots plus test-results.json. Uses the live map tiles, OSRM routing and Photon lookup.
+// Sprint evidence: drives the real page in headless Chromium, checks every acceptance criterion of every story,
+// and saves screenshots plus the results files.
 //
 //   python3 -m http.server 8765 --bind 127.0.0.1      (from the repo root, in another terminal)
 //   node sprint-evidence/tools/capture.js              (needs Playwright; HTTPS_PROXY is used if set)
-//   python3 sprint-evidence/tools/make_evidence.py     (builds the composite PNGs and the PDF)
+//   python3 sprint-evidence/tools/make_evidence.py     (builds the composite PNGs and one PDF per story)
+//
+// By default the map tiles, OSRM routing, Photon lookup and the weather are the live services. Options:
+//   --stub              stub every outside service with fixed answers (repeatable; see stubs.js)
+//   --stub=osrm,photon  stub only the services named (tiles, photon, osrm, valhalla, weather, elevation, tomtom)
+//   --only=SCRUM-53     run only the stories named
+//
+// This file holds the SCRUM-53 group (pins on a map). The other stories' groups are in stories.js and run after it.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
+const { STUB, ONLY } = require('./lib');
+const { installStubs, makeWorld } = require('./stubs');
+const { groups } = require('./stories');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765/index.html';
-const OUT = path.resolve(__dirname, '..');
 const WORK = path.join(__dirname, 'raw');          // single panels used to build the composites (not committed)
-fs.mkdirSync(WORK, { recursive: true });
+// The SCRUM-53 evidence that is kept comes from a live run. A stubbed run writes to the scratch folder instead.
+const OUT = STUB.size ? path.join(WORK, 'stub-53') : path.resolve(__dirname, '..');
+fs.mkdirSync(WORK, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
+const world = makeWorld();
+const stubs = async ctx => { if (STUB.size) await installStubs(ctx, world, STUB); };
+const fast = async page => { if (STUB.has('photon')) await page.evaluate(() => { lookupGap = 0; }); };
 
 const DEMO = [
   'Maria Alvarez | 550 Main St, Hartford',
@@ -109,13 +123,12 @@ const popupText = page => page.locator('.stop-pop .leaflet-popup-content').inner
 const popupOpen = page => page.evaluate(() => map.hasLayer(pinPopup));
 const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T08:00`; };
 
-(async () => {
-  const browser = await chromium.launch(launchOpts);
-
+async function scrum53(browser) {
   // ================= Desktop =================
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, timezoneId: 'America/New_York', locale: 'en-US' });
+  await stubs(ctx);
   const page = await ctx.newPage(); watch(page, 'desktop');
-  await page.goto(BASE);
+  await page.goto(BASE); await fast(page);
   const first = await tilesFill(page);
   check('REG', 'Live OpenStreetMap tiles load and fill the map', first.miss === 0, `${first.n - first.miss}/${first.n} sample points covered`);
 
@@ -147,7 +160,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   await page.click('#bulkToggle');
   await page.fill('#bulkText', DEMO.join('\n'));
   await page.click('#bulkGo');
-  await page.waitForFunction(() => /Added|not found/.test($('bulkMsg').textContent), null, { timeout: 90000 });
+  await page.waitForFunction(() => /^Added/.test($('bulkMsg').textContent), null, { timeout: 90000 });
   const bulkMsg = await page.textContent('#bulkMsg');
   const names = await page.evaluate(() => points.map(p => p.name));
   check('REG', 'Paste a list accepts "Customer name | address" lines', bulkMsg === `Added ${DEMO.length}.` && names.join('|') === DEMO.map(l => l.split('|')[0].trim()).join('|'), bulkMsg);
@@ -200,12 +213,12 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   ac('AC2').shots.push('AC2-pin-popup.png');
 
   // popup stays open and refreshes when settings change
-  await page.fill('#dwell', '45');
+  await page.fill('#dwell', '60');
   await page.waitForTimeout(200);
   const t2b = await popupText(page);
   const later = t2b.match(/\d{1,2}:\d\d [AP]M/)[0];
-  check('AC2', 'Popup stays open and updates when a setting changes (30 → 45 min per stop)', await popupOpen(page) && later !== rowTime, `${rowTime} → ${later}`);
-  await page.fill('#dwell', '30');
+  check('AC2', 'Popup stays open and updates when a setting changes (45 → 60 min on site)', await popupOpen(page) && later !== rowTime, `${rowTime} → ${later}`);
+  await page.fill('#dwell', '45');
   await page.waitForTimeout(200);
   check('AC2', 'Popup returns to the original time when the setting is put back', (await popupText(page)).includes(rowTime));
   await page.evaluate(() => renderPoints());   // the same re-render the weather and plan loaders call
@@ -289,7 +302,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const etas = await page.evaluate(S.pins);
   check('AC4', 'Route is redrawn automatically in list order', !afterMove.optimized && afterMove.legs === DEMO.length);
   check('AC4', 'The automatic redraw does not re-zoom or move the map', afterMove.z === view0.z && Math.abs(afterMove.c.lat - view0.c.lat) < 1e-9 && Math.abs(afterMove.c.lng - view0.c.lng) < 1e-9);
-  check('AC4', 'Arrival times are current for the new order', etas.filter(s => s.on).every((s, i) => i === 0 ? /^LEAVE\d/.test(s.eta) : /^ARRIVE\d/.test(s.eta)) && (await popupText(page)).includes('Arrive'), etas.map(s => `${s.pin} ${s.eta}`).join('; '));
+  check('AC4', 'Arrival times are current for the new order', etas.filter(s => s.on).every((s, i) => i === 0 ? /^LEAVE\d/.test(s.eta) : /^(ARRIVE|ESTIMATE)~?\d/.test(s.eta)) && (await popupText(page)).includes('Arrive'), etas.map(s => `${s.pin} ${s.eta}`).join('; '));
 
   // cancel: untick the last stop
   const lastName = etas[5].name;
@@ -381,6 +394,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
 
   // ================= Old share link (no customer names) still loads =================
   const old = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York', locale: 'en-US' });
+  await stubs(old);
   const op = await old.newPage(); watch(op, 'old-link');
   const oldData = { s: decoded.s.slice(0, 3).map(s => s.slice(0, 3)), rt: 1, mr: 0, d: tomorrow8(), dw: 30 };
   const oldUrl = BASE + '#r=' + Buffer.from(JSON.stringify(oldData)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -394,6 +408,7 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
 
   // ================= Phone =================
   const phone = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York', locale: 'en-US' });
+  await stubs(phone);
   const pp = await phone.newPage(); watch(pp, 'phone');
   await pp.goto(link);
   await pp.waitForFunction(S.routeReady, null, { timeout: 60000 });
@@ -462,7 +477,15 @@ const tomorrow8 = () => { const d = new Date(Date.now() + 864e5); const p = n =>
   const all = [...Object.values(results.criteria).flatMap(c => c.checks), ...results.regressions.checks];
   console.log(`\n${all.filter(c => c.pass).length}/${all.length} checks passed`);
   for (const [id, c] of Object.entries(results.criteria).sort()) console.log(`${id}: ${c.pass ? 'PASS' : 'FAIL'}`);
-  console.log(`Regressions: ${results.regressions.pass ? 'PASS' : 'FAIL'}`);
+  console.log(`Regressions: ${results.regressions.pass ? 'PASS' : 'FAIL'}\n`);
+  return all.every(c => c.pass);
+}
+
+(async () => {
+  const browser = await chromium.launch(launchOpts);
+  let ok = true;
+  if (!ONLY || ONLY.includes('SCRUM-53')) ok = await scrum53(browser);
+  for (const id of Object.keys(groups)) if (!ONLY || ONLY.includes(id)) ok = (await groups[id](browser)).pass && ok;
   await browser.close();
-  process.exit(all.every(c => c.pass) ? 0 : 1);
+  process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

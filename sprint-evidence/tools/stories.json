@@ -1,0 +1,43 @@
+{
+  "SCRUM-37": {
+    "title": "Traffic-aware daily route",
+    "mockup": "docs/mockups/reference/SCRUM-37-omar.jpg",
+    "criteria": {
+      "AC1": { "text": "Up to 15 stops can be entered or imported for the day.", "how": "Stops are typed, pasted or imported from a CSV file (name, address, minutes on site). The list counts them (\"15 of 15 stops\") and the 16th is turned away with \"A day holds up to 15 stops.\" Each stop can have its own time on site; a blank uses the 45-minute default." },
+      "AC2": { "text": "Route shows stops in order with an arrival time for each.", "how": "The list shows the start, then every stop numbered in route order with its arrival time, and the drive between each pair of cards." },
+      "AC3": { "text": "Drive times based on current traffic, not just distance.", "how": "Every drive is slowed by traffic for its own time of day. With a live traffic key the times come from TomTom; without one they are estimates from usual traffic, and the screen says so. The same route takes longer at 8 AM than at 11 AM." },
+      "AC4": { "text": "Total drive time shown against the original order.", "how": "After optimizing, the black summary card shows \"Optimized order\" beside \"Your original order\" (struck through) and how much driving the best order saves." },
+      "AC5": { "text": "Remaining stops re-order when a new stop is added mid-day.", "how": "Once the day has started, a new stop is tagged NEW and only the stops not yet done are re-ordered, from the last finished stop. This is the SCRUM-54 work and is checked again there." }
+    }
+  },
+  "SCRUM-52": {
+    "title": "Connect live maps and traffic data",
+    "story": "As a field tech, I want drive times based on live traffic so that my arrival times reflect real road conditions.",
+    "mockup": "docs/mockups/SCRUM-52.png",
+    "criteria": {
+      "AC1": { "text": "Drive times come from live traffic data, not just distance.", "how": "With a TomTom key saved in Settings, each drive uses TomTom's live travel time. The header shows \"Live traffic · updated\" with the time, and each drive carries a Light, Moderate or Heavy tag with the delay and the main road. In these checks a stub stands in for TomTom, because no key is stored with the project." },
+      "AC2": { "text": "Each stop shows an arrival time based on those drive times.", "how": "Each arrival time is the leaving time plus the live drive times and the time on site at the stops before it." },
+      "AC3": { "text": "If traffic data isn't available, the tech sees a clear message.", "how": "When live traffic can't be reached, or no key is saved, an amber banner says live traffic isn't available and that times are estimates from usual traffic for that weekday. Every time is marked ESTIMATE with a ~, and the header shows when traffic last updated. Live times come back on their own when the service does." }
+    }
+  },
+  "SCRUM-55": {
+    "title": "Add weather to arrival times",
+    "mockup": "docs/mockups/reference/SCRUM-55-yusuf.jpg",
+    "criteria": {
+      "AC1": { "text": "Weather data is pulled for each stop.", "how": "As soon as a route is built, the hourly forecast is requested for every stop's own location, with no extra step." },
+      "AC2": { "text": "Arrival times adjust for bad weather like snow, ice or heavy rain.", "how": "A drive that arrives in snow, on icy roads (freezing with any rain), in heavy rain or in fog is slowed, and every stop after it moves later." },
+      "AC3": { "text": "The route screen shows a weather indicator when weather affects the schedule.", "how": "An amber banner names the weather, the total weather delay and the new finish time. Each affected stop carries a tag such as \"Snow +8 min\" and shows its old time struck through." }
+    }
+  },
+  "SCRUM-56": {
+    "title": "Validate addresses before routing",
+    "story": "As a route scheduler, I want to be warned about bad addresses so that a wrong address doesn't break the route.",
+    "mockup": "docs/mockups/SCRUM-56.png",
+    "criteria": {
+      "AC1": { "text": "An address that can't be found is flagged when the stop is added or imported.", "how": "Every typed, pasted or imported address is checked. One that can't be found goes into the list in red with a \"Not found\" tag and no pin, and a red banner counts the flagged addresses." },
+      "AC2": { "text": "The scheduler can fix the address.", "how": "\"Fix address\" opens a box on the stop's card with the address to correct, and \"Save and check\" and \"Cancel\"." },
+      "AC3": { "text": "The route isn't calculated until every flagged address is fixed.", "how": "While any address is flagged, Build route, Optimize route and As listed are off, with \"Fix 1 address to build the route.\" above them, and no route is requested." },
+      "AC4": { "text": "A corrected address is checked again right away; if it still can't be found, it stays flagged and the scheduler can try again.", "how": "Saving checks the new address at once. If it still isn't found, the card stays flagged, says so, and lists what was tried and when. When it is found the stop gets its pin, the card says \"Fixed · checked again just now\", and the route can be built." }
+    }
+  }
+}
