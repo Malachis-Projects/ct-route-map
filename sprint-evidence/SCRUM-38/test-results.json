@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-38",
   "title": "Terrain-aware canvassing route",
-  "runAt": "2026-11-29T05:52:02.618Z",
+  "runAt": "2026-11-29T06:08:58.875Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "valhalla",
@@ -13,9 +13,9 @@
       "text": "Assigned streets or area can be selected.",
       "checks": [
         {
-          "name": "The header has a switch: \"Drive route\" / \"Canvass (walk)\"",
+          "name": "The header has a switch with \"Drive route\" and \"Canvass (walk)\"",
           "pass": true,
-          "detail": "Drive route / Canvass (walk)"
+          "detail": "Drive route / Canvass (walk) / Territories"
         },
         {
           "name": "Canvass mode opens on \"Choose your area\", with its own empty list",

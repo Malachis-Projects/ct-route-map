@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-41",
   "title": "Check off stops and log notes",
-  "runAt": "2026-11-29T05:51:30.426Z",
+  "runAt": "2026-11-29T06:08:27.802Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "tomtom",
@@ -306,7 +306,7 @@
         {
           "name": "What is saved for the day is check-off times, reasons and notes: no position of the tech",
           "pass": true,
-          "detail": "stop fields: check, doneAt, drv, id, label, lat, lng, name, note, on, reason, status, town"
+          "detail": "stop fields: check, doneAt, drv, id, label, lat, lng, name, note, num, on, reason, status, street, town"
         },
         {
           "name": "Manager view says \"Check-off times only. No live location is shown.\"",

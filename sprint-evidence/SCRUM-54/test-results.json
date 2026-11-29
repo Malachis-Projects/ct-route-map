@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-54",
   "title": "Re-order remaining stops with live data when a stop is added",
-  "runAt": "2026-11-29T05:51:46.146Z",
+  "runAt": "2026-11-29T06:08:42.451Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "tomtom",

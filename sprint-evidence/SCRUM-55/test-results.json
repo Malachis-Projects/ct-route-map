@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-55",
   "title": "Add weather to arrival times",
-  "runAt": "2026-11-29T05:51:22.123Z",
+  "runAt": "2026-11-29T06:08:19.137Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "tomtom",

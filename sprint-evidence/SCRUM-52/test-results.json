@@ -1,7 +1,7 @@
 {
   "story": "SCRUM-52",
   "title": "Connect live maps and traffic data",
-  "runAt": "2026-11-29T05:50:45.692Z",
+  "runAt": "2026-11-29T06:07:43.218Z",
   "baseUrl": "http://127.0.0.1:8765/index.html",
   "stubbed": [
     "tomtom",
