@@ -1,0 +1,157 @@
+{
+  "story": "SCRUM-55",
+  "title": "Add weather to arrival times",
+  "runAt": "2026-11-29T05:02:37.175Z",
+  "baseUrl": "http://127.0.0.1:8765/index.html",
+  "stubbed": [
+    "tomtom",
+    "weather"
+  ],
+  "criteria": {
+    "AC1": {
+      "text": "Weather data is pulled for each stop.",
+      "checks": [
+        {
+          "name": "A forecast is pulled for every stop on the route",
+          "pass": true,
+          "detail": "8 forecasts for 8 places (the start and 7 stops)"
+        },
+        {
+          "name": "The request names each stop's own location",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "It asks for hourly temperature, rain, snow and wind",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "It happens by itself when the route is built (no confirm step)",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [],
+      "pending": false,
+      "pass": true
+    },
+    "AC2": {
+      "text": "Arrival times adjust for bad weather like snow, ice or heavy rain.",
+      "checks": [
+        {
+          "name": "Snow slows a drive by 30% (50% when heavy)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Icy roads (32°F or below with any rain) slow a drive by 30%",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Heavy rain slows a drive by 20%, fog by 10%, and clear weather not at all",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The drive into the snow takes 30% longer than it would dry",
+          "pass": true,
+          "detail": "11 min dry, 15 min in snow"
+        },
+        {
+          "name": "The drive onto icy roads takes 30% longer",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Dry drives are not slowed",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Every stop after the bad weather arrives later by the delay so far",
+          "pass": true,
+          "detail": "+3 min at stop 1, +8 min from stop 2 on"
+        },
+        {
+          "name": "The times on screen are the adjusted ones",
+          "pass": true,
+          "detail": "Patel residence 8:14 AM, Greene residence 9:20 AM, Lopez Auto Body 10:17 AM"
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC2-later-stops-pushed-back.png",
+          "caption": "Further down the list: every stop after the bad weather is later by the same delay."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    },
+    "AC3": {
+      "text": "The route screen shows a weather indicator when weather affects the schedule.",
+      "checks": [
+        {
+          "name": "A banner names the weather: \"Snow and icy roads expected today · Arrival times were adjusted for weather\"",
+          "pass": true,
+          "detail": "Snow and icy roads expected today Arrival times were adjusted for weather Weather delay: +8 min Finish around 3:28 PM"
+        },
+        {
+          "name": "It shows the total weather delay",
+          "pass": true,
+          "detail": "+8 min"
+        },
+        {
+          "name": "It shows the new finish time",
+          "pass": true,
+          "detail": "3:28 PM"
+        },
+        {
+          "name": "The banner uses the warning colours",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "The stop reached in snow is tagged \"Snow +N min\"",
+          "pass": true,
+          "detail": "Snow +3 min"
+        },
+        {
+          "name": "The stop reached on icy roads is tagged \"Icy roads +N min\"",
+          "pass": true,
+          "detail": "Icy roads +5 min"
+        },
+        {
+          "name": "Stops with no weather delay of their own have no weather tag",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "Each later arrival shows the old time struck through under the new one",
+          "pass": true,
+          "detail": "8:14 AM (was 8:11 AM), 9:20 AM (was 9:12 AM), 10:17 AM (was 10:08 AM)"
+        },
+        {
+          "name": "On a clear day there is no weather banner, tag or struck-through time",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "No script errors",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "shots": [
+        {
+          "file": "AC3-weather-banner-and-tags.png",
+          "caption": "Snow and ice on the way: the banner, the weather tags, and each old time struck through under the new one."
+        }
+      ],
+      "pending": false,
+      "pass": true
+    }
+  },
+  "pass": true
+}
